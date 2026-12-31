@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>09_C10_TH_01 • Bể nước inox hình trụ — cô Ngọc Toán trường Nguyễn Du</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --panel: #ffffff;
+      --subtle: #eef3fa;
+      --border: #d8e2ef;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.11);
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --brand-bg: linear-gradient(135deg, #0f766e, #0284c7);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --panel: #111827;
+      --subtle: #1e293b;
+      --border: #2a364b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18);
+      --gold: #fbbf24;
+      --gold-bg: rgba(245, 158, 11, 0.16);
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --brand-bg: linear-gradient(135deg, #0d9488, #2563eb);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100%;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header.topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      z-index: 10;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      background: var(--brand-bg);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .lesson-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--accent-hover); color: #ffffff; }
+    .btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 440px) 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .workspace.hide-solution {
+      grid-template-columns: 1fr;
+    }
+    .workspace.hide-solution .left-col {
+      display: none;
+    }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: calc(100vh - 82px);
+      padding-right: 2px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      box-shadow: var(--shadow);
+    }
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--accent);
+    }
+    .tag.gold { background: var(--gold-bg); color: var(--gold); }
+    .problem-text {
+      font-size: 0.91rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    .check-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .check-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+      display: block;
+    }
+    .check-row {
+      display: flex;
+      gap: 8px;
+    }
+    .check-input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .check-input:focus { border-color: var(--accent); }
+    .feedback {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--success-bg); color: var(--success); }
+    .feedback.warn { display: block; background: var(--warn-bg); color: var(--warn); }
+    .feedback.err { display: block; background: var(--danger-bg); color: var(--danger); }
+
+    .sol-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sol-header h2 { font-size: 0.95rem; font-weight: 800; }
+    .sol-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .step-item {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      border-radius: 11px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .step-item:hover { border-color: var(--accent); }
+    .step-item.focused {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .step-item.hidden { display: none; }
+    .step-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .step-body {
+      font-size: 0.85rem;
+      line-height: 1.62;
+    }
+    .empty-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      min-height: 0;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .toolbar-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-right: 2px;
+    }
+    .draw-note {
+      font-size: 0.8rem;
+      color: var(--text);
+      background: var(--subtle);
+      border-left: 3px solid var(--accent);
+      padding: 7px 11px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+    .draw-note.hidden { display: none; }
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 410px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #e8eff8;
+      touch-action: none;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .webgl-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 12px;
+      padding-top: 4px;
+    }
+    .slider-box {
+      background: var(--subtle);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .slider-head span:last-child { color: var(--accent); }
+    .slider-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .left-col {
+        max-height: none;
+        overflow-y: visible;
+        order: 2;
+      }
+      .right-col {
+        order: 1;
+      }
+      #canvas-wrap {
+        height: 370px;
+        min-height: 370px;
+        flex: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell" id="app-root">
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-badge">★ cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="lesson-title">Toán 9 • Bể nước inox hình trụ &amp; Mặt cắt trục</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <button class="btn" id="btn-toggle-sol" type="button">👁 Ẩn lời giải</button>
+      <button class="btn" id="btn-theme" type="button">🌙 Chế độ Tối</button>
+      <button class="btn" id="btn-fullscreen" type="button">⛶ Trình chiếu</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- LEFT: PROBLEM + SELF-CHECK + PROGRESSIVE SOLUTION -->
+    <section class="left-col">
+      <div class="card">
+        <div class="meta-tags">
+          <span class="tag">Toán 9 • GDPT 2018</span>
+          <span class="tag">Hình trụ - Hình nón - Hình cầu</span>
+          <span class="tag gold">Thông hiểu • Trả lời ngắn</span>
+          <span class="tag">09_C10_TH_01</span>
+        </div>
+        <div class="problem-text" id="problem-text">
+          Một bể nước inox hình trụ có bán kính đáy $R = 0{,}6\text{ m}$ và chiều cao $h = 1{,}8\text{ m}$. Tính thể tích bể nước (đơn vị lít, lấy $\pi \approx 3{,}14$, làm tròn hàng đơn vị).
+        </div>
+
+        <div class="check-box">
+          <label class="check-label" for="ans-input">Tự kiểm tra đáp số của em (đơn vị: lít):</label>
+          <div class="check-row">
+            <input id="ans-input" class="check-input" type="text" inputmode="decimal" placeholder="Nhập đáp số, ví dụ: 2035" />
+            <button id="btn-check" class="btn primary" type="button">Kiểm tra</button>
+          </div>
+          <div id="ans-feedback" class="feedback"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sol-header">
+          <h2>Lời giải mở hé từng bước</h2>
+        </div>
+        <div class="sol-btns">
+          <button id="btn-next-step" class="btn primary" type="button">+ Mở Bước tiếp theo (0/4)</button>
+          <button id="btn-reset-step" class="btn" type="button">Thu gọn (0/4)</button>
+          <button id="btn-all-step" class="btn" type="button">Mở hết</button>
+        </div>
+
+        <div id="sol-empty" class="empty-hint">
+          Bấm <strong>+ Mở Bước tiếp theo</strong> để xem gợi ý từng bước, hoặc tự quan sát <strong>Nét vẽ 3D</strong> bên phải trước khi mở lời giải nhé!
+        </div>
+
+        <div class="step-item hidden" data-step="1">
+          <div class="step-title">Bước 1: Xác định kích thước hình trụ</div>
+          <div class="step-body">
+            Bể nước hình trụ có trục là $OO'$, bán kính đáy $R = OA = 0{,}6\text{ m}$ và chiều cao $h = OO' = 1{,}8\text{ m}$ (hai kích thước đã cùng đơn vị mét).
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="2">
+          <div class="step-title">Bước 2: Tính diện tích mặt đáy hình tròn</div>
+          <div class="step-body">
+            Diện tích một đáy của bể nước hình trụ là:
+            $$S_{\text{đáy}} = \pi R^2 = \pi \cdot (0{,}6)^2 = 0{,}36\pi \approx 3{,}14 \times 0{,}36 = 1{,}1304\text{ (m}^2\text{)}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="3">
+          <div class="step-title">Bước 3: Tính thể tích bể nước theo mét khối</div>
+          <div class="step-body">
+            Thể tích của bể nước hình trụ là:
+            $$V = S_{\text{đáy}} \cdot h = \pi R^2 h = 0{,}36\pi \cdot 1{,}8 = 0{,}648\pi$$
+            Thay $\pi \approx 3{,}14$, ta được:
+            $$V \approx 3{,}14 \times 0{,}648 = 2{,}03472\text{ (m}^3\text{)}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="4">
+          <div class="step-title">Bước 4: Đổi sang đơn vị lít và làm tròn</div>
+          <div class="step-body">
+            Vì $1\text{ m}^3 = 1000\text{ dm}^3 = 1000\text{ lít}$, nên thể tích bể nước là:
+            $$V \approx 2{,}03472 \times 1000 = 2034{,}72\text{ (lít)}.$$
+            Làm tròn đến hàng đơn vị, ta được đáp số: <strong>$2035\text{ lít}$</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: INTERACTIVE 3D STAGE -->
+    <section class="right-col">
+      <div class="stage-card">
+        <!-- Row 1: Camera views & quick toggles -->
+        <div class="toolbar-row">
+          <span class="toolbar-label">Góc nhìn:</span>
+          <button class="btn" id="view-iso" type="button">3D Chuẩn</button>
+          <button class="btn" id="view-top" type="button">Trên (Oxy)</button>
+          <button class="btn" id="view-side" type="button">Ngang (Oyz)</button>
+          <button class="btn" id="view-front" type="button">Trước (Oxz)</button>
+          <button class="btn" id="btn-rotate" type="button">↻ Tự xoay</button>
+          <button class="btn active" id="btn-labels" type="button">🏷 Nhãn đỉnh</button>
+          <button class="btn" id="btn-axes" type="button">✛ Hệ trục Oxyz</button>
+        </div>
+
+        <!-- Row 2: Independent animated 3D construction steps -->
+        <div class="toolbar-row">
+          <span class="toolbar-label">Nét vẽ 3D:</span>
+          <button class="btn primary" id="btn-draw-next" type="button">+ Nét vẽ 3D (0/3)</button>
+          <button class="btn" id="btn-draw-reset" type="button">Chỉ hình đề bài (0/3)</button>
+          <button class="btn" id="btn-draw-all" type="button">Hiện đủ nét phụ</button>
+          <button class="btn active" id="btn-draw-note" type="button">💬 Ẩn chú thích chữ</button>
+        </div>
+
+        <div id="draw-note" class="draw-note">
+          Đang xem <strong>hình đề bài gốc (0/3)</strong>: Bể nước inox hình trụ kèm mực nước. Bấm <strong>+ Nét vẽ 3D</strong> để xem từng nét dựng trục $OO'$, bán kính đáy và mặt cắt trục $ABCD$ mà chưa cần mở lời giải.
+        </div>
+
+        <div id="canvas-wrap">
+          <div id="webgl-fallback" class="webgl-fallback">
+            Trình xem hiện tại đang chặn WebGL 3D. Em hãy bấm dấu <strong>⋮</strong> hoặc nút <strong>Chia sẻ → Mở bằng Chrome / Safari</strong> để xoay mô hình 3D mượt mà nhé!
+          </div>
+        </div>
+
+        <!-- 4 Standard 3D Sliders + Bonus Water Level Slider -->
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-head"><span>Mực nước trong bể</span><span id="val-water">100% (~2035 lít)</span></div>
+            <input id="sl-water" type="range" min="0" max="100" step="1" value="100" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Cỡ nhãn đỉnh</span><span id="val-label">1.0x</span></div>
+            <input id="sl-label" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Độ dày nét/cột</span><span id="val-thick">1.0x</span></div>
+            <input id="sl-thick" type="range" min="0.6" max="2.2" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Tốc độ xoay</span><span id="val-speed">1.0x</span></div>
+            <input id="sl-speed" type="range" min="0.3" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Độ mờ mặt phẳng</span><span id="val-opacity">35%</span></div>
+            <input id="sl-opacity" type="range" min="10" max="85" step="5" value="35" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var DATA = {"R_m": 0.6, "h_m": 1.8, "scale": 2.0, "R_3d": 1.2, "h_3d": 3.6, "V_lit_approx": 2034.72, "V_lit_rounded": 2035, "pts": {"O": [0.0, 0.0, -0.0], "O_top": [0.0, 3.6, -0.0], "A": [1.2, 0.0, -0.0], "B": [1.2, 3.6, -0.0], "C": [-1.2, 3.6, -0.0], "D": [-1.2, 0.0, -0.0]}};
+
+  // ---------------------------------------------------------------------------
+  // 1. KaTeX RENDERING
+  // ---------------------------------------------------------------------------
+  function renderMathNow() {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(renderMathNow, 180);
+    }
+  }
+  window.addEventListener('load', renderMathNow);
+
+  // ---------------------------------------------------------------------------
+  // 2. ANSWER CHECKER
+  // ---------------------------------------------------------------------------
+  var ansInput = document.getElementById('ans-input');
+  var ansFb = document.getElementById('ans-feedback');
+  function checkAnswer() {
+    var raw = (ansInput.value || '').trim().replace(/\s+/g, '').replace(',', '.');
+    ansFb.className = 'feedback';
+    if (!raw) {
+      ansFb.textContent = 'Em hãy nhập một số trước khi bấm Kiểm tra nhé.';
+      ansFb.className = 'feedback warn';
+      return;
+    }
+    var val = Number(raw);
+    if (isNaN(val)) {
+      ansFb.textContent = 'Hãy nhập giá trị số (ví dụ: 2035), không kèm chữ đơn vị.';
+      ansFb.className = 'feedback err';
+      return;
+    }
+    if (Math.abs(val - 2035) < 1e-6) {
+      ansFb.innerHTML = '<strong>Chính xác tuyệt đối!</strong> Thể tích bể nước là $V \\approx 2034{,}72\\text{ lít}$, làm tròn hàng đơn vị là <strong>2035 lít</strong>.';
+      ansFb.className = 'feedback ok';
+    } else if (Math.abs(val - 2034.72) <= 0.35 || Math.abs(val - 2034) < 1e-6) {
+      ansFb.innerHTML = '<strong>Gần đúng rồi!</strong> Em tính ra $2034{,}72\\text{ lít}$ là chuẩn, chú ý đề yêu cầu <strong>làm tròn đến hàng đơn vị</strong> (chữ số thập phân là $7 \\ge 5$ nên làm tròn lên 2035).';
+      ansFb.className = 'feedback warn';
+    } else if (Math.abs(val - 2036) < 1e-6) {
+      ansFb.innerHTML = '<strong>Rất sát!</strong> Em đang dùng $\\pi$ trên máy tính Casio ($\\approx 3{,}14159$). Đề bài quy ước lấy <strong>$\\pi \\approx 3{,}14$</strong>, em bấm lại với $3{,}14$ nhé!';
+      ansFb.className = 'feedback warn';
+    } else if (Math.abs(val - 2.035) < 0.05 || Math.abs(val - 2) < 0.05) {
+      ansFb.innerHTML = '<strong>Chú ý đổi đơn vị!</strong> Kết quả em nhập đang ở đơn vị $\\text{m}^3$. Hãy nhân thêm $1000$ vì $1\\text{ m}^3 = 1000\\text{ lít}$ nhé.';
+      ansFb.className = 'feedback warn';
+    } else {
+      ansFb.innerHTML = '<strong>Chưa chính xác.</strong> Gợi ý: Dùng công thức $V = \\pi R^2 h$ với $R = 0{,}6\\text{ m}$, $h = 1{,}8\\text{ m}$, $\\pi \\approx 3{,}14$, sau đó đổi từ $\\text{m}^3$ sang lít ($\\times 1000$).';
+      ansFb.className = 'feedback err';
+    }
+    renderMathNow();
+  }
+  document.getElementById('btn-check').addEventListener('click', checkAnswer);
+  ansInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  // ---------------------------------------------------------------------------
+  // 3. HEADER ACTIONS (HIDE SOLUTION, FULLSCREEN)
+  // ---------------------------------------------------------------------------
+  var wsEl = document.getElementById('workspace');
+  var btnToggleSol = document.getElementById('btn-toggle-sol');
+  btnToggleSol.addEventListener('click', function () {
+    var hidden = wsEl.classList.toggle('hide-solution');
+    btnToggleSol.textContent = hidden ? '👁 Hiện lời giải' : '👁 Ẩn lời giải';
+    setTimeout(onResize, 60);
+  });
+
+  var btnFull = document.getElementById('btn-fullscreen');
+  btnFull.addEventListener('click', function () {
+    var root = document.getElementById('app-root');
+    if (!document.fullscreenElement) {
+      if (root.requestFullscreen) root.requestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // 4. THREE.JS SCENE SETUP (CLASSIC UMD — 100% MOBILE SAFE)
+  // ---------------------------------------------------------------------------
+  var wrap = document.getElementById('canvas-wrap');
+  var fallbackEl = document.getElementById('webgl-fallback');
+  if (typeof THREE === 'undefined') {
+    fallbackEl.style.display = 'flex';
+    return;
+  }
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  } catch (err) {
+    fallbackEl.style.display = 'flex';
+    return;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeaf1fa);
+
+  var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 120);
+  var R3 = DATA.R_3d;   // 1.2
+  var H3 = DATA.h_3d;   // 3.6
+  var centerY = H3 * 0.5;
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, centerY, 0);
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.6;
+
+  // Lights
+  var ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+  scene.add(ambLight);
+  var dirLight = new THREE.DirectionalLight(0xffffff, 0.78);
+  dirLight.position.set(6, 10, 8);
+  scene.add(dirLight);
+  var fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+  fillLight.position.set(-6, 4, -5);
+  scene.add(fillLight);
+
+  // Subtle ground grid
+  var gridHelper = new THREE.GridHelper(10, 10, 0x94a3b8, 0xcbd5e1);
+  gridHelper.position.y = -0.02;
+  scene.add(gridHelper);
+
+  // Optional Oxyz axes group (hidden by default for clean Grade 9 look)
+  var axesGroup = new THREE.Group();
+  axesGroup.visible = false;
+  axesGroup.add(new THREE.AxesHelper(3.4));
+  scene.add(axesGroup);
+
+  // ---------------------------------------------------------------------------
+  // HELPER: CUSTOM ROUNDED RECT (NO ctx.roundRect FOR OLD iOS)
+  // ---------------------------------------------------------------------------
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  var allSprites = [];
+  function makeLabel(text, posArr, colorHex, bgLight, bgDark) {
+    var spriteObj = {
+      text: text,
+      colorHex: colorHex || '#0f172a',
+      bgLight: bgLight || 'rgba(255,255,255,0.92)',
+      bgDark: bgDark || 'rgba(15,23,42,0.90)',
+      baseScale: 0.62,
+      sprite: null
+    };
+    function buildTexture(isDark) {
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      var fontSize = 36;
+      ctx.font = '700 ' + fontSize + 'px "Be Vietnam Pro", Arial, sans-serif';
+      var tw = ctx.measureText(text).width;
+      var padX = 20, padY = 12;
+      canvas.width = Math.ceil(tw + padX * 2);
+      canvas.height = fontSize + padY * 2;
+      ctx.font = '700 ' + fontSize + 'px "Be Vietnam Pro", Arial, sans-serif';
+      drawRoundedRect(ctx, 2, 2, canvas.width - 4, canvas.height - 4, 16);
+      ctx.fillStyle = isDark ? spriteObj.bgDark : spriteObj.bgLight;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = spriteObj.colorHex;
+      ctx.stroke();
+      ctx.fillStyle = isDark ? '#f8fafc' : spriteObj.colorHex;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return { tex: tex, aspect: canvas.width / canvas.height };
+    }
+    var init = buildTexture(false);
+    var mat = new THREE.SpriteMaterial({ map: init.tex, transparent: true, depthTest: false });
+    var sp = new THREE.Sprite(mat);
+    sp.position.set(posArr[0], posArr[1], posArr[2]);
+    sp.scale.set(spriteObj.baseScale * init.aspect, spriteObj.baseScale, 1);
+    sp.renderOrder = 20;
+    spriteObj.sprite = sp;
+    spriteObj.aspect = init.aspect;
+    spriteObj.rebuild = function (isDark) {
+      var res = buildTexture(isDark);
+      if (mat.map) mat.map.dispose();
+      mat.map = res.tex;
+      mat.needsUpdate = true;
+      spriteObj.aspect = res.aspect;
+      applyLabelScale();
+    };
+    allSprites.push(spriteObj);
+    return sp;
+  }
+
+  // Thick cylinder segment helper (supports scale.x/z thickness + animated scale.y growth!)
+  var thickMeshes = [];
+  var animatedSegments = [];
+  function makeSegment(p1Arr, p2Arr, colorHex, radius, stepNum) {
+    var p1 = new THREE.Vector3(p1Arr[0], p1Arr[1], p1Arr[2]);
+    var p2 = new THREE.Vector3(p2Arr[0], p2Arr[1], p2Arr[2]);
+    var dir = new THREE.Vector3().subVectors(p2, p1);
+    var len = dir.length();
+    var geo = new THREE.CylinderGeometry(radius, radius, len, 16);
+    var mat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      roughness: 0.35,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 1
+    });
+    var mesh = new THREE.Mesh(geo, mat);
+    var mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    thickMeshes.push(mesh);
+
+    var segData = {
+      mesh: mesh,
+      p1: p1,
+      mid: mid,
+      stepNum: stepNum || 0,
+      progress: stepNum ? 0 : 1,
+      target: stepNum ? 0 : 1
+    };
+    if (stepNum) {
+      mesh.visible = false;
+      mesh.scale.set(1, 0.001, 1);
+      mesh.position.copy(p1);
+      animatedSegments.push(segData);
+    }
+    return segData;
+  }
+
+  function makePointDot(posArr, colorHex, radius) {
+    var geo = new THREE.SphereGeometry(radius || 0.065, 18, 18);
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 });
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(posArr[0], posArr[1], posArr[2]);
+    return m;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. BASE MODEL: STAINLESS-STEEL CYLINDRICAL WATER TANK + WATER COLUMN
+  // ---------------------------------------------------------------------------
+  var tankGroup = new THREE.Group();
+  scene.add(tankGroup);
+
+  var surfaceMaterials = [];
+
+  // Stainless steel cylindrical shell (open-ended + caps)
+  var shellMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    metalness: 0.55,
+    roughness: 0.25,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  surfaceMaterials.push(shellMat);
+
+  var shellMesh = new THREE.Mesh(new THREE.CylinderGeometry(R3, R3, H3, 64, 1, true), shellMat);
+  shellMesh.position.y = H3 / 2;
+  tankGroup.add(shellMesh);
+
+  // Top & bottom subtle inox caps
+  var capMat = new THREE.MeshStandardMaterial({
+    color: 0xcbd5e1,
+    metalness: 0.45,
+    roughness: 0.3,
+    transparent: true,
+    opacity: 0.22,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  surfaceMaterials.push(capMat);
+
+  var topCap = new THREE.Mesh(new THREE.CircleGeometry(R3, 64), capMat);
+  topCap.rotation.x = -Math.PI / 2;
+  topCap.position.y = H3;
+  tankGroup.add(topCap);
+
+  var botCap = new THREE.Mesh(new THREE.CircleGeometry(R3, 64), capMat);
+  botCap.rotation.x = -Math.PI / 2;
+  botCap.position.y = 0.004;
+  tankGroup.add(botCap);
+
+  // Stainless steel rim rings & ribbing (characteristic inox tank look)
+  var rimMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7, roughness: 0.28 });
+  [0, H3 * 0.33, H3 * 0.67, H3].forEach(function (yy, idx) {
+    var tubeR = (idx === 0 || idx === 3) ? 0.028 : 0.014;
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(R3, tubeR, 14, 64), rimMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = yy;
+    tankGroup.add(ring);
+  });
+
+  // Water column inside the tank (dynamic height via slider)
+  var waterMat = new THREE.MeshStandardMaterial({
+    color: 0x0ea5e9,
+    roughness: 0.18,
+    metalness: 0.08,
+    transparent: true,
+    opacity: 0.32,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  var waterMesh = new THREE.Mesh(new THREE.CylinderGeometry(R3 * 0.965, R3 * 0.965, H3, 56), waterMat);
+  waterMesh.position.y = H3 / 2;
+  tankGroup.add(waterMesh);
+
+  var waterTopRing = new THREE.Mesh(
+    new THREE.RingGeometry(0, R3 * 0.965, 56),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false })
+  );
+  waterTopRing.rotation.x = -Math.PI / 2;
+  waterTopRing.position.y = H3;
+  tankGroup.add(waterTopRing);
+
+  // ---------------------------------------------------------------------------
+  // 6. CONSTRUCTION OVERLAYS (3 INDEPENDENT ANIMATED STEPS)
+  // ---------------------------------------------------------------------------
+  var P = DATA.pts;
+  var fadeItems = []; // { obj, stepNum, targetOpacity, mat }
+
+  // --- STEP 1: Axis OO' (height h), Radius OA (R), right angle at O, labels ---
+  var step1Group = new THREE.Group();
+  scene.add(step1Group);
+
+  var segOO = makeSegment(P.O, P.O_top, 0xdc2626, 0.032, 1); // red axis h
+  step1Group.add(segOO.mesh);
+
+  var segOA = makeSegment(P.O, P.A, 0xea580c, 0.032, 1);     // orange radius R
+  step1Group.add(segOA.mesh);
+
+  // Right angle mark at O between OO' and OA
+  var sqSize = 0.24;
+  var ra1 = makeSegment([sqSize, 0, 0], [sqSize, sqSize, 0], 0xdc2626, 0.018, 1);
+  var ra2 = makeSegment([sqSize, sqSize, 0], [0, sqSize, 0], 0xdc2626, 0.018, 1);
+  step1Group.add(ra1.mesh);
+  step1Group.add(ra2.mesh);
+
+  var dotO = makePointDot(P.O, 0xdc2626, 0.068);
+  var dotOtop = makePointDot(P.O_top, 0xdc2626, 0.068);
+  var dotA = makePointDot(P.A, 0xea580c, 0.068);
+  step1Group.add(dotO, dotOtop, dotA);
+
+  var lblO = makeLabel("O", [P.O[0] - 0.24, P.O[1] + 0.15, P.O[2] + 0.18], "#dc2626");
+  var lblOtop = makeLabel("O'", [P.O_top[0] - 0.24, P.O_top[1] + 0.24, P.O_top[2]], "#dc2626");
+  var lblA = makeLabel("A", [P.A[0] + 0.24, P.A[1] + 0.12, P.A[2]], "#ea580c");
+  var lblR = makeLabel("R = 0,6 m", [R3 * 0.55, 0.28, 0.22], "#c2410c", "rgba(255,247,237,0.95)", "rgba(67,20,7,0.92)");
+  var lblH = makeLabel("h = 1,8 m", [-0.45, H3 * 0.52, 0.2], "#b91c1c", "rgba(254,242,242,0.95)", "rgba(69,10,10,0.92)");
+  step1Group.add(lblO, lblOtop, lblA, lblR, lblH);
+  [dotO, dotOtop, dotA, lblO, lblOtop, lblA, lblR, lblH].forEach(function (o) {
+    o.visible = false;
+    fadeItems.push({ obj: o, stepNum: 1, maxOp: 1 });
+  });
+
+  // --- STEP 2: Highlight circular base (O; R) + diameter OD ---
+  var step2Group = new THREE.Group();
+  scene.add(step2Group);
+
+  var segOD = makeSegment(P.O, P.D, 0xf59e0b, 0.028, 2);
+  step2Group.add(segOD.mesh);
+
+  var baseDiskMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  var baseDisk = new THREE.Mesh(new THREE.CircleGeometry(R3 * 0.99, 64), baseDiskMat);
+  baseDisk.rotation.x = -Math.PI / 2;
+  baseDisk.position.y = 0.015;
+  baseDisk.visible = false;
+  step2Group.add(baseDisk);
+  fadeItems.push({ obj: baseDisk, stepNum: 2, maxOp: 0.36, mat: baseDiskMat });
+
+  var dotD = makePointDot(P.D, 0xd97706, 0.065);
+  var lblD = makeLabel("D", [P.D[0] - 0.25, P.D[1] + 0.12, P.D[2]], "#b45309");
+  var lblSday = makeLabel("S đáy = πR² ≈ 1,1304 m²", [0, 0.18, R3 + 0.42], "#b45309", "rgba(254,243,199,0.96)", "rgba(69,26,3,0.92)");
+  step2Group.add(dotD, lblD, lblSday);
+  [dotD, lblD, lblSday].forEach(function (o) {
+    o.visible = false;
+    fadeItems.push({ obj: o, stepNum: 2, maxOp: 1 });
+  });
+
+  // --- STEP 3: Axial cross-section rectangle ABCD (2R x h) ---
+  var step3Group = new THREE.Group();
+  scene.add(step3Group);
+
+  var segAB = makeSegment(P.A, P.B, 0x059669, 0.032, 3);
+  var segDC = makeSegment(P.D, P.C, 0x059669, 0.032, 3);
+  var segBC = makeSegment(P.B, P.C, 0x059669, 0.032, 3);
+  step3Group.add(segAB.mesh, segDC.mesh, segBC.mesh);
+
+  var secMat = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  var secPlane = new THREE.Mesh(new THREE.PlaneGeometry(2 * R3, H3), secMat);
+  secPlane.position.set(0, H3 / 2, 0);
+  secPlane.visible = false;
+  step3Group.add(secPlane);
+  fadeItems.push({ obj: secPlane, stepNum: 3, maxOp: 0.24, mat: secMat });
+
+  var dotB = makePointDot(P.B, 0x059669, 0.065);
+  var dotC = makePointDot(P.C, 0x059669, 0.065);
+  var lblB = makeLabel("B", [P.B[0] + 0.25, P.B[1] + 0.16, P.B[2]], "#047857");
+  var lblC = makeLabel("C", [P.C[0] - 0.25, P.C[1] + 0.16, P.C[2]], "#047857");
+  var lblSec = makeLabel("Mặt cắt trục ABCD (1,2 m × 1,8 m)", [0, H3 + 0.42, 0], "#047857", "rgba(236,253,245,0.96)", "rgba(6,78,59,0.92)");
+  step3Group.add(dotB, dotC, lblB, lblC, lblSec);
+  [dotB, dotC, lblB, lblC, lblSec].forEach(function (o) {
+    o.visible = false;
+    fadeItems.push({ obj: o, stepNum: 3, maxOp: 1 });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 7. ANIMATED 3D DRAW STEPS (INDEPENDENT FROM SOLUTION TEXT)
+  // ---------------------------------------------------------------------------
+  var drawStep = 0;
+  var MAX_DRAW = 3;
+  var showNote = true;
+  var showLabels = true;
+  var drawNotes = [
+    'Đang xem <strong>hình đề bài gốc (0/3)</strong>: Bể nước inox hình trụ kèm mực nước. Bấm <strong>+ Nét vẽ 3D</strong> để xem từng nét dựng trục $OO\'$, bán kính đáy và mặt cắt trục $ABCD$ mà chưa cần mở lời giải.',
+    '<strong>Nét vẽ 1/3:</strong> Dựng trục chiều cao $OO\' = h = 1{,}8\\text{ m}$ vuông góc với bán kính đáy $OA = R = 0{,}6\\text{ m}$ tại tâm $O$.',
+    '<strong>Nét vẽ 2/3:</strong> Tô sáng mặt đáy hình tròn $(O; R)$ cùng đường kính $AD = 2R = 1{,}2\\text{ m}$ để hình dung diện tích đáy $S_{\\text{đáy}} = \\pi R^2$.',
+    '<strong>Nét vẽ 3/3:</strong> Dựng <strong>mặt cắt qua trục $ABCD$</strong> là hình chữ nhật kích thước $1{,}2\\text{ m} \\times 1{,}8\\text{ m}$ (hai đường sinh $AB = DC = h$).'
+  ];
+
+  var btnDrawNext = document.getElementById('btn-draw-next');
+  var btnDrawReset = document.getElementById('btn-draw-reset');
+  var btnDrawAll = document.getElementById('btn-draw-all');
+  var btnDrawNote = document.getElementById('btn-draw-note');
+  var drawNoteEl = document.getElementById('draw-note');
+
+  function setDrawStep(k) {
+    drawStep = Math.max(0, Math.min(MAX_DRAW, k));
+    btnDrawNext.textContent = drawStep < MAX_DRAW
+      ? '+ Nét vẽ 3D (' + drawStep + '/' + MAX_DRAW + ')'
+      : '✓ Đã hiện đủ (' + MAX_DRAW + '/' + MAX_DRAW + ')';
+    drawNoteEl.innerHTML = drawNotes[drawStep];
+    drawNoteEl.classList.toggle('hidden', !showNote);
+    renderMathNow();
+
+    animatedSegments.forEach(function (s) {
+      s.target = (s.stepNum <= drawStep) ? 1 : 0;
+      if (s.target === 1 && s.progress < 0.01) {
+        s.mesh.visible = true;
+      }
+    });
+    fadeItems.forEach(function (it) {
+      var active = it.stepNum <= drawStep;
+      if (it.obj.isSprite) {
+        it.obj.visible = active && showLabels;
+      } else {
+        it.obj.visible = active;
+      }
+    });
+  }
+
+  btnDrawNext.addEventListener('click', function () {
+    if (drawStep < MAX_DRAW) setDrawStep(drawStep + 1);
+  });
+  btnDrawReset.addEventListener('click', function () { setDrawStep(0); });
+  btnDrawAll.addEventListener('click', function () { setDrawStep(MAX_DRAW); });
+  btnDrawNote.addEventListener('click', function () {
+    showNote = !showNote;
+    btnDrawNote.textContent = showNote ? '💬 Ẩn chú thích chữ' : '💬 Hiện chú thích chữ';
+    btnDrawNote.classList.toggle('active', showNote);
+    drawNoteEl.classList.toggle('hidden', !showNote);
+  });
+
+  // ---------------------------------------------------------------------------
+  // 8. PROGRESSIVE SOLUTION STEPS (SYNCED TO 3D VIEW ON CLICK)
+  // ---------------------------------------------------------------------------
+  var solStep = 0;
+  var MAX_SOL = 4;
+  var stepEls = Array.prototype.slice.call(document.querySelectorAll('.step-item'));
+  var solEmpty = document.getElementById('sol-empty');
+  var btnNextStep = document.getElementById('btn-next-step');
+  var btnResetStep = document.getElementById('btn-reset-step');
+  var btnAllStep = document.getElementById('btn-all-step');
+
+  function updateSolUI() {
+    solEmpty.style.display = solStep === 0 ? 'block' : 'none';
+    stepEls.forEach(function (el, idx) {
+      el.classList.toggle('hidden', idx + 1 > solStep);
+      el.classList.toggle('focused', idx + 1 === solStep);
+    });
+    btnNextStep.textContent = solStep < MAX_SOL
+      ? '+ Mở Bước tiếp theo (' + solStep + '/' + MAX_SOL + ')'
+      : '✓ Đã mở hết (' + MAX_SOL + '/' + MAX_SOL + ')';
+    renderMathNow();
+  }
+
+  function focusSolutionStep(n) {
+    stepEls.forEach(function (el, idx) {
+      el.classList.toggle('focused', idx + 1 === n);
+    });
+    if (n === 1) { setDrawStep(Math.max(drawStep, 1)); setCameraPreset('iso'); }
+    else if (n === 2) { setDrawStep(Math.max(drawStep, 2)); setCameraPreset('iso'); }
+    else if (n === 3) { setDrawStep(Math.max(drawStep, 3)); setCameraPreset('front'); }
+    else if (n === 4) { setDrawStep(3); setCameraPreset('iso'); }
+  }
+
+  btnNextStep.addEventListener('click', function () {
+    if (solStep < MAX_SOL) {
+      solStep++;
+      updateSolUI();
+      focusSolutionStep(solStep);
+    }
+  });
+  btnResetStep.addEventListener('click', function () {
+    solStep = 0;
+    updateSolUI();
+  });
+  btnAllStep.addEventListener('click', function () {
+    solStep = MAX_SOL;
+    updateSolUI();
+    focusSolutionStep(4);
+  });
+  stepEls.forEach(function (el) {
+    el.addEventListener('click', function () {
+      var n = Number(el.getAttribute('data-step'));
+      focusSolutionStep(n);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 9. CAMERA PRESETS, TOGGLES & 5 SLIDERS
+  // ---------------------------------------------------------------------------
+  var camGoal = null;
+  function setCameraPreset(mode) {
+    if (mode === 'iso') camGoal = new THREE.Vector3(4.2, 3.6, 4.8);
+    else if (mode === 'top') camGoal = new THREE.Vector3(0.01, 7.2, 0.01);
+    else if (mode === 'side') camGoal = new THREE.Vector3(6.2, centerY, 0.01);
+    else if (mode === 'front') camGoal = new THREE.Vector3(0.01, centerY, 6.2);
+  }
+  camera.position.set(4.2, 3.6, 4.8);
+  controls.update();
+
+  document.getElementById('view-iso').addEventListener('click', function () { setCameraPreset('iso'); });
+  document.getElementById('view-top').addEventListener('click', function () { setCameraPreset('top'); });
+  document.getElementById('view-side').addEventListener('click', function () { setCameraPreset('side'); });
+  document.getElementById('view-front').addEventListener('click', function () { setCameraPreset('front'); });
+
+  var btnRotate = document.getElementById('btn-rotate');
+  btnRotate.addEventListener('click', function () {
+    controls.autoRotate = !controls.autoRotate;
+    btnRotate.classList.toggle('active', controls.autoRotate);
+  });
+
+  var btnLabels = document.getElementById('btn-labels');
+  btnLabels.addEventListener('click', function () {
+    showLabels = !showLabels;
+    btnLabels.classList.toggle('active', showLabels);
+    fadeItems.forEach(function (it) {
+      if (it.obj.isSprite) {
+        it.obj.visible = (it.stepNum <= drawStep) && showLabels;
+      }
+    });
+  });
+
+  var btnAxes = document.getElementById('btn-axes');
+  btnAxes.addEventListener('click', function () {
+    axesGroup.visible = !axesGroup.visible;
+    btnAxes.classList.toggle('active', axesGroup.visible);
+  });
+
+  // Sliders
+  var slWater = document.getElementById('sl-water');
+  var valWater = document.getElementById('val-water');
+  function updateWater() {
+    var pct = Number(slWater.value);
+    var lit = Math.round(DATA.V_lit_approx * pct / 100);
+    valWater.textContent = pct + '% (~' + lit + ' lít)';
+    if (pct <= 0) {
+      waterMesh.visible = false;
+      waterTopRing.visible = false;
+    } else {
+      waterMesh.visible = true;
+      waterTopRing.visible = true;
+      var frac = pct / 100;
+      waterMesh.scale.y = frac;
+      waterMesh.position.y = (H3 * frac) / 2;
+      waterTopRing.position.y = H3 * frac;
+    }
+  }
+  slWater.addEventListener('input', updateWater);
+  updateWater();
+
+  var slLabel = document.getElementById('sl-label');
+  var valLabel = document.getElementById('val-label');
+  function applyLabelScale() {
+    var k = Number(slLabel.value);
+    valLabel.textContent = k.toFixed(1) + 'x';
+    allSprites.forEach(function (s) {
+      s.sprite.scale.set(s.baseScale * s.aspect * k, s.baseScale * k, 1);
+    });
+  }
+  slLabel.addEventListener('input', applyLabelScale);
+
+  var slThick = document.getElementById('sl-thick');
+  var valThick = document.getElementById('val-thick');
+  function applyThickness() {
+    var t = Number(slThick.value);
+    valThick.textContent = t.toFixed(1) + 'x';
+    thickMeshes.forEach(function (m) {
+      m.scale.x = t;
+      m.scale.z = t;
+    });
+  }
+  slThick.addEventListener('input', applyThickness);
+
+  var slSpeed = document.getElementById('sl-speed');
+  var valSpeed = document.getElementById('val-speed');
+  slSpeed.addEventListener('input', function () {
+    var sp = Number(slSpeed.value);
+    valSpeed.textContent = sp.toFixed(1) + 'x';
+    controls.autoRotateSpeed = 1.6 * sp;
+  });
+
+  var slOpacity = document.getElementById('sl-opacity');
+  var valOpacity = document.getElementById('val-opacity');
+  slOpacity.addEventListener('input', function () {
+    var op = Number(slOpacity.value);
+    valOpacity.textContent = op + '%';
+    shellMat.opacity = op / 100;
+    capMat.opacity = (op / 100) * 0.65;
+  });
+
+  // Theme sync (CSS + 3D background + grid + labels)
+  var btnTheme = document.getElementById('btn-theme');
+  btnTheme.addEventListener('click', function () {
+    var isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    btnTheme.textContent = isDark ? '☀️ Chế độ Sáng' : '🌙 Chế độ Tối';
+    scene.background = new THREE.Color(isDark ? 0x0f172a : 0xeaf1fa);
+    scene.remove(gridHelper);
+    gridHelper = new THREE.GridHelper(10, 10, isDark ? 0x334155 : 0x94a3b8, isDark ? 0x1e293b : 0xcbd5e1);
+    gridHelper.position.y = -0.02;
+    scene.add(gridHelper);
+    allSprites.forEach(function (s) { s.rebuild(isDark); });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 10. ANIMATION LOOP (EASE-OUT CUBIC SEGMENT GROWTH & SMOOTH CAMERA)
+  // ---------------------------------------------------------------------------
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    if (camGoal) {
+      camera.position.lerp(camGoal, 0.12);
+      if (camera.position.distanceTo(camGoal) < 0.04) {
+        camera.position.copy(camGoal);
+        camGoal = null;
+      }
+    }
+
+    var thickVal = Number(slThick.value);
+    animatedSegments.forEach(function (s) {
+      if (Math.abs(s.progress - s.target) > 0.002) {
+        var stepDelta = (s.target > s.progress) ? 0.045 : -0.08;
+        s.progress = Math.max(0, Math.min(1, s.progress + stepDelta));
+        var e = easeOutCubic(s.progress);
+        if (e <= 0.002) {
+          s.mesh.visible = false;
+        } else {
+          s.mesh.visible = true;
+          s.mesh.scale.set(thickVal, e, thickVal);
+          s.mesh.position.lerpVectors(s.p1, s.mid, e);
+        }
+      }
+    });
+
+    fadeItems.forEach(function (it) {
+      if (it.mat) {
+        var tgt = (it.stepNum <= drawStep) ? it.maxOp : 0;
+        it.mat.opacity += (tgt - it.mat.opacity) * 0.14;
+      }
+    });
+
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  function onResize() {
+    var w = wrap.clientWidth;
+    var h = wrap.clientHeight;
+    if (w > 0 && h > 0) {
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+  }
+  window.addEventListener('resize', onResize);
+})();
+</script>
+</body>
+</html>

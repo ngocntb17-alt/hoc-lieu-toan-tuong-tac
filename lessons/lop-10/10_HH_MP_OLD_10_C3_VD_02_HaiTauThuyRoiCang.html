@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>10_C3_VD_02 — Khoảng cách hai tàu thủy rời cảng | cô Ngọc Toán trường Nguyễn Du</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-2: #0f766e;
+      --warn: #d97706;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --panel: #111c30;
+      --panel-alt: #17253d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #253652;
+      --accent: #38bdf8;
+      --accent-soft: #0c2b44;
+      --accent-2: #2dd4bf;
+      --warn: #f59e0b;
+      --ok: #4ade80;
+      --ok-bg: #0d3320;
+      --err: #f87171;
+      --err-bg: #3b1219;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 20;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .title-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .main-grid.hide-left {
+      grid-template-columns: 1fr;
+    }
+    .main-grid.hide-left .left-col {
+      display: none;
+    }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: calc(100vh - 82px);
+      padding-right: 2px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tag.level { background: #fef3c7; color: #b45309; }
+    [data-theme="dark"] .tag.level { background: #3b2606; color: #fbbf24; }
+    .problem-body {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .checker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .checker-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .checker-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .checker-feedback {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .checker-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .checker-feedback.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    [data-theme="dark"] .checker-feedback.warn { background: #3b2606; color: #fbbf24; }
+    .checker-feedback.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+    .sol-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .step-item {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+    .step-item:hover { border-color: var(--accent); }
+    .step-item.active-step {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .step-item.hidden-step { display: none; }
+    .step-head {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .step-body {
+      font-size: 13.5px;
+      line-height: 1.62;
+    }
+    .empty-sol-note {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+      padding: 6px 2px;
+    }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+    .toolbar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .row-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: #e8f3fc;
+      touch-action: none;
+    }
+    [data-theme="dark"] #canvas-wrap {
+      background: #071324;
+    }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+    .draw-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .draw-caption.hidden { display: none; }
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: var(--panel);
+      color: var(--text);
+      gap: 8px;
+      z-index: 10;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+      .left-col {
+        max-height: none;
+        overflow: visible;
+      }
+      #canvas-wrap {
+        height: 370px;
+        min-height: 370px;
+        flex: none;
+      }
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-group">
+      <span class="brand-badge">cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="title-text">10_C3_VD_02 • Khoảng cách giữa hai tàu thủy rời cảng</span>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <button class="btn" id="btnToggleLeft">Ẩn lời giải</button>
+      <button class="btn" id="btnTheme">Chế độ Tối</button>
+      <button class="btn" id="btnFullscreen">Trình chiếu</button>
+    </div>
+  </header>
+
+  <div class="main-grid" id="mainGrid">
+    <div class="left-col">
+      <div class="card">
+        <div class="tags">
+          <span class="tag">Toán 10 • GDPT 2018</span>
+          <span class="tag">Hệ thức lượng tam giác</span>
+          <span class="tag level">Vận dụng • Trả lời ngắn</span>
+        </div>
+        <div class="problem-body">
+          Hai tàu thủy cùng rời cảng $O$ theo hai hướng tạo với nhau góc $60^\circ$ với vận tốc lần lượt là $20\text{ km/h}$ và $25\text{ km/h}$. Tính khoảng cách giữa hai tàu sau $2$ giờ (đơn vị $\text{km}$, làm tròn kết quả đến hàng phần trăm).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Tự kiểm tra đáp số (đơn vị: km)</span>
+        </div>
+        <div class="checker-row">
+          <input type="text" id="ansInput" class="checker-input" placeholder="Nhập số, ví dụ: 45,83" autocomplete="off" />
+          <button class="btn btn-primary" id="btnCheckAns">Kiểm tra</button>
+        </div>
+        <div id="ansFeedback" class="checker-feedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Lời giải mở hé từng bước</span>
+          <span id="solCounter" style="font-size:12px;color:var(--muted);">0/4 bước</span>
+        </div>
+        <div class="sol-controls">
+          <button class="btn btn-primary" id="btnNextSol">+ Mở Bước tiếp theo (0/4)</button>
+          <button class="btn" id="btnCollapseSol">Thu gọn (0/4)</button>
+          <button class="btn" id="btnShowAllSol">Mở hết</button>
+        </div>
+        <div id="emptySolNote" class="empty-sol-note">
+          Bấm "+ Mở Bước tiếp theo" để xem từng bước giải hoặc dùng thanh Nét vẽ 3D bên phải để tự quan sát trước.
+        </div>
+
+        <div class="step-item hidden-step" data-step="1">
+          <div class="step-head">Bước 1: Tính quãng đường mỗi tàu đi được sau 2 giờ</div>
+          <div class="step-body">
+            Gọi $A$ và $B$ lần lượt là vị trí của tàu thứ nhất và tàu thứ hai sau $2$ giờ rời cảng $O$.<br />
+            Quãng đường tàu 1 đi được: $OA = 20 \times 2 = 40\text{ (km)}$.<br />
+            Quãng đường tàu 2 đi được: $OB = 25 \times 2 = 50\text{ (km)}$.
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="2">
+          <div class="step-head">Bước 2: Xác định góc hợp bởi hai hướng đi</div>
+          <div class="step-body">
+            Vì hai tàu rời cảng $O$ theo hai hướng tạo với nhau góc $60^\circ$ nên trong tam giác $OAB$ ta có:
+            $$\widehat{AOB} = 60^\circ,\quad \cos 60^\circ = \frac{1}{2}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="3">
+          <div class="step-head">Bước 3: Áp dụng Định lý Côsin trong tam giác $OAB$</div>
+          <div class="step-body">
+            Áp dụng định lý Côsin cho $\triangle OAB$:
+            $$AB^2 = OA^2 + OB^2 - 2 \cdot OA \cdot OB \cdot \cos\widehat{AOB}$$
+            $$AB^2 = 40^2 + 50^2 - 2 \cdot 40 \cdot 50 \cdot \frac{1}{2} = 1600 + 2500 - 2000 = 2100.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="4">
+          <div class="step-head">Bước 4: Kết luận khoảng cách và làm tròn</div>
+          <div class="step-body">
+            Suy ra khoảng cách giữa hai tàu sau $2$ giờ là:
+            $$AB = \sqrt{2100} = 10\sqrt{21} \approx 45{,}8258\text{ (km)}.$$
+            Làm tròn đến hàng phần trăm, ta được đáp số: $\mathbf{45{,}83\text{ km}}$.
+            <br /><span style="color:var(--muted);font-size:12.5px;">(Kiểm chứng hình chiếu $H$ của $B$ lên $OA$: $OH = 25$, $HA = 15$, $BH = 25\sqrt{3} \Rightarrow AB = \sqrt{15^2 + 1875} = 10\sqrt{21}$.)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <span class="row-label">Góc nhìn:</span>
+          <button class="btn btn-active" id="cam3d">3D Chuẩn</button>
+          <button class="btn" id="camTop">Trên (Oxy)</button>
+          <button class="btn" id="camSide">Ngang (Oyz)</button>
+          <button class="btn" id="camFront">Trước (Oxz)</button>
+          <button class="btn" id="btnAutoRotate">Tự xoay</button>
+          <button class="btn btn-active" id="btnLabels">Nhãn đỉnh</button>
+          <button class="btn btn-active" id="btnAxes">Hệ trục Oxyz</button>
+        </div>
+        <div class="toolbar-row">
+          <span class="row-label">Nét vẽ 3D:</span>
+          <button class="btn btn-primary" id="btnNextDraw">+ Nét vẽ 3D (0/4)</button>
+          <button class="btn" id="btnResetDraw">Chỉ hình đề bài (0/4)</button>
+          <button class="btn" id="btnAllDraw">Hiện đủ nét phụ</button>
+          <button class="btn" id="btnToggleCaption">Ẩn chú thích chữ</button>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <div id="drawCaption" class="draw-caption">
+          Hình đề bài: Cảng O cùng hai tàu thủy tại vị trí A và B trên mặt biển sau 2 giờ di chuyển.
+        </div>
+        <div id="webglFallback" class="webgl-fallback">
+          <div style="font-size:16px;font-weight:700;">Trình duyệt hiện tại chưa bật WebGL 3D</div>
+          <div style="font-size:13.5px;color:var(--muted);max-width:340px;">
+            Hãy chạm vào nút chia sẻ hoặc dấu ba chấm rồi chọn <strong>Mở bằng Chrome</strong> hoặc <strong>Mở bằng Safari</strong> để xoay mô hình 3D mượt mà.
+          </div>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head"><span>Cỡ nhãn đỉnh</span><span id="valLabel">1.0x</span></div>
+          <input type="range" id="slLabel" min="0.6" max="1.6" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ dày nét/cột</span><span id="valThick">1.0x</span></div>
+          <input type="range" id="slThick" min="0.6" max="2.2" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Tốc độ xoay</span><span id="valSpeed">1.0x</span></div>
+          <input type="range" id="slSpeed" min="0.3" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ mờ mặt phẳng</span><span id="valOpacity">35%</span></div>
+          <input type="range" id="slOpacity" min="0.10" max="0.85" step="0.05" value="0.35" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js Classic UMD (100% tương thích điện thoại, chạy mượt trên iOS/Android/Zalo) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  if (!window.THREE) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+  if (!window.THREE || !THREE.OrbitControls) {
+    document.write('<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js"><\/script>');
+  }
+</script>
+
+<script>
+(function() {
+  var COORDS = {"O": [0.0, 0.0, -0.0], "A": [4.0, 0.0, -0.0], "B": [2.5, 0.0, -4.3301], "H": [2.5, 0.0, -0.0]};
+
+  // Render KaTeX sau khi tải xong
+  function initKaTeX() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(initKaTeX, 120);
+    }
+  }
+  window.addEventListener("load", initKaTeX);
+
+  // ============================================================
+  // 1. KIỂM TRA ĐÁP SỐ & MỞ HÉ LỜI GIẢI
+  // ============================================================
+  var ansInput = document.getElementById("ansInput");
+  var ansFeedback = document.getElementById("ansFeedback");
+  function checkAnswer() {
+    var raw = (ansInput.value || "").trim().replace(",", ".");
+    var val = parseFloat(raw);
+    ansFeedback.className = "checker-feedback";
+    if (isNaN(val)) {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Hãy nhập một số hợp lệ (có thể dùng dấu phẩy hoặc dấu chấm, ví dụ 45,83).";
+      return;
+    }
+    if (Math.abs(val - 45.83) <= 0.005) {
+      ansFeedback.className = "checker-feedback ok";
+      ansFeedback.textContent = "Chính xác! Khoảng cách hai tàu là 10√21 ≈ 45,83 km.";
+    } else if (Math.abs(val - 45.8258) <= 0.25) {
+      ansFeedback.className = "checker-feedback warn";
+      ansFeedback.textContent = "Gần đúng rồi! Kiểm tra lại quy tắc làm tròn đến hàng phần trăm của 10√21 ≈ 45,8258.";
+    } else {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Chưa đúng. Gợi ý: tính OA = 40 km, OB = 50 km rồi áp dụng định lý Côsin với góc 60°.";
+    }
+  }
+  document.getElementById("btnCheckAns").addEventListener("click", checkAnswer);
+  ansInput.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") checkAnswer();
+  });
+
+  var totalSol = 4;
+  var revealedSol = 0;
+  var stepEls = document.querySelectorAll(".step-item");
+  var btnNextSol = document.getElementById("btnNextSol");
+  var solCounter = document.getElementById("solCounter");
+  var emptySolNote = document.getElementById("emptySolNote");
+
+  function updateSolUI(syncDraw) {
+    for (var i = 0; i < stepEls.length; i++) {
+      var st = parseInt(stepEls[i].getAttribute("data-step"), 10);
+      if (st <= revealedSol) {
+        stepEls[i].classList.remove("hidden-step");
+      } else {
+        stepEls[i].classList.add("hidden-step");
+      }
+      stepEls[i].classList.toggle("active-step", st === revealedSol);
+    }
+    emptySolNote.style.display = revealedSol === 0 ? "block" : "none";
+    solCounter.textContent = revealedSol + "/" + totalSol + " bước";
+    btnNextSol.textContent = revealedSol < totalSol
+      ? "+ Mở Bước tiếp theo (" + revealedSol + "/" + totalSol + ")"
+      : "Đã mở đủ (" + totalSol + "/" + totalSol + ")";
+    if (syncDraw && typeof setDrawStep === "function") {
+      setDrawStep(revealedSol, true);
+    }
+  }
+
+  btnNextSol.addEventListener("click", function() {
+    if (revealedSol < totalSol) {
+      revealedSol++;
+      updateSolUI(true);
+    }
+  });
+  document.getElementById("btnCollapseSol").addEventListener("click", function() {
+    revealedSol = 0;
+    updateSolUI(true);
+  });
+  document.getElementById("btnShowAllSol").addEventListener("click", function() {
+    revealedSol = totalSol;
+    updateSolUI(true);
+  });
+  for (var si = 0; si < stepEls.length; si++) {
+    stepEls[si].addEventListener("click", function() {
+      var st = parseInt(this.getAttribute("data-step"), 10);
+      for (var k = 0; k < stepEls.length; k++) {
+        stepEls[k].classList.toggle("active-step", stepEls[k] === this);
+      }
+      if (typeof setDrawStep === "function") setDrawStep(st, true);
+    });
+  }
+
+  // ============================================================
+  // 2. HEADER CONTROLS (ẨN LỜI GIẢI, SÁNG/TỐI, TRÌNH CHIẾU)
+  // ============================================================
+  var mainGrid = document.getElementById("mainGrid");
+  var btnToggleLeft = document.getElementById("btnToggleLeft");
+  btnToggleLeft.addEventListener("click", function() {
+    var hidden = mainGrid.classList.toggle("hide-left");
+    btnToggleLeft.textContent = hidden ? "Hiện lời giải" : "Ẩn lời giải";
+    setTimeout(onResize, 60);
+  });
+
+  var isDark = false;
+  var btnTheme = document.getElementById("btnTheme");
+  btnTheme.addEventListener("click", function() {
+    isDark = !isDark;
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    btnTheme.textContent = isDark ? "Chế độ Sáng" : "Chế độ Tối";
+    if (typeof applyTheme3D === "function") applyTheme3D();
+  });
+
+  var btnFullscreen = document.getElementById("btnFullscreen");
+  btnFullscreen.addEventListener("click", function() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+
+  // ============================================================
+  // 3. THREE.JS 3D SCENE (100% CLASSIC UMD + MOBILE SAFE)
+  // ============================================================
+  var wrap = document.getElementById("canvas-wrap");
+  var fallbackEl = document.getElementById("webglFallback");
+
+  function hasWebGL() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (!window.THREE || !hasWebGL()) {
+    fallbackEl.style.display = "flex";
+    return;
+  }
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.1, 200);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(renderer.domElement);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.4;
+  var CENTER = new THREE.Vector3(2.1, 0.15, -1.55);
+  controls.target.copy(CENTER);
+
+  // Ánh sáng
+  var ambLight = new THREE.AmbientLight(0xffffff, 0.72);
+  scene.add(ambLight);
+  var dirLight = new THREE.DirectionalLight(0xffffff, 0.78);
+  dirLight.position.set(7, 12, 8);
+  scene.add(dirLight);
+  var fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+  fillLight.position.set(-6, 5, -6);
+  scene.add(fillLight);
+
+  // Lưới mặt biển & mặt nước 3D
+  var oceanGeo = new THREE.PlaneGeometry(14, 12);
+  var oceanMat = new THREE.MeshPhongMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.22,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  var oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+  oceanMesh.rotation.x = -Math.PI / 2;
+  oceanMesh.position.set(2.2, -0.02, -2.0);
+  scene.add(oceanMesh);
+
+  var gridHelper = new THREE.GridHelper(12, 12, 0x0284c7, 0x94a3b8);
+  gridHelper.position.set(2.2, -0.015, -2.0);
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.32;
+  scene.add(gridHelper);
+
+  // Vector tọa độ các điểm
+  var vO = new THREE.Vector3(COORDS.O[0], COORDS.O[1], COORDS.O[2]);
+  var vA = new THREE.Vector3(COORDS.A[0], COORDS.A[1], COORDS.A[2]);
+  var vB = new THREE.Vector3(COORDS.B[0], COORDS.B[1], COORDS.B[2]);
+  var vH = new THREE.Vector3(COORDS.H[0], COORDS.H[1], COORDS.H[2]);
+
+  // Helper vẽ bo tròn tương thích iOS cũ (không dùng ctx.roundRect)
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  var allSprites = [];
+  function createLabelSprite(text, colorHex, baseScale) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 110;
+    var ctx = canvas.getContext("2d");
+
+    function redraw(darkMode) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "700 40px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      var tw = ctx.measureText(text).width;
+      var padX = 24;
+      var boxW = Math.min(canvas.width - 12, tw + padX * 2);
+      var boxH = 66;
+      var bx = (canvas.width - boxW) / 2;
+      var by = (canvas.height - boxH) / 2;
+
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
+      ctx.fillStyle = darkMode ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.92)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = colorHex;
+      ctx.stroke();
+
+      ctx.fillStyle = darkMode ? "#f8fafc" : "#0f172a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+    }
+    redraw(isDark);
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    var sp = new THREE.Sprite(mat);
+    var s = baseScale || 0.85;
+    sp.scale.set(s * 2.1, s * 0.72, 1);
+    sp.userData = { redraw: redraw, tex: tex, baseW: s * 2.1, baseH: s * 0.72, isAux: false };
+    allSprites.push(sp);
+    return sp;
+  }
+
+  // Helper tạo đoạn thẳng bằng CylinderGeometry để scale.x/z theo thanh trượt độ dày và animate scale.y mượt
+  var allRods = [];
+  function createRod(p1, p2, radius, colorHex, dashed) {
+    var dir = new THREE.Vector3().subVectors(p2, p1);
+    var len = dir.length();
+    var geo = new THREE.CylinderGeometry(radius, radius, len, 14);
+    var mat = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      roughness: 0.35,
+      metalness: 0.1,
+      transparent: true,
+      opacity: dashed ? 0.85 : 1.0
+    });
+    var mesh = new THREE.Mesh(geo, mat);
+    var mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    mesh.userData = {
+      p1: p1.clone(),
+      p2: p2.clone(),
+      mid: mid.clone(),
+      progress: 1.0
+    };
+    allRods.push(mesh);
+    return mesh;
+  }
+
+  function updateRodProgress(rod, t) {
+    var clamped = Math.max(0.001, Math.min(1, t));
+    rod.userData.progress = clamped;
+    rod.scale.y = clamped;
+    rod.position.lerpVectors(rod.userData.p1, rod.userData.mid, clamped);
+  }
+
+  // Mô hình cảng O (bến tàu + ngọn hải đăng mini)
+  var portGroup = new THREE.Group();
+  var pierMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.38, 0.14, 24),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 })
+  );
+  pierMesh.position.set(0, 0.06, 0);
+  portGroup.add(pierMesh);
+
+  var towerMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.15, 0.55, 16),
+    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 })
+  );
+  towerMesh.position.set(0, 0.38, 0);
+  portGroup.add(towerMesh);
+
+  var lampMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.09, 14, 14),
+    new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.6 })
+  );
+  lampMesh.position.set(0, 0.70, 0);
+  portGroup.add(lampMesh);
+  portGroup.position.copy(vO);
+  scene.add(portGroup);
+
+  // Mô hình tàu thủy 3D đơn giản, sắc nét
+  function createShip(hullColor, cabinColor, headingPoint, originPoint) {
+    var g = new THREE.Group();
+    // Thân tàu
+    var hull = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.16, 0.24),
+      new THREE.MeshStandardMaterial({ color: hullColor, roughness: 0.35 })
+    );
+    hull.position.set(0, 0.09, 0);
+    g.add(hull);
+    // Mũi tàu nhọn
+    var bow = new THREE.Mesh(
+      new THREE.ConeGeometry(0.14, 0.26, 4),
+      new THREE.MeshStandardMaterial({ color: hullColor, roughness: 0.35 })
+    );
+    bow.rotation.z = -Math.PI / 2;
+    bow.rotation.x = Math.PI / 4;
+    bow.position.set(0.36, 0.09, 0);
+    g.add(bow);
+    // Cabin
+    var cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(0.26, 0.16, 0.18),
+      new THREE.MeshStandardMaterial({ color: cabinColor, roughness: 0.3 })
+    );
+    cabin.position.set(-0.04, 0.24, 0);
+    g.add(cabin);
+    // Ống khói
+    var funnel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.04, 0.14, 12),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+    );
+    funnel.position.set(-0.08, 0.36, 0);
+    g.add(funnel);
+
+    g.position.copy(headingPoint);
+    var angleY = Math.atan2(-(headingPoint.z - originPoint.z), headingPoint.x - originPoint.x);
+    g.rotation.y = angleY;
+    return g;
+  }
+
+  var ship1 = createShip(0x0284c7, 0xf8fafc, vA, vO);
+  var ship2 = createShip(0x0f766e, 0xfef3c7, vB, vO);
+  scene.add(ship1);
+  scene.add(ship2);
+
+  // Điểm đánh dấu O, A, B
+  function createDot(pos, colorHex) {
+    var m = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 16, 16),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 })
+    );
+    m.position.copy(pos);
+    return m;
+  }
+  scene.add(createDot(vO, 0xef4444));
+  scene.add(createDot(vA, 0x0284c7));
+  scene.add(createDot(vB, 0x0f766e));
+
+  // Nhãn đỉnh chính (luôn thuộc hình đề bài)
+  var lblO = createLabelSprite("Cảng O", "#ef4444", 0.78);
+  lblO.position.set(vO.x - 0.35, 1.05, vO.z + 0.3);
+  scene.add(lblO);
+
+  var lblA = createLabelSprite("Tàu 1 (A)", "#0284c7", 0.82);
+  lblA.position.set(vA.x + 0.2, 0.72, vA.z + 0.35);
+  scene.add(lblA);
+
+  var lblB = createLabelSprite("Tàu 2 (B)", "#0f766e", 0.82);
+  lblB.position.set(vB.x, 0.75, vB.z - 0.35);
+  scene.add(lblB);
+
+  // Hệ trục tọa độ Oxyz (gốc tại O)
+  var axesGroup = new THREE.Group();
+  var axX = createRod(vO, new THREE.Vector3(5.6, 0, 0), 0.02, 0xdc2626);
+  var axY = createRod(vO, new THREE.Vector3(0, 0, -5.2), 0.02, 0x16a34a);
+  var axZ = createRod(vO, new THREE.Vector3(0, 2.2, 0), 0.02, 0x2563eb);
+  axesGroup.add(axX, axY, axZ);
+  var lblX = createLabelSprite("Ox", "#dc2626", 0.55);
+  lblX.position.set(5.85, 0.25, 0);
+  var lblY = createLabelSprite("Oy", "#16a34a", 0.55);
+  lblY.position.set(0, 0.25, -5.45);
+  var lblZ = createLabelSprite("Oz", "#2563eb", 0.55);
+  lblZ.position.set(0, 2.45, 0);
+  axesGroup.add(lblX, lblY, lblZ);
+  scene.add(axesGroup);
+
+  // ============================================================
+  // 4. CÁC BƯỚC NÉT VẼ 3D ĐỘC LẬP (0/4 -> 4/4, HIỆU ỨNG CHẠY TỪ TỪ)
+  // ============================================================
+  var stepGroups = [null, new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
+  for (var gIdx = 1; gIdx <= 4; gIdx++) {
+    stepGroups[gIdx].visible = false;
+    scene.add(stepGroups[gIdx]);
+  }
+
+  // Bước 1: Quãng đường OA = 40 km
+  var rodOA = createRod(vO, vA, 0.045, 0x0284c7);
+  var lblOA = createLabelSprite("OA = 40 km", "#0284c7", 0.72);
+  lblOA.position.set(2.0, 0.36, 0.35);
+  lblOA.userData.isAux = true;
+  stepGroups[1].add(rodOA, lblOA);
+
+  // Bước 2: Quãng đường OB = 50 km + cung góc 60 độ
+  var rodOB = createRod(vO, vB, 0.045, 0x0f766e);
+  var lblOB = createLabelSprite("OB = 50 km", "#0f766e", 0.72);
+  lblOB.position.set(0.95, 0.38, -2.35);
+  lblOB.userData.isAux = true;
+
+  var arcPts = [];
+  var arcR = 1.05;
+  for (var ai = 0; ai <= 28; ai++) {
+    var ang = (Math.PI / 3) * (ai / 28);
+    arcPts.push(new THREE.Vector3(arcR * Math.cos(ang), 0.05, -arcR * Math.sin(ang)));
+  }
+  var arcGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(arcPts), 24, 0.025, 8, false);
+  var arcMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.95 });
+  var arcMesh = new THREE.Mesh(arcGeo, arcMat);
+  var lblAng = createLabelSprite("60°", "#d97706", 0.62);
+  lblAng.position.set(1.25, 0.32, -0.72);
+  lblAng.userData.isAux = true;
+  stepGroups[2].add(rodOB, lblOB, arcMesh, lblAng);
+
+  // Bước 3: Khoảng cách AB & Mặt tam giác OAB
+  var rodAB = createRod(vA, vB, 0.052, 0xe11d48);
+  var lblAB = createLabelSprite("AB = 10√21 ≈ 45,83 km", "#e11d48", 0.80);
+  lblAB.position.set(3.55, 0.55, -2.35);
+  lblAB.userData.isAux = true;
+
+  var triGeo = new THREE.BufferGeometry();
+  var triVerts = new Float32Array([
+    vO.x, 0.03, vO.z,
+    vA.x, 0.03, vA.z,
+    vB.x, 0.03, vB.z
+  ]);
+  triGeo.setAttribute("position", new THREE.BufferAttribute(triVerts, 3));
+  triGeo.computeVertexNormals();
+  var triMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  var triMesh = new THREE.Mesh(triGeo, triMat);
+  stepGroups[3].add(rodAB, lblAB, triMesh);
+
+  // Bước 4: Đường cao kiểm chứng BH _|_ OA và ký hiệu góc vuông tại H
+  var rodBH = createRod(vB, vH, 0.034, 0x9333ea, true);
+  var dotH = createDot(vH, 0x9333ea);
+  var lblH = createLabelSprite("H (OH=25, HA=15)", "#9333ea", 0.68);
+  lblH.position.set(vH.x, 0.38, 0.42);
+  lblH.userData.isAux = true;
+
+  // Ký hiệu góc vuông tại H
+  var sq = 0.28;
+  var pSq1 = new THREE.Vector3(vH.x + sq, 0.04, vH.z);
+  var pSq2 = new THREE.Vector3(vH.x + sq, 0.04, vH.z - sq);
+  var pSq3 = new THREE.Vector3(vH.x, 0.04, vH.z - sq);
+  var rodSq1 = createRod(pSq1, pSq2, 0.02, 0x9333ea);
+  var rodSq2 = createRod(pSq2, pSq3, 0.02, 0x9333ea);
+  stepGroups[4].add(rodBH, dotH, lblH, rodSq1, rodSq2);
+
+  // Danh sách các animation đang chạy
+  var activeAnims = [];
+  function startRodAnim(rod, delayMs, durMs) {
+    updateRodProgress(rod, 0.001);
+    activeAnims.push({
+      type: "rod",
+      obj: rod,
+      start: performance.now() + (delayMs || 0),
+      dur: durMs || 650
+    });
+  }
+  function startFadeAnim(mat, targetOp, delayMs, durMs) {
+    mat.opacity = 0;
+    activeAnims.push({
+      type: "fade",
+      mat: mat,
+      target: targetOp,
+      start: performance.now() + (delayMs || 0),
+      dur: durMs || 520
+    });
+  }
+
+  var DRAW_CAPTIONS = [
+    "Hình đề bài: Cảng O cùng hai tàu thủy tại vị trí A và B trên mặt biển sau 2 giờ di chuyển.",
+    "Nét vẽ 1/4: Vẽ quãng đường tàu 1 đi được OA = 20 × 2 = 40 km.",
+    "Nét vẽ 2/4: Vẽ quãng đường tàu 2 đi được OB = 25 × 2 = 50 km và góc hợp bởi hai hướng 60°.",
+    "Nét vẽ 3/4: Nối đoạn khoảng cách AB và làm nổi bật tam giác OAB để áp dụng Định lý Côsin.",
+    "Nét vẽ 4/4: Dựng đường cao kiểm chứng BH ⊥ OA (OH = 25, HA = 15, BH = 25√3) để thấy rõ AB = 10√21 ≈ 45,83 km."
+  ];
+
+  var currentDrawStep = 0;
+  var totalDrawSteps = 4;
+  var currentPlaneOpacity = 0.35;
+  var captionVisible = true;
+  var drawCaptionEl = document.getElementById("drawCaption");
+  var btnNextDraw = document.getElementById("btnNextDraw");
+
+  function setDrawStep(targetStep, animateNew) {
+    var prev = currentDrawStep;
+    currentDrawStep = Math.max(0, Math.min(totalDrawSteps, targetStep));
+    activeAnims = [];
+
+    for (var s = 1; s <= totalDrawSteps; s++) {
+      stepGroups[s].visible = (s <= currentDrawStep);
+    }
+
+    // Đặt trạng thái hoàn thiện cho các bước trước đó
+    if (currentDrawStep >= 1) updateRodProgress(rodOA, 1);
+    if (currentDrawStep >= 2) { updateRodProgress(rodOB, 1); arcMat.opacity = 0.95; }
+    if (currentDrawStep >= 3) { updateRodProgress(rodAB, 1); triMat.opacity = currentPlaneOpacity; }
+    if (currentDrawStep >= 4) { updateRodProgress(rodBH, 1); updateRodProgress(rodSq1, 1); updateRodProgress(rodSq2, 1); }
+
+    // Chạy hiệu ứng vẽ từ từ cho bước vừa mở thêm
+    if (animateNew && currentDrawStep > prev) {
+      if (currentDrawStep === 1) {
+        startRodAnim(rodOA, 0, 700);
+      } else if (currentDrawStep === 2) {
+        startRodAnim(rodOB, 0, 700);
+        startFadeAnim(arcMat, 0.95, 350, 450);
+      } else if (currentDrawStep === 3) {
+        startRodAnim(rodAB, 0, 750);
+        startFadeAnim(triMat, currentPlaneOpacity, 350, 500);
+      } else if (currentDrawStep === 4) {
+        startRodAnim(rodBH, 0, 650);
+        startRodAnim(rodSq1, 450, 260);
+        startRodAnim(rodSq2, 650, 260);
+      }
+    }
+
+    btnNextDraw.textContent = currentDrawStep < totalDrawSteps
+      ? "+ Nét vẽ 3D (" + currentDrawStep + "/" + totalDrawSteps + ")"
+      : "Đã đủ nét (" + totalDrawSteps + "/" + totalDrawSteps + ")";
+    drawCaptionEl.textContent = DRAW_CAPTIONS[currentDrawStep];
+  }
+
+  btnNextDraw.addEventListener("click", function() {
+    if (currentDrawStep < totalDrawSteps) {
+      setDrawStep(currentDrawStep + 1, true);
+    }
+  });
+  document.getElementById("btnResetDraw").addEventListener("click", function() {
+    setDrawStep(0, false);
+  });
+  document.getElementById("btnAllDraw").addEventListener("click", function() {
+    setDrawStep(totalDrawSteps, false);
+  });
+  var btnToggleCaption = document.getElementById("btnToggleCaption");
+  btnToggleCaption.addEventListener("click", function() {
+    captionVisible = !captionVisible;
+    drawCaptionEl.classList.toggle("hidden", !captionVisible);
+    btnToggleCaption.textContent = captionVisible ? "Ẩn chú thích chữ" : "Hiện chú thích chữ";
+  });
+
+  // ============================================================
+  // 5. GÓC NHÌN CHUẨN & 4 THANH TRƯỢT TINH CHỈNH 3D
+  // ============================================================
+  var camBtns = {
+    "3d": document.getElementById("cam3d"),
+    "top": document.getElementById("camTop"),
+    "side": document.getElementById("camSide"),
+    "front": document.getElementById("camFront")
+  };
+
+  function setCameraView(mode) {
+    Object.keys(camBtns).forEach(function(k) {
+      camBtns[k].classList.toggle("btn-active", k === mode);
+    });
+    if (mode === "3d") {
+      camera.position.set(6.4, 5.2, 4.4);
+    } else if (mode === "top") {
+      camera.position.set(CENTER.x, 9.2, CENTER.z + 0.01);
+    } else if (mode === "side") {
+      camera.position.set(10.5, 1.8, CENTER.z);
+    } else if (mode === "front") {
+      camera.position.set(CENTER.x, 1.8, 6.2);
+    }
+    controls.target.copy(CENTER);
+    controls.update();
+  }
+
+  camBtns["3d"].addEventListener("click", function() { setCameraView("3d"); });
+  camBtns["top"].addEventListener("click", function() { setCameraView("top"); });
+  camBtns["side"].addEventListener("click", function() { setCameraView("side"); });
+  camBtns["front"].addEventListener("click", function() { setCameraView("front"); });
+
+  var btnAutoRotate = document.getElementById("btnAutoRotate");
+  btnAutoRotate.addEventListener("click", function() {
+    controls.autoRotate = !controls.autoRotate;
+    btnAutoRotate.classList.toggle("btn-active", controls.autoRotate);
+  });
+
+  var showLabels = true;
+  var btnLabels = document.getElementById("btnLabels");
+  btnLabels.addEventListener("click", function() {
+    showLabels = !showLabels;
+    btnLabels.classList.toggle("btn-active", showLabels);
+    for (var i = 0; i < allSprites.length; i++) {
+      allSprites[i].visible = showLabels;
+    }
+  });
+
+  var showAxes = true;
+  var btnAxes = document.getElementById("btnAxes");
+  btnAxes.addEventListener("click", function() {
+    showAxes = !showAxes;
+    btnAxes.classList.toggle("btn-active", showAxes);
+    axesGroup.visible = showAxes;
+  });
+
+  // 4 thanh trượt
+  var slLabel = document.getElementById("slLabel");
+  var slThick = document.getElementById("slThick");
+  var slSpeed = document.getElementById("slSpeed");
+  var slOpacity = document.getElementById("slOpacity");
+
+  slLabel.addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valLabel").textContent = k.toFixed(2) + "x";
+    for (var i = 0; i < allSprites.length; i++) {
+      var u = allSprites[i].userData;
+      allSprites[i].scale.set(u.baseW * k, u.baseH * k, 1);
+    }
+  });
+
+  slThick.addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valThick").textContent = k.toFixed(1) + "x";
+    for (var i = 0; i < allRods.length; i++) {
+      allRods[i].scale.x = k;
+      allRods[i].scale.z = k;
+    }
+  });
+
+  slSpeed.addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valSpeed").textContent = k.toFixed(1) + "x";
+    controls.autoRotateSpeed = 1.4 * k;
+  });
+
+  slOpacity.addEventListener("input", function() {
+    var op = parseFloat(this.value);
+    currentPlaneOpacity = op;
+    document.getElementById("valOpacity").textContent = Math.round(op * 100) + "%";
+    triMat.opacity = op;
+    oceanMat.opacity = Math.max(0.12, op * 0.6);
+  });
+
+  function applyTheme3D() {
+    scene.background = new THREE.Color(isDark ? 0x071324 : 0xe8f3fc);
+    oceanMat.color.setHex(isDark ? 0x0369a1 : 0x38bdf8);
+    for (var i = 0; i < allSprites.length; i++) {
+      allSprites[i].userData.redraw(isDark);
+      allSprites[i].userData.tex.needsUpdate = true;
+    }
+  }
+
+  function onResize() {
+    var w = wrap.clientWidth;
+    var h = Math.max(wrap.clientHeight, 1);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener("resize", onResize);
+
+  // Khởi tạo ban đầu
+  applyTheme3D();
+  setCameraView("3d");
+  setDrawStep(0, false);
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    // Cập nhật animation nét vẽ chạy từ từ
+    for (var i = activeAnims.length - 1; i >= 0; i--) {
+      var a = activeAnims[i];
+      if (now < a.start) continue;
+      var rawT = Math.min(1, (now - a.start) / a.dur);
+      var eased = easeOutCubic(rawT);
+      if (a.type === "rod") {
+        updateRodProgress(a.obj, eased);
+      } else if (a.type === "fade") {
+        a.mat.opacity = a.target * eased;
+      }
+      if (rawT >= 1) activeAnims.splice(i, 1);
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

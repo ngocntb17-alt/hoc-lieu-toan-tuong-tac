@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá diện tích hình thang và hình tròn | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Kéo thanh trượt, xem cách cắt ghép hình thang và hình tròn trực quan bằng SVG để tự tính diện tích cực dễ hiểu." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --shape-a: #2563eb;
+      --shape-a-soft: rgba(37, 99, 235, 0.22);
+      --shape-b: #0d9488;
+      --shape-b-soft: rgba(13, 148, 136, 0.26);
+      --accent-warm: #ea580c;
+      --accent-warm-soft: rgba(234, 88, 12, 0.22);
+      --accent-gold: #d97706;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --ok-text: #047857;
+      --ok-border: #10b981;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --err-text: #b91c1c;
+      --err-border: #ef4444;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ok-text: #6ee7b7;
+        --err-text: #fca5a5;
+      }
+    }
+
+    [data-theme="dark"] {
+      --ok-text: #6ee7b7;
+      --err-text: #fca5a5;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+
+    .lesson-wrap {
+      padding: 16px 0 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .intro-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 5px solid var(--primary);
+    }
+
+    .intro-banner h2 {
+      margin: 0 0 6px;
+      font-size: 1.25rem;
+    }
+
+    .intro-banner p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stage-head h3 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .stage-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .svg-box {
+      width: 100%;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .morph-controls {
+      background: var(--bg-body);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .morph-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .morph-note {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .morph-note strong {
+      color: var(--text-main);
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .slider-group {
+      display: grid;
+      gap: 6px;
+    }
+
+    .slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .slider-val {
+      min-width: 72px;
+      text-align: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .practice-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .question-box {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-size: 1.05rem;
+      line-height: 1.55;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .answer-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 200px;
+    }
+
+    .answer-input {
+      width: 100%;
+      max-width: 190px;
+      padding: 10px 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+
+    .answer-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .unit-label {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    .feedback {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid transparent;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    .feedback.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
+
+    .result-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .solution-box {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      display: grid;
+      gap: 8px;
+    }
+
+    .solution-box.hidden-mode {
+      border-style: dashed;
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      font-size: 1.02rem;
+      line-height: 1.5;
+    }
+
+    .step-line {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .hint-area {
+      display: grid;
+      gap: 10px;
+    }
+
+    .hint-box {
+      min-height: 20px;
+      line-height: 1.55;
+    }
+
+    .mini-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 14px;
+      }
+      .tab-btn {
+        font-size: 0.96rem;
+        padding: 12px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <section class="card intro-banner">
+      <div>
+        <h2>Cùng ghép hình để hiểu công thức tính diện tích!</h2>
+        <p>Em hãy kéo các thanh trượt để thay đổi kích thước, bấm nút ghép hình xem hình mới tạo thành là gì, rồi tự tính đáp số nhé.</p>
+      </div>
+      <div class="score-pill" id="score-pill">⭐ Đã làm đúng: <span id="score-count">0</span> câu</div>
+    </section>
+
+    <nav class="tabs-bar" aria-label="Chọn hình cần khám phá">
+      <button type="button" class="tab-btn active" id="tab-trapezoid" aria-selected="true">
+        📐 Hình thang
+      </button>
+      <button type="button" class="tab-btn" id="tab-circle" aria-selected="false">
+        ⭕ Hình tròn
+      </button>
+    </nav>
+
+    <section class="workspace-grid">
+      <div class="card stage-card">
+        <div class="stage-head">
+          <h3 id="stage-title">Mô phỏng cắt ghép hình thang</h3>
+          <span class="stage-badge" id="stage-badge">Ghép thành hình bình hành</span>
+        </div>
+
+        <div class="svg-box">
+          <svg id="trap-svg" viewBox="0 0 580 310" role="img" aria-label="Minh họa ghép hai hình thang thành hình bình hành"></svg>
+          <svg id="circle-svg" viewBox="0 0 580 310" role="img" aria-label="Minh họa cắt ghép hình tròn thành hình gần giống hình chữ nhật" style="display: none;"></svg>
+        </div>
+
+        <div class="mini-legend" id="legend-bar"></div>
+
+        <div class="morph-controls">
+          <div class="morph-row">
+            <label for="morph-slider" style="font-weight: 700;">✨ Tiến độ ghép hình: <span id="morph-pct">0%</span></label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-animate">▶️ Xem ghép hình</button>
+              <button type="button" class="btn" id="btn-reset-morph">↩️ Tách hình</button>
+            </div>
+          </div>
+          <input type="range" id="morph-slider" min="0" max="100" value="0" step="1" />
+          <p class="morph-note" id="morph-note"></p>
+        </div>
+      </div>
+
+      <div class="control-stack">
+        <section class="card" id="panel-trapezoid">
+          <h3 style="margin: 0 0 12px;">🎚️ Chỉnh kích thước hình thang</h3>
+          <div class="control-stack">
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="trap-a">Đáy lớn (cm)</label>
+                <span class="slider-val" id="trap-a-val">8 cm</span>
+              </div>
+              <input type="range" id="trap-a" min="5" max="12" value="8" step="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="trap-b">Đáy bé (cm)</label>
+                <span class="slider-val" id="trap-b-val">4 cm</span>
+              </div>
+              <input type="range" id="trap-b" min="2" max="9" value="4" step="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="trap-h">Chiều cao (cm)</label>
+                <span class="slider-val" id="trap-h-val">5 cm</span>
+              </div>
+              <input type="range" id="trap-h" min="2" max="8" value="5" step="1" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-random-trap">🎲 Đổi số liệu khác</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="panel-circle" style="display: none;">
+          <h3 style="margin: 0 0 12px;">🎚️ Chỉnh kích thước hình tròn</h3>
+          <div class="control-stack">
+            <div class="slider-group">
+              <div class="slider-label">
+                <label for="circle-r">Bán kính (cm)</label>
+                <span class="slider-val" id="circle-r-val">4 cm</span>
+              </div>
+              <input type="range" id="circle-r" min="2" max="10" value="4" step="0.5" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label">
+                <span>Chia hình tròn thành số phần bằng nhau:</span>
+                <span class="slider-val" id="circle-n-val">16 phần</span>
+              </div>
+              <div class="chip-row" id="slice-chips">
+                <button type="button" class="chip-btn" data-n="8">8 phần</button>
+                <button type="button" class="chip-btn" data-n="12">12 phần</button>
+                <button type="button" class="chip-btn active" data-n="16">16 phần</button>
+                <button type="button" class="chip-btn" data-n="24">24 phần</button>
+                <button type="button" class="chip-btn" data-n="32">32 phần</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-random-circle">🎲 Đổi số liệu khác</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card practice-card">
+          <h3 style="margin: 0;">✏️ Thử sức tự tính</h3>
+          <div class="question-box" id="question-text"></div>
+
+          <div class="answer-row">
+            <div class="answer-input-wrap">
+              <input type="text" inputmode="decimal" class="answer-input" id="answer-input" placeholder="Nhập đáp số..." aria-label="Ô nhập đáp số diện tích" />
+              <span class="unit-label">cm²</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-check">✅ Kiểm tra</button>
+          </div>
+
+          <div class="feedback" id="feedback-box" role="status" aria-live="polite"></div>
+
+          <div class="result-toggle-row">
+            <label class="switch-label" for="toggle-hide-result">
+              <input type="checkbox" id="toggle-hide-result" checked />
+              <span>Ẩn kết quả để tự tính</span>
+            </label>
+            <button type="button" class="btn" id="btn-quick-reveal">👀 Hiện lời giải</button>
+          </div>
+
+          <div class="solution-box hidden-mode" id="solution-box"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="card hint-area">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+        <h3 style="margin: 0;">🧭 Gợi ý từng bước</h3>
+        <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+      </div>
+      <div id="hint-box" class="hint-box"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const state = {
+        mode: "trapezoid", // "trapezoid" | "circle"
+        a: 8, // đáy lớn
+        b: 4, // đáy bé
+        h: 5, // chiều cao
+        r: 4, // bán kính
+        n: 16, // số phần cắt
+        morph: 0, // 0..100
+        hideResult: true,
+        score: 0,
+        lastCheckedKey: "",
+        animId: null
+      };
+
+      const el = {
+        tabTrap: document.getElementById("tab-trapezoid"),
+        tabCircle: document.getElementById("tab-circle"),
+        panelTrap: document.getElementById("panel-trapezoid"),
+        panelCircle: document.getElementById("panel-circle"),
+        trapSvg: document.getElementById("trap-svg"),
+        circleSvg: document.getElementById("circle-svg"),
+        stageTitle: document.getElementById("stage-title"),
+        stageBadge: document.getElementById("stage-badge"),
+        legendBar: document.getElementById("legend-bar"),
+        morphSlider: document.getElementById("morph-slider"),
+        morphPct: document.getElementById("morph-pct"),
+        morphNote: document.getElementById("morph-note"),
+        btnAnimate: document.getElementById("btn-animate"),
+        btnResetMorph: document.getElementById("btn-reset-morph"),
+        trapA: document.getElementById("trap-a"),
+        trapB: document.getElementById("trap-b"),
+        trapH: document.getElementById("trap-h"),
+        trapAVal: document.getElementById("trap-a-val"),
+        trapBVal: document.getElementById("trap-b-val"),
+        trapHVal: document.getElementById("trap-h-val"),
+        btnRandomTrap: document.getElementById("btn-random-trap"),
+        circleR: document.getElementById("circle-r"),
+        circleRVal: document.getElementById("circle-r-val"),
+        circleNVal: document.getElementById("circle-n-val"),
+        sliceChips: document.getElementById("slice-chips"),
+        btnRandomCircle: document.getElementById("btn-random-circle"),
+        questionText: document.getElementById("question-text"),
+        answerInput: document.getElementById("answer-input"),
+        btnCheck: document.getElementById("btn-check"),
+        feedbackBox: document.getElementById("feedback-box"),
+        toggleHide: document.getElementById("toggle-hide-result"),
+        btnQuickReveal: document.getElementById("btn-quick-reveal"),
+        solutionBox: document.getElementById("solution-box"),
+        scoreCount: document.getElementById("score-count")
+      };
+
+      function svgEl(tag, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((k) => node.setAttribute(k, attrs[k]));
+        return node;
+      }
+
+      function fmtVN(num, maxDecimals = 3) {
+        const rounded = Math.round(num * Math.pow(10, maxDecimals)) / Math.pow(10, maxDecimals);
+        return String(rounded).replace(".", ",");
+      }
+
+      function parseVN(str) {
+        const cleaned = str.trim().replace(/\s+/g, "").replace(",", ".");
+        if (!cleaned) return NaN;
+        if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+        return Number(cleaned);
+      }
+
+      function getTrapezoidArea(a, b, h) {
+        return Math.round(((a + b) * h / 2) * 1000) / 1000;
+      }
+
+      function getCircleArea(r) {
+        // Tránh sai số số thực khi nhân với 3.14 (bước r = 0.5)
+        const doubled = Math.round(r * 2);
+        return Math.round((doubled * doubled * 314) / 400 * 1000) / 1000;
+      }
+
+      function getCurrentProblemKey() {
+        if (state.mode === "trapezoid") {
+          return `T-${state.a}-${state.b}-${state.h}`;
+        }
+        return `C-${state.r}`;
+      }
+
+      function stopAnimation() {
+        if (state.animId !== null) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+      }
+
+      function animateMorph(target) {
+        stopAnimation();
+        const startVal = state.morph;
+        const diff = target - startVal;
+        if (Math.abs(diff) < 0.5) {
+          state.morph = target;
+          updateMorphUI();
+          renderSVG();
+          return;
+        }
+        const duration = 1200 * (Math.abs(diff) / 100);
+        const startTime = performance.now();
+
+        function easeInOut(t) {
+          return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        }
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const p = Math.min(1, elapsed / Math.max(250, duration));
+          state.morph = Math.round(startVal + diff * easeInOut(p));
+          updateMorphUI();
+          renderSVG();
+          if (p < 1) {
+            state.animId = requestAnimationFrame(step);
+          } else {
+            state.animId = null;
+          }
+        }
+        state.animId = requestAnimationFrame(step);
+      }
+
+      function drawGrid(svg, w, h, step = 20) {
+        const g = svgEl("g", { opacity: "0.22" });
+        for (let x = step; x < w; x += step) {
+          g.appendChild(svgEl("line", {
+            x1: x, y1: 0, x2: x, y2: h,
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+        }
+        for (let y = step; y < h; y += step) {
+          g.appendChild(svgEl("line", {
+            x1: 0, y1: y, x2: w, y2: y,
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+        }
+        svg.appendChild(g);
+      }
+
+      function drawLabelPill(svg, x, y, text, color = "var(--text-main)", bg = "var(--bg-surface)") {
+        const g = svgEl("g");
+        const estW = Math.max(38, text.length * 8 + 16);
+        const rect = svgEl("rect", {
+          x: x - estW / 2,
+          y: y - 12,
+          width: estW,
+          height: 24,
+          rx: 12,
+          fill: bg,
+          stroke: "var(--border-color)",
+          "stroke-width": 1
+        });
+        const label = svgEl("text", {
+          x: x,
+          y: y + 4.5,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: color
+        });
+        label.textContent = text;
+        g.appendChild(rect);
+        g.appendChild(label);
+        svg.appendChild(g);
+      }
+
+      function renderTrapezoidSVG() {
+        const svg = el.trapSvg;
+        svg.innerHTML = "";
+        const W = 580, H = 310;
+        drawGrid(svg, W, H, 20);
+
+        const a = state.a;
+        const b = state.b;
+        const h = state.h;
+        const t = state.morph / 100;
+
+        // Tính tỉ lệ vẽ để hình bình hành ghép ra luôn nằm gọn giữa khung
+        const slopeUnits = Math.max(0.8, (a - b) * 0.35);
+        const maxWidthUnits = a + b + slopeUnits;
+        const u = Math.min(20, 440 / maxWidthUnits, 140 / h);
+
+        const pxA = a * u;
+        const pxB = b * u;
+        const pxH = h * u;
+        const pxOffset = Math.min(pxA - pxB, slopeUnits * u);
+
+        const totalParallelogramW = pxA + pxB;
+        const x0 = (W - (totalParallelogramW + pxOffset * 0.35)) / 2;
+        const yBot = 232;
+        const yTop = yBot - pxH;
+
+        // 4 đỉnh hình thang gốc
+        const A = { x: x0 + pxOffset, y: yTop };         // trên trái
+        const B = { x: x0 + pxOffset + pxB, y: yTop };   // trên phải
+        const C = { x: x0 + pxA, y: yBot };              // dưới phải
+        const D = { x: x0, y: yBot };                    // dưới trái
+
+        // Trung điểm cạnh bên phải BC (tâm xoay 180 độ)
+        const mx = (B.x + C.x) / 2;
+        const my = (B.y + C.y) / 2;
+
+        const basePoints = `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y} ${D.x},${D.y}`;
+
+        // Vẽ bóng mờ đích đến khi bắt đầu ghép
+        if (t > 0.02) {
+          const ghostPts = `${A.x},${A.y} ${B.x + pxA},${yTop} ${C.x + pxB},${yBot} ${D.x},${yBot}`;
+          svg.appendChild(svgEl("polygon", {
+            points: ghostPts,
+            fill: "none",
+            stroke: "var(--text-muted)",
+            "stroke-width": 1.5,
+            "stroke-dasharray": "6 5",
+            opacity: String(Math.min(0.7, t))
+          }));
+        }
+
+        // Hình thang gốc (màu xanh dương)
+        svg.appendChild(svgEl("polygon", {
+          points: basePoints,
+          fill: "var(--shape-a-soft)",
+          stroke: "var(--shape-a)",
+          "stroke-width": 3,
+          "stroke-linejoin": "round"
+        }));
+
+        // Đường cao nét đứt trong hình thang gốc
+        const footX = A.x;
+        svg.appendChild(svgEl("line", {
+          x1: footX, y1: A.y,
+          x2: footX, y2: yBot,
+          stroke: "var(--accent-warm)",
+          "stroke-width": 2.5,
+          "stroke-dasharray": "6 4"
+        }));
+        // Ký hiệu góc vuông ở chân đường cao
+        const sq = Math.min(11, pxH * 0.25);
+        svg.appendChild(svgEl("path", {
+          d: `M ${footX} ${yBot - sq} L ${footX + sq} ${yBot - sq} L ${footX + sq} ${yBot}`,
+          fill: "none",
+          stroke: "var(--accent-warm)",
+          "stroke-width": 2
+        }));
+
+        // Nhãn "Hình 1"
+        const label1 = svgEl("text", {
+          x: (A.x + B.x + C.x + D.x) / 4 + 8,
+          y: (yTop + yBot) / 2 + 5,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: "var(--shape-a)"
+        });
+        label1.textContent = "Hình gốc";
+        svg.appendChild(label1);
+
+        // Bản sao hình thang (màu xanh ngọc) xoay 180 độ quanh M
+        const copyOpacity = t === 0 ? 0 : Math.min(1, 0.25 + t * 1.4);
+        const angle = t * 180;
+        const copyGroup = svgEl("g", {
+          transform: `rotate(${angle.toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)})`,
+          opacity: String(copyOpacity)
+        });
+        copyGroup.appendChild(svgEl("polygon", {
+          points: basePoints,
+          fill: "var(--shape-b-soft)",
+          stroke: "var(--shape-b)",
+          "stroke-width": 3,
+          "stroke-linejoin": "round"
+        }));
+        // Nhãn "Bản sao" luôn xoay thẳng để dễ đọc
+        const cxCopy = (A.x + B.x + C.x + D.x) / 4;
+        const cyCopy = (yTop + yBot) / 2;
+        const copyText = svgEl("text", {
+          x: cxCopy,
+          y: cyCopy + 5,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: "var(--shape-b)",
+          transform: `rotate(${(-angle).toFixed(2)} ${cxCopy.toFixed(2)} ${cyCopy.toFixed(2)})`
+        });
+        copyText.textContent = "Bản sao";
+        copyGroup.appendChild(copyText);
+        svg.appendChild(copyGroup);
+
+        // Chấm chốt xoay tại trung điểm cạnh bên phải
+        if (t > 0.02 && t < 0.99) {
+          svg.appendChild(svgEl("circle", {
+            cx: mx, cy: my, r: 6,
+            fill: "var(--accent-warm)",
+            stroke: "#fff",
+            "stroke-width": 2
+          }));
+        }
+
+        // Các nhãn kích thước
+        if (t < 0.85) {
+          drawLabelPill(svg, (A.x + B.x) / 2, yTop - 20, `Đáy bé: ${b} cm`, "var(--shape-a)");
+          drawLabelPill(svg, (D.x + C.x) / 2, yBot + 24, `Đáy lớn: ${a} cm`, "var(--shape-a)");
+        } else {
+          // Khi đã ghép thành hình bình hành
+          const fullRightX = C.x + pxB;
+          // Dấu ngoặc ngang đáy mới
+          svg.appendChild(svgEl("line", {
+            x1: D.x, y1: yBot + 16,
+            x2: fullRightX, y2: yBot + 16,
+            stroke: "var(--primary)",
+            "stroke-width": 2.5
+          }));
+          svg.appendChild(svgEl("line", {
+            x1: D.x, y1: yBot + 10, x2: D.x, y2: yBot + 22,
+            stroke: "var(--primary)", "stroke-width": 2.5
+          }));
+          svg.appendChild(svgEl("line", {
+            x1: C.x, y1: yBot + 11, x2: C.x, y2: yBot + 21,
+            stroke: "var(--shape-b)", "stroke-width": 2
+          }));
+          svg.appendChild(svgEl("line", {
+            x1: fullRightX, y1: yBot + 10, x2: fullRightX, y2: yBot + 22,
+            stroke: "var(--primary)", "stroke-width": 2.5
+          }));
+          drawLabelPill(svg, (D.x + C.x) / 2, yBot + 38, `${a} cm`, "var(--shape-a)");
+          drawLabelPill(svg, (C.x + fullRightX) / 2, yBot + 38, `${b} cm`, "var(--shape-b)");
+          drawLabelPill(svg, (D.x + fullRightX) / 2, yTop - 24, `Đáy hình bình hành = ${a} + ${b} = ${a + b} cm`, "var(--primary)");
+
+          // Nhãn phụ trên đáy trên để học sinh thấy đối xứng
+          const topTotalLeft = A.x;
+          const topTotalRight = B.x + pxA;
+          drawLabelPill(svg, (topTotalLeft + topTotalRight) / 2, yBot + 64, `Gồm 2 hình thang bằng nhau`, "var(--text-main)");
+        }
+
+        // Nhãn chiều cao
+        const hLabelX = Math.max(46, D.x - 36);
+        svg.appendChild(svgEl("line", {
+          x1: hLabelX + 22, y1: yTop,
+          x2: hLabelX + 22, y2: yBot,
+          stroke: "var(--accent-warm)",
+          "stroke-width": 2
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: hLabelX + 16, y1: yTop,
+          x2: hLabelX + 28, y2: yTop,
+          stroke: "var(--accent-warm)",
+          "stroke-width": 2
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: hLabelX + 16, y1: yBot,
+          x2: hLabelX + 28, y2: yBot,
+          stroke: "var(--accent-warm)",
+          "stroke-width": 2
+        }));
+        drawLabelPill(svg, Math.max(46, footX - 4), (yTop + yBot) / 2, `${h} cm`, "var(--accent-warm)");
+      }
+
+      function shortestAngle(fromDeg, toDeg) {
+        return fromDeg + (((toDeg - fromDeg + 540) % 360) - 180);
+      }
+
+      function renderCircleSVG() {
+        const svg = el.circleSvg;
+        svg.innerHTML = "";
+        const W = 580, H = 310;
+        drawGrid(svg, W, H, 20);
+
+        const r = state.r;
+        const N = state.n;
+        const half = N / 2;
+        const t = state.morph / 100;
+
+        // Bán kính vẽ tăng dần theo r nhưng vẫn vừa đẹp trong khung SVG
+        const R = 52 + r * 5.2; // 62.4 .. 104
+        const cx = W / 2;
+        const cy = 152;
+
+        const dTheta = (2 * Math.PI) / N;
+        const degStep = 360 / N;
+        const halfAngle = dTheta / 2;
+
+        // Hình quạt chuẩn: đỉnh ở (0, 0), đối xứng xuống dưới (+y)
+        const wx = R * Math.sin(halfAngle);
+        const wy = R * Math.cos(halfAngle);
+        const wedgePath = `M 0 0 L ${(-wx).toFixed(2)} ${wy.toFixed(2)} A ${R.toFixed(2)} ${R.toFixed(2)} 0 0 0 ${wx.toFixed(2)} ${wy.toFixed(2)} Z`;
+        const arcPath = `M ${(-wx).toFixed(2)} ${wy.toFixed(2)} A ${R.toFixed(2)} ${R.toFixed(2)} 0 0 0 ${wx.toFixed(2)} ${wy.toFixed(2)}`;
+
+        // Tính vị trí hàng ghép khi t = 1
+        const w = 2 * R * Math.sin(halfAngle); // chiều rộng dây cung của 1 miếng
+        const rowH = R * Math.cos(halfAngle);
+        const totalW = half * w + w / 2;
+        const startX = (W - totalW) / 2;
+        const rowBotY = cy + rowH / 2;
+        const rowTopY = rowBotY - rowH;
+
+        const groupTop = svgEl("g");
+        const groupBottom = svgEl("g");
+
+        // Vẽ từng miếng nửa trên (màu xanh) - cung ở trên khi ghép
+        for (let k = 0; k < half; k++) {
+          const phi = 180 + (k + 0.5) * degStep; // nửa trên
+          const ang0 = phi - 90;
+          const ang1 = 180; // cung hướng lên trên
+          const angEnd = shortestAngle(ang0, ang1);
+          const x1 = startX + k * w + w / 2;
+          const y1 = rowBotY;
+
+          const x = cx + (x1 - cx) * t;
+          const y = cy + (y1 - cy) * t;
+          const ang = ang0 + (angEnd - ang0) * t;
+
+          const g = svgEl("g", {
+            transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`
+          });
+          g.appendChild(svgEl("path", {
+            d: wedgePath,
+            fill: k % 2 === 0 ? "rgba(37, 99, 235, 0.34)" : "rgba(59, 130, 246, 0.22)",
+            stroke: "var(--shape-a)",
+            "stroke-width": 1.2,
+            "stroke-linejoin": "round"
+          }));
+          g.appendChild(svgEl("path", {
+            d: arcPath,
+            fill: "none",
+            stroke: "var(--shape-a)",
+            "stroke-width": 3.2
+          }));
+          groupTop.appendChild(g);
+        }
+
+        // Vẽ từng miếng nửa dưới (màu cam) - cung ở dưới khi ghép
+        for (let k = 0; k < half; k++) {
+          const phi = (k + 0.5) * degStep; // nửa dưới
+          const ang0 = phi - 90;
+          const ang1 = 0; // cung hướng xuống dưới
+          const angEnd = shortestAngle(ang0, ang1);
+          const x1 = startX + (k + 1) * w;
+          const y1 = rowTopY;
+
+          const x = cx + (x1 - cx) * t;
+          const y = cy + (y1 - cy) * t;
+          const ang = ang0 + (angEnd - ang0) * t;
+
+          const g = svgEl("g", {
+            transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`
+          });
+          g.appendChild(svgEl("path", {
+            d: wedgePath,
+            fill: k % 2 === 0 ? "rgba(234, 88, 12, 0.34)" : "rgba(249, 115, 22, 0.22)",
+            stroke: "var(--accent-warm)",
+            "stroke-width": 1.2,
+            "stroke-linejoin": "round"
+          }));
+          g.appendChild(svgEl("path", {
+            d: arcPath,
+            fill: "none",
+            stroke: "var(--accent-warm)",
+            "stroke-width": 3.2
+          }));
+          groupBottom.appendChild(g);
+        }
+
+        svg.appendChild(groupTop);
+        svg.appendChild(groupBottom);
+
+        // Chú thích khi hình tròn nguyên vẹn
+        if (t < 0.25) {
+          // Tâm và bán kính
+          svg.appendChild(svgEl("line", {
+            x1: cx, y1: cy, x2: cx + R, y2: cy,
+            stroke: "var(--text-main)",
+            "stroke-width": 3
+          }));
+          svg.appendChild(svgEl("circle", {
+            cx: cx, cy: cy, r: 4.5,
+            fill: "var(--text-main)"
+          }));
+          drawLabelPill(svg, cx + R / 2, cy - 18, `r = ${fmtVN(r)} cm`, "var(--text-main)");
+          drawLabelPill(svg, cx, cy - R - 20, "Nửa chu vi trên", "var(--shape-a)");
+          drawLabelPill(svg, cx, cy + R + 22, "Nửa chu vi dưới", "var(--accent-warm)");
+        }
+
+        // Chú thích khi đã ghép thành hình gần giống hình chữ nhật
+        if (t > 0.8) {
+          svg.appendChild(svgEl("rect", {
+            x: startX,
+            y: rowTopY,
+            width: totalW,
+            height: rowH,
+            fill: "none",
+            stroke: "var(--primary)",
+            "stroke-width": 2.2,
+            "stroke-dasharray": "7 5",
+            opacity: String(Math.min(1, (t - 0.8) * 5))
+          }));
+
+          const halfCirc = Math.round(r * 3.14 * 1000) / 1000;
+          drawLabelPill(
+            svg,
+            cx,
+            rowTopY - 24,
+            `Chiều dài ≈ Nửa chu vi = ${fmtVN(r)} × 3,14 = ${fmtVN(halfCirc)} cm`,
+            "var(--shape-a)"
+          );
+          drawLabelPill(
+            svg,
+            cx,
+            rowBotY + 26,
+            `Nửa chu vi dưới (khi ghép xen kẽ)`,
+            "var(--accent-warm)"
+          );
+          drawLabelPill(
+            svg,
+            Math.max(58, startX - 46),
+            (rowTopY + rowBotY) / 2,
+            `≈ ${fmtVN(r)} cm`,
+            "var(--primary)"
+          );
+        }
+      }
+
+      function renderSVG() {
+        if (state.mode === "trapezoid") {
+          renderTrapezoidSVG();
+        } else {
+          renderCircleSVG();
+        }
+      }
+
+      function updateMorphUI() {
+        el.morphSlider.value = String(state.morph);
+        el.morphPct.textContent = `${state.morph}%`;
+
+        if (state.mode === "trapezoid") {
+          if (state.morph === 0) {
+            el.morphNote.innerHTML = "Kéo thanh trượt hoặc bấm <strong>Xem ghép hình</strong> để nhân đôi hình thang và xoay ngược lại ghép vào nhau!";
+          } else if (state.morph < 90) {
+            el.morphNote.innerHTML = "Bản sao đang xoay 180° quanh trung điểm cạnh bên phải để ghép khít với hình thang gốc…";
+          } else {
+            el.morphNote.innerHTML = `Tuyệt vời! 2 hình thang ghép lại thành <strong>1 hình bình hành</strong> có đáy <strong>${state.a} + ${state.b} = ${state.a + state.b} cm</strong> và chiều cao <strong>${state.h} cm</strong>. Diện tích 1 hình thang bằng diện tích hình bình hành chia cho 2!`;
+          }
+        } else {
+          if (state.morph === 0) {
+            el.morphNote.innerHTML = `Hình tròn đang chia thành <strong>${state.n} phần</strong> bằng nhau. Hãy kéo thanh trượt để xếp xen kẽ các miếng xanh và cam!`;
+          } else if (state.morph < 90) {
+            el.morphNote.innerHTML = "Các miếng hình quạt của nửa trên (xanh) và nửa dưới (cam) đang xếp xen kẽ nhau…";
+          } else {
+            el.morphNote.innerHTML = `Nhìn xem! Hình ghép trông gần giống <strong>hình chữ nhật</strong> có chiều dài ≈ nửa chu vi và chiều rộng ≈ bán kính <strong>${fmtVN(state.r)} cm</strong>. Càng chia nhiều phần, hình ghép càng vuông vức!`;
+          }
+        }
+      }
+
+      function updateLegend() {
+        if (state.mode === "trapezoid") {
+          el.legendBar.innerHTML = `
+            <span class="legend-item"><span class="swatch" style="background: var(--shape-a);"></span>Hình thang gốc</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--shape-b);"></span>Bản sao xoay 180°</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--accent-warm);"></span>Chiều cao</span>
+          `;
+        } else {
+          el.legendBar.innerHTML = `
+            <span class="legend-item"><span class="swatch" style="background: var(--shape-a);"></span>Nửa hình tròn trên</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--accent-warm);"></span>Nửa hình tròn dưới</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--primary);"></span>Khung hình chữ nhật gần đúng</span>
+          `;
+        }
+      }
+
+      function updateQuestionAndSolution() {
+        if (state.mode === "trapezoid") {
+          const sum = state.a + state.b;
+          const area = getTrapezoidArea(state.a, state.b, state.h);
+          el.questionText.innerHTML = `Tính diện tích hình thang có <strong>đáy lớn ${state.a} cm</strong>, <strong>đáy bé ${state.b} cm</strong> và <strong>chiều cao ${state.h} cm</strong>.`;
+
+          if (state.hideResult) {
+            el.solutionBox.className = "solution-box hidden-mode";
+            el.solutionBox.innerHTML = "Kết quả đang được ẩn. Em hãy tự tính và nhập đáp số ở trên rồi bấm <strong>Kiểm tra</strong>, hoặc bỏ chọn <em>Ẩn kết quả để tự tính</em> để xem lời giải.";
+            el.btnQuickReveal.textContent = "👀 Hiện lời giải";
+          } else {
+            el.solutionBox.className = "solution-box";
+            el.solutionBox.innerHTML = `
+              <div class="formula-pill">Diện tích hình thang = (Đáy lớn + Đáy bé) × Chiều cao : 2</div>
+              <p class="step-line"><strong>Bước 1:</strong> Tổng độ dài hai đáy là: ${state.a} + ${state.b} = <strong>${sum} cm</strong>.</p>
+              <p class="step-line"><strong>Bước 2:</strong> Diện tích hình bình hành ghép từ 2 hình thang: ${sum} × ${state.h} = <strong>${sum * state.h} cm²</strong>.</p>
+              <p class="step-line"><strong>Bước 3:</strong> Diện tích 1 hình thang là: ${sum * state.h} : 2 = <strong>${fmtVN(area)} cm²</strong>.</p>
+            `;
+            el.btnQuickReveal.textContent = "🙈 Ẩn kết quả";
+          }
+        } else {
+          const rStr = fmtVN(state.r);
+          const halfCirc = Math.round(state.r * 3.14 * 1000) / 1000;
+          const rSq = Math.round(state.r * state.r * 100) / 100;
+          const area = getCircleArea(state.r);
+          el.questionText.innerHTML = `Tính diện tích hình tròn có <strong>bán kính ${rStr} cm</strong>. <em>(Lấy số π = 3,14)</em>`;
+
+          if (state.hideResult) {
+            el.solutionBox.className = "solution-box hidden-mode";
+            el.solutionBox.innerHTML = "Kết quả đang được ẩn. Em hãy tự tính và nhập đáp số ở trên (có thể dùng dấu phẩy hoặc dấu chấm), hoặc bấm <strong>Hiện lời giải</strong>.";
+            el.btnQuickReveal.textContent = "👀 Hiện lời giải";
+          } else {
+            el.solutionBox.className = "solution-box";
+            el.solutionBox.innerHTML = `
+              <div class="formula-pill">Diện tích hình tròn = Bán kính × Bán kính × 3,14</div>
+              <p class="step-line"><strong>Bước 1:</strong> Lấy bán kính nhân với bán kính: ${rStr} × ${rStr} = <strong>${fmtVN(rSq)}</strong>.</p>
+              <p class="step-line"><strong>Bước 2:</strong> Nhân kết quả với 3,14: ${fmtVN(rSq)} × 3,14 = <strong>${fmtVN(area)} cm²</strong>.</p>
+              <p class="step-line" style="color: var(--text-muted); font-size: 0.9rem;">(Cách hiểu từ hình ghép: Nửa chu vi = ${rStr} × 3,14 = ${fmtVN(halfCirc)} cm, lấy ${fmtVN(halfCirc)} × ${rStr} = ${fmtVN(area)} cm².)</p>
+            `;
+            el.btnQuickReveal.textContent = "🙈 Ẩn kết quả";
+          }
+        }
+      }
+
+      function clearFeedback() {
+        el.feedbackBox.className = "feedback";
+        el.feedbackBox.textContent = "";
+      }
+
+      function refreshAll(resetFeedback = false) {
+        if (resetFeedback) {
+          clearFeedback();
+          el.answerInput.value = "";
+        }
+        el.trapAVal.textContent = `${state.a} cm`;
+        el.trapBVal.textContent = `${state.b} cm`;
+        el.trapHVal.textContent = `${state.h} cm`;
+        el.trapA.value = String(state.a);
+        el.trapB.value = String(state.b);
+        el.trapH.value = String(state.h);
+
+        el.circleRVal.textContent = `${fmtVN(state.r)} cm`;
+        el.circleNVal.textContent = `${state.n} phần`;
+        el.circleR.value = String(state.r);
+
+        updateLegend();
+        updateMorphUI();
+        updateQuestionAndSolution();
+        renderSVG();
+      }
+
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        stopAnimation();
+        state.mode = newMode;
+        state.morph = 0;
+
+        const isTrap = newMode === "trapezoid";
+        el.tabTrap.classList.toggle("active", isTrap);
+        el.tabTrap.setAttribute("aria-selected", String(isTrap));
+        el.tabCircle.classList.toggle("active", !isTrap);
+        el.tabCircle.setAttribute("aria-selected", String(!isTrap));
+
+        el.panelTrap.style.display = isTrap ? "block" : "none";
+        el.panelCircle.style.display = isTrap ? "none" : "block";
+        el.trapSvg.style.display = isTrap ? "block" : "none";
+        el.circleSvg.style.display = isTrap ? "none" : "block";
+
+        el.stageTitle.textContent = isTrap
+          ? "Mô phỏng cắt ghép hình thang"
+          : "Mô phỏng cắt ghép hình tròn";
+        el.stageBadge.textContent = isTrap
+          ? "Ghép thành hình bình hành"
+          : "Ghép gần giống hình chữ nhật";
+
+        refreshAll(true);
+      }
+
+      function checkAnswer() {
+        const userVal = parseVN(el.answerInput.value);
+        if (Number.isNaN(userVal)) {
+          el.feedbackBox.className = "feedback show err";
+          el.feedbackBox.textContent = "Em hãy nhập một số hợp lệ trước khi bấm Kiểm tra nhé! (Ví dụ: 30 hoặc 50,24)";
+          el.answerInput.focus();
+          return;
+        }
+
+        const correct = state.mode === "trapezoid"
+          ? getTrapezoidArea(state.a, state.b, state.h)
+          : getCircleArea(state.r);
+
+        const tol = state.mode === "trapezoid" ? 0.05 : 0.02;
+
+        if (Math.abs(userVal - correct) <= tol) {
+          el.feedbackBox.className = "feedback show ok";
+          el.feedbackBox.innerHTML = `🎉 Chính xác! Diện tích là <strong>${fmtVN(correct)} cm²</strong>. Em giỏi lắm!`;
+          const key = getCurrentProblemKey();
+          if (state.lastCheckedKey !== key) {
+            state.score += 1;
+            state.lastCheckedKey = key;
+            el.scoreCount.textContent = String(state.score);
+          }
+          state.hideResult = false;
+          el.toggleHide.checked = false;
+          updateQuestionAndSolution();
+        } else {
+          el.feedbackBox.className = "feedback show err";
+          let tip = "";
+          if (state.mode === "trapezoid") {
+            const forgotDiv2 = (state.a + state.b) * state.h;
+            if (Math.abs(userVal - forgotDiv2) <= tol) {
+              tip = " Em mới tính diện tích hình bình hành (gồm 2 hình thang) thôi. Nhớ chia cho 2 để ra 1 hình thang nhé!";
+            } else if (Math.abs(userVal - (state.a + state.b)) <= tol) {
+              tip = " Em mới cộng hai đáy thôi. Hãy nhân với chiều cao rồi chia cho 2 nhé!";
+            } else if (Math.abs(userVal - state.a * state.h / 2) <= tol || Math.abs(userVal - state.b * state.h / 2) <= tol) {
+              tip = " Em nhớ cộng cả đáy lớn VÀ đáy bé trước khi nhân với chiều cao rồi chia cho 2 nhé!";
+            } else {
+              tip = " Em thử kiểm tra lại phép cộng hai đáy, nhân chiều cao rồi chia cho 2 nhé!";
+            }
+          } else {
+            const circum = Math.round(state.r * 2 * 3.14 * 1000) / 1000;
+            const halfCirc = Math.round(state.r * 3.14 * 1000) / 1000;
+            const diamArea = Math.round((state.r * 2) * (state.r * 2) * 3.14 * 1000) / 1000;
+            if (Math.abs(userVal - circum) <= 0.05) {
+              tip = " Số em vừa tính là chu vi hình tròn đấy! Muốn tính diện tích, em lấy bán kính × bán kính × 3,14 nhé.";
+            } else if (Math.abs(userVal - halfCirc) <= 0.05) {
+              tip = " Em mới tính nửa chu vi thôi. Hãy nhân thêm với bán kính một lần nữa nhé!";
+            } else if (Math.abs(userVal - diamArea) <= 0.05) {
+              tip = " Cẩn thận nhé, công thức dùng bán kính chứ không phải đường kính!";
+            } else {
+              tip = " Em hãy nhớ công thức: Bán kính × Bán kính × 3,14 và kiểm tra lại phép nhân nhé!";
+            }
+          }
+          el.feedbackBox.textContent = `Chưa đúng rồi!${tip}`;
+        }
+      }
+
+      // Gắn sự kiện tab
+      el.tabTrap.addEventListener("click", () => setMode("trapezoid"));
+      el.tabCircle.addEventListener("click", () => setMode("circle"));
+
+      // Thanh trượt ghép hình
+      el.morphSlider.addEventListener("input", () => {
+        stopAnimation();
+        state.morph = Number(el.morphSlider.value);
+        updateMorphUI();
+        renderSVG();
+      });
+
+      el.btnAnimate.addEventListener("click", () => {
+        if (state.morph >= 98) {
+          state.morph = 0;
+          updateMorphUI();
+          renderSVG();
+        }
+        animateMorph(100);
+      });
+
+      el.btnResetMorph.addEventListener("click", () => {
+        animateMorph(0);
+      });
+
+      // Thanh trượt hình thang (luôn giữ đáy lớn > đáy bé)
+      el.trapA.addEventListener("input", () => {
+        state.a = Number(el.trapA.value);
+        if (state.b >= state.a) {
+          state.b = Math.max(2, state.a - 1);
+        }
+        refreshAll(true);
+      });
+
+      el.trapB.addEventListener("input", () => {
+        state.b = Number(el.trapB.value);
+        if (state.b >= state.a) {
+          state.a = Math.min(12, state.b + 1);
+        }
+        refreshAll(true);
+      });
+
+      el.trapH.addEventListener("input", () => {
+        state.h = Number(el.trapH.value);
+        refreshAll(true);
+      });
+
+      el.btnRandomTrap.addEventListener("click", () => {
+        let newA, newB, newH;
+        do {
+          newA = 6 + Math.floor(Math.random() * 7); // 6..12
+          newB = 2 + Math.floor(Math.random() * (newA - 2)); // 2..newA-1
+          newH = 3 + Math.floor(Math.random() * 6); // 3..8
+        } while (newA === state.a && newB === state.b && newH === state.h);
+        state.a = newA;
+        state.b = newB;
+        state.h = newH;
+        state.hideResult = true;
+        el.toggleHide.checked = true;
+        refreshAll(true);
+      });
+
+      // Thanh trượt hình tròn
+      el.circleR.addEventListener("input", () => {
+        state.r = Number(el.circleR.value);
+        refreshAll(true);
+      });
+
+      el.sliceChips.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        const nVal = Number(btn.getAttribute("data-n"));
+        if (!nVal) return;
+        state.n = nVal;
+        el.sliceChips.querySelectorAll(".chip-btn").forEach((b) => {
+          b.classList.toggle("active", b === btn);
+        });
+        updateMorphUI();
+        renderSVG();
+      });
+
+      el.btnRandomCircle.addEventListener("click", () => {
+        const choices = [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10];
+        let nextR;
+        do {
+          nextR = choices[Math.floor(Math.random() * choices.length)];
+        } while (nextR === state.r);
+        state.r = nextR;
+        state.hideResult = true;
+        el.toggleHide.checked = true;
+        refreshAll(true);
+      });
+
+      // Kiểm tra & Ẩn/Hiện kết quả
+      el.btnCheck.addEventListener("click", checkAnswer);
+      el.answerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+
+      el.toggleHide.addEventListener("change", () => {
+        state.hideResult = el.toggleHide.checked;
+        updateQuestionAndSolution();
+      });
+
+      el.btnQuickReveal.addEventListener("click", () => {
+        state.hideResult = !state.hideResult;
+        el.toggleHide.checked = state.hideResult;
+        updateQuestionAndSolution();
+      });
+
+      // Khởi tạo giao diện ban đầu
+      refreshAll(false);
+
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Khám phá diện tích hình thang và hình tròn", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+          "Tầng 1 (Quan sát hình ghép): Hãy bấm nút \"Xem ghép hình\". Với hình thang, 2 hình thang bằng nhau ghép thành 1 hình bình hành. Với hình tròn, các miếng quạt xanh và cam ghép xen kẽ thành hình gần giống hình chữ nhật!",
+          "Tầng 2 (Nhớ công thức): Hình thang: (Đáy lớn + Đáy bé) × Chiều cao rồi chia cho 2. Hình tròn: Bán kính × Bán kính × 3,14 (vì chiều dài hình ghép bằng nửa chu vi = bán kính × 3,14, chiều rộng bằng bán kính).",
+          "Tầng 3 (Cách kiểm tra nhanh): Em tính từng bước nhỏ ra nháp. Với hình thang, nhớ ĐỪNG quên chia 2 cuối cùng. Với hình tròn, nhớ nhân bán kính với CHÍNH NÓ trước rồi mới nhân với 3,14!"
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>

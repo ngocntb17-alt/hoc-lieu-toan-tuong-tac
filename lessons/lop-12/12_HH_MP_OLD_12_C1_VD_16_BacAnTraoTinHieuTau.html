@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>12_C1_VD_16 • Mô phỏng 3D Đoàn tàu &amp; Bác An trao tín hiệu — cô Ngọc Toán trường Nguyễn Du</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb; --panel: #ffffff; --subtle: #eef3fa; --border: #d8e2ef;
+      --text: #0f172a; --muted: #475569; --accent: #2563eb; --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.11); --gold: #b45309; --gold-bg: #fef3c7;
+      --success: #059669; --success-bg: #ecfdf5; --warn: #d97706; --warn-bg: #fffbeb;
+      --danger: #dc2626; --danger-bg: #fef2f2;
+      --brand-bg: linear-gradient(135deg, #0f766e, #0284c7);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120; --panel: #111827; --subtle: #1e293b; --border: #2a364b;
+      --text: #f1f5f9; --muted: #cbd5e1; --accent: #3b82f6; --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.18); --gold: #fbbf24; --gold-bg: rgba(245, 158, 11, 0.16);
+      --success: #34d399; --success-bg: rgba(16, 185, 129, 0.16); --warn: #fbbf24; --warn-bg: rgba(245, 158, 11, 0.16);
+      --danger: #f87171; --danger-bg: rgba(239, 68, 68, 0.16);
+      --brand-bg: linear-gradient(135deg, #0d9488, #2563eb);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100%; transition: background 0.25s, color 0.25s; }
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    header.topbar { background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; z-index: 10; }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge { background: var(--brand-bg); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+    .lesson-title { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 7px 11px; border-radius: 9px; font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-hover); color: #fff; }
+    .btn.success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn.success:hover { opacity: 0.92; color: #fff; }
+    .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .workspace { flex: 1; display: grid; grid-template-columns: minmax(340px, 445px) 1fr; gap: 14px; padding: 14px; min-height: 0; }
+    .workspace.hide-solution { grid-template-columns: 1fr; }
+    .workspace.hide-solution .left-col { display: none; }
+    .left-col { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; max-height: calc(100vh - 82px); padding-right: 2px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; box-shadow: var(--shadow); }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--subtle); color: var(--accent); }
+    .tag.gold { background: var(--gold-bg); color: var(--gold); }
+    .problem-text { font-size: 0.9rem; line-height: 1.65; }
+    .check-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .check-label { font-size: 0.82rem; font-weight: 700; margin-bottom: 7px; display: block; }
+    .check-row { display: flex; gap: 8px; }
+    .check-input { flex: 1; padding: 9px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.9rem; outline: none; }
+    .check-input:focus { border-color: var(--accent); }
+    .feedback { margin-top: 8px; padding: 8px 11px; border-radius: 9px; font-size: 0.82rem; line-height: 1.5; display: none; }
+    .feedback.ok { display: block; background: var(--success-bg); color: var(--success); }
+    .feedback.warn { display: block; background: var(--warn-bg); color: var(--warn); }
+    .feedback.err { display: block; background: var(--danger-bg); color: var(--danger); }
+    .sol-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .sol-header h2 { font-size: 0.95rem; font-weight: 800; }
+    .sol-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .step-item { border: 1px solid var(--border); background: var(--subtle); border-radius: 11px; padding: 11px 12px; margin-bottom: 9px; cursor: pointer; transition: border-color 0.15s; }
+    .step-item:hover, .step-item.focused { border-color: var(--accent); }
+    .step-item.focused { box-shadow: 0 0 0 2px var(--accent-soft); }
+    .step-item.hidden { display: none; }
+    .step-title { font-size: 0.84rem; font-weight: 800; color: var(--accent); margin-bottom: 5px; }
+    .step-body { font-size: 0.84rem; line-height: 1.62; }
+    .empty-hint { font-size: 0.82rem; color: var(--muted); background: var(--subtle); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .stage-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 11px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar-label { font-size: 0.74rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-right: 2px; }
+    .draw-note { font-size: 0.8rem; color: var(--text); background: var(--subtle); border-left: 3px solid var(--accent); padding: 7px 11px; border-radius: 8px; line-height: 1.45; }
+    .draw-note.hidden { display: none; }
+    .sim-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--success-bg); border: 1px solid rgba(5, 150, 105, 0.28); border-radius: 10px; padding: 7px 11px; }
+    .sim-bar label { font-size: 0.78rem; font-weight: 800; color: var(--success); white-space: nowrap; }
+    .sim-bar input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--success); cursor: pointer; }
+    .opt-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--gold-bg); border: 1px solid rgba(180, 83, 9, 0.25); border-radius: 10px; padding: 7px 11px; }
+    .opt-bar label { font-size: 0.78rem; font-weight: 800; color: var(--gold); white-space: nowrap; }
+    .opt-bar input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--gold); cursor: pointer; }
+    .pill-readout { font-size: 0.78rem; font-weight: 800; color: var(--text); background: var(--panel); padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border); }
+    #canvas-wrap { position: relative; flex: 1; min-height: 390px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #e8eff8; touch-action: none; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .meet-banner {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(5, 150, 105, 0.94); color: #fff; padding: 6px 14px;
+      border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22); pointer-events: none;
+      opacity: 0; transition: opacity 0.25s ease; white-space: nowrap;
+    }
+    .meet-banner.show { opacity: 1; }
+    .webgl-fallback { display: none; position: absolute; inset: 0; padding: 20px; align-items: center; justify-content: center; text-align: center; background: var(--subtle); color: var(--text); font-size: 0.88rem; line-height: 1.6; }
+    .sliders-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px 12px; padding-top: 2px; }
+    .slider-box { background: var(--subtle); border-radius: 9px; padding: 7px 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .slider-head span:last-child { color: var(--accent); }
+    .slider-box input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; padding: 10px; }
+      .left-col { max-height: none; overflow-y: visible; order: 2; }
+      .right-col { order: 1; }
+      #canvas-wrap { height: 370px; min-height: 370px; flex: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell" id="app-root">
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-badge">★ cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="lesson-title">Toán 12 • Mô phỏng 3D Đoàn tàu &amp; Bác An trao tín hiệu</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <button class="btn" id="btn-toggle-sol" type="button">👁 Ẩn lời giải</button>
+      <button class="btn" id="btn-theme" type="button">🌙 Chế độ Tối</button>
+      <button class="btn" id="btn-fullscreen" type="button">⛶ Trình chiếu</button>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <section class="left-col">
+      <div class="card">
+        <div class="meta-tags">
+          <span class="tag">Toán 12 • GDPT 2018</span>
+          <span class="tag">Thực tế - GTLN/GTNN Hàm số</span>
+          <span class="tag gold">Vận dụng • Trả lời ngắn</span>
+          <span class="tag">12_C1_VD_16</span>
+        </div>
+        <div class="problem-text">
+          Bác An đứng tại điểm $A$ cách đường ray thẳng $175\text{ m}$, gọi $B$ là chân đường vuông góc kẻ từ $A$ đến đường ray. Một đoàn tàu dài $600\text{ m}$ đang chạy thẳng đều với tốc độ $25\text{ km/giờ}$. Khi mũi tàu vừa đến $B$, bác An lập tức chạy thẳng đều đến điểm $M$ trên đường ray (nằm phía trước đoàn tàu theo chiều chuyển động) và đến $M$ đúng lúc đuôi tàu vừa đến đó. Hỏi bác An cần chạy với tốc độ nhỏ nhất là bao nhiêu $\text{km/giờ}$ để kịp trao tín hiệu?
+        </div>
+
+        <div class="check-box">
+          <label class="check-label" for="ans-input">Tự kiểm tra đáp số tốc độ nhỏ nhất (đơn vị: km/giờ):</label>
+          <div class="check-row">
+            <input id="ans-input" class="check-input" type="text" inputmode="decimal" placeholder="Nhập đáp số, ví dụ: 7" />
+            <button id="btn-check" class="btn primary" type="button">Kiểm tra</button>
+          </div>
+          <div id="ans-feedback" class="feedback"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sol-header"><h2>Lời giải mở hé từng bước</h2></div>
+        <div class="sol-btns">
+          <button id="btn-next-step" class="btn primary" type="button">+ Mở Bước tiếp theo (0/4)</button>
+          <button id="btn-reset-step" class="btn" type="button">Thu gọn (0/4)</button>
+          <button id="btn-all-step" class="btn" type="button">Mở hết</button>
+        </div>
+        <div id="sol-empty" class="empty-hint">
+          Bấm <strong>▶ Chạy mô phỏng</strong> bên phải để xem trực tiếp đoàn tàu dài $600\text{ m}$ chạy qua $B$ và bác An chạy thẳng từ $A$ tới gặp đúng toa cuối màu đỏ tại $M$!
+        </div>
+
+        <div class="step-item hidden" data-step="1">
+          <div class="step-title">Bước 1: Đặt ẩn và tính quãng đường bác An &amp; đuôi tàu</div>
+          <div class="step-body">
+            Đặt $BM = x\text{ (m)}$ ($x \ge 0$). Trong tam giác vuông $ABM$ vuông tại $B$:
+            $$AM = \sqrt{AB^2 + BM^2} = \sqrt{x^2 + 175^2}\text{ (m)}.$$
+            Khi mũi tàu ở $B$, đuôi tàu cách $B$ đúng $600\text{ m}$ về phía sau nên để đuôi tàu tới $M$, đoàn tàu phải đi quãng đường $S_{\text{tàu}} = 600 + x\text{ (m)}$.
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="2">
+          <div class="step-title">Bước 2: Lập hàm tốc độ $v(x)$ của bác An</div>
+          <div class="step-body">
+            Vì bác An và đuôi tàu đến $M$ cùng một lúc nên tỉ số tốc độ bằng tỉ số quãng đường:
+            $$v(x) = 25 \cdot \frac{AM}{S_{\text{tàu}}} = 25 \cdot \frac{\sqrt{x^2 + 175^2}}{x + 600}\text{ (km/giờ)}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="3">
+          <div class="step-title">Bước 3: Tìm điểm cực tiểu bằng đạo hàm</div>
+          <div class="step-body">
+            Xét $g(x) = \frac{\sqrt{x^2 + 175^2}}{x + 600}$ ($x \ge 0$):
+            $$g'(x) = \frac{600x - 175^2}{(x + 600)^2\sqrt{x^2 + 175^2}} = 0 \Leftrightarrow x = \frac{175^2}{600} = \frac{1225}{24} \approx 51{,}04\text{ m}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden" data-step="4">
+          <div class="step-title">Bước 4: Tính tốc độ nhỏ nhất $v_{\min}$</div>
+          <div class="step-body">
+            Thay $x = \frac{175^2}{600}$ (hoặc áp dụng BĐT Bunhiacôpxki), ta được:
+            $$v_{\min} = 25 \cdot \frac{175}{\sqrt{600^2 + 175^2}} = 25 \cdot \frac{175}{625} = \mathbf{7\text{ (km/giờ)}}.$$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="stage-card">
+        <div class="toolbar-row">
+          <span class="toolbar-label">Góc nhìn:</span>
+          <button class="btn" id="view-iso" type="button">3D Chuẩn</button>
+          <button class="btn" id="view-top" type="button">Trên (Oxy)</button>
+          <button class="btn" id="view-side" type="button">Ngang (Oyz)</button>
+          <button class="btn" id="view-front" type="button">Trước (Oxz)</button>
+          <button class="btn" id="btn-rotate" type="button">↻ Tự xoay</button>
+          <button class="btn active" id="btn-labels" type="button">🏷 Nhãn đỉnh</button>
+          <button class="btn" id="btn-axes" type="button">✛ Hệ trục Oxyz</button>
+        </div>
+
+        <div class="toolbar-row">
+          <span class="toolbar-label">Nét vẽ 3D:</span>
+          <button class="btn primary" id="btn-draw-next" type="button">+ Nét vẽ 3D (0/3)</button>
+          <button class="btn" id="btn-draw-reset" type="button">Chỉ hình đề bài (0/3)</button>
+          <button class="btn" id="btn-draw-all" type="button">Hiện đủ nét phụ</button>
+          <button class="btn active" id="btn-draw-note" type="button">💬 Ẩn chú thích chữ</button>
+        </div>
+
+        <div id="draw-note" class="draw-note">
+          Đang xem <strong>mô hình 3D gốc (0/3)</strong>: Khi mũi tàu ở $B$, toa cuối màu đỏ ở cách $B$ đúng $600\text{ m}$. Bấm <strong>▶ Chạy mô phỏng</strong> để xem tàu chạy &amp; bác An chạy đồng thời!
+        </div>
+
+        <!-- LIVE 3D MOTION SIMULATION BAR -->
+        <div class="sim-bar">
+          <button id="btn-play-sim" class="btn success" type="button">▶ Chạy mô phỏng</button>
+          <button id="btn-reset-sim" class="btn" type="button">↺ Đặt lại</button>
+          <label for="sl-sim">Tiến trình:</label>
+          <input id="sl-sim" type="range" min="0" max="100" step="0.5" value="0" />
+          <span id="sim-readout" class="pill-readout">t = 0,0 s (0%)</span>
+        </div>
+
+        <!-- OPTIMIZATION BM BAR -->
+        <div class="opt-bar">
+          <label for="sl-param">Điểm gặp BM (m):</label>
+          <input id="sl-param" type="range" min="0" max="220" step="1" value="51" />
+          <span id="opt-readout" class="pill-readout"></span>
+          <button id="btn-opt-best" class="btn primary" type="button">★ Tới cực trị (51 m)</button>
+        </div>
+
+        <div id="canvas-wrap">
+          <div id="meet-banner" class="meet-banner">✓ Đuôi tàu &amp; bác An gặp nhau đúng lúc tại M!</div>
+          <div id="webgl-fallback" class="webgl-fallback">
+            Trình xem hiện tại đang chặn WebGL 3D. Em hãy bấm dấu <strong>⋮</strong> hoặc nút <strong>Chia sẻ → Mở bằng Chrome / Safari</strong> để xoay mô hình 3D mượt mà nhé!
+          </div>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="slider-box">
+            <div class="slider-head"><span>Cỡ nhãn đỉnh</span><span id="val-label">1.0x</span></div>
+            <input id="sl-label" type="range" min="0.6" max="1.6" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Độ dày nét/cột</span><span id="val-thick">1.0x</span></div>
+            <input id="sl-thick" type="range" min="0.6" max="2.2" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Tốc độ xoay</span><span id="val-speed">1.0x</span></div>
+            <input id="sl-speed" type="range" min="0.3" max="2.0" step="0.1" value="1.0" />
+          </div>
+          <div class="slider-box">
+            <div class="slider-head"><span>Độ mờ mặt phẳng</span><span id="val-opacity">35%</span></div>
+            <input id="sl-opacity" type="range" min="10" max="85" step="5" value="35" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  function renderMathNow() {
+    if (typeof renderMathInElement === 'function') {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(renderMathNow, 180);
+    }
+  }
+  window.addEventListener('load', renderMathNow);
+
+  // Answer checker
+  var ansInput = document.getElementById('ans-input');
+  var ansFb = document.getElementById('ans-feedback');
+  function checkAnswer() {
+    var raw = (ansInput.value || '').trim().replace(/\s+/g, '').replace(',', '.');
+    ansFb.className = 'feedback';
+    if (!raw) {
+      ansFb.textContent = 'Em hãy nhập đáp số trước khi bấm Kiểm tra nhé.';
+      ansFb.className = 'feedback warn';
+      return;
+    }
+    var val = Number(raw);
+    if (isNaN(val)) {
+      ansFb.textContent = 'Hãy nhập giá trị số (ví dụ: 7), không kèm chữ đơn vị.';
+      ansFb.className = 'feedback err';
+      return;
+    }
+    if (Math.abs(val - 7) <= 0.05) {
+      ansFb.innerHTML = '<strong>Chính xác tuyệt đối!</strong> Tốc độ nhỏ nhất bác An cần chạy là <strong>7 km/giờ</strong> (khi $BM = \\frac{1225}{24} \\approx 51{,}04\\text{ m}$).';
+      ansFb.className = 'feedback ok';
+    } else if (Math.abs(val - 7) <= 0.5) {
+      ansFb.innerHTML = '<strong>Gần đúng rồi!</strong> Kiểm tra lại $\\sqrt{600^2 + 175^2} = 625$ nên $v_{\\min} = 25 \\cdot \\frac{175}{625} = 7$.';
+      ansFb.className = 'feedback warn';
+    } else {
+      ansFb.innerHTML = '<strong>Chưa chính xác.</strong> Gợi ý: Đuôi tàu đi $600 + x$, bác An chạy $\\sqrt{175^2 + x^2}$, nên $v = 25\\frac{\\sqrt{175^2 + x^2}}{600 + x}$.';
+      ansFb.className = 'feedback err';
+    }
+    renderMathNow();
+  }
+  document.getElementById('btn-check').addEventListener('click', checkAnswer);
+  ansInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') checkAnswer(); });
+
+  // Header controls
+  var wsEl = document.getElementById('workspace');
+  var btnToggleSol = document.getElementById('btn-toggle-sol');
+  btnToggleSol.addEventListener('click', function () {
+    var hidden = wsEl.classList.toggle('hide-solution');
+    btnToggleSol.textContent = hidden ? '👁 Hiện lời giải' : '👁 Ẩn lời giải';
+    setTimeout(onResize, 60);
+  });
+  document.getElementById('btn-fullscreen').addEventListener('click', function () {
+    var root = document.getElementById('app-root');
+    if (!document.fullscreenElement) { if (root.requestFullscreen) root.requestFullscreen(); }
+    else { if (document.exitFullscreen) document.exitFullscreen(); }
+  });
+
+  // Three.js Setup (Classic UMD)
+  var wrap = document.getElementById('canvas-wrap');
+  var fallbackEl = document.getElementById('webgl-fallback');
+  if (typeof THREE === 'undefined') { fallbackEl.style.display = 'flex'; return; }
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
+  catch (e) { fallbackEl.style.display = 'flex'; return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xeaf1fa);
+  var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 250);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.6;
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+  var dl1 = new THREE.DirectionalLight(0xffffff, 0.75); dl1.position.set(10, 14, 10); scene.add(dl1);
+  var dl2 = new THREE.DirectionalLight(0x93c5fd, 0.32); dl2.position.set(-8, 6, -7); scene.add(dl2);
+
+  var gridHelper = new THREE.GridHelper(24, 24, 0x94a3b8, 0xcbd5e1);
+  gridHelper.position.y = -0.02;
+  scene.add(gridHelper);
+
+  var axesGroup = new THREE.Group();
+  axesGroup.visible = false;
+  axesGroup.add(new THREE.AxesHelper(5.5));
+  scene.add(axesGroup);
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+
+  var allSprites = [];
+  var showLabels = true;
+  var drawStep = 0;
+  var MAX_DRAW = 3;
+  var slLabel = document.getElementById('sl-label');
+  var slThick = document.getElementById('sl-thick');
+  var slSpeed = document.getElementById('sl-speed');
+  var slOpacity = document.getElementById('sl-opacity');
+
+  function makeLabel(text, posArr, colorHex, stepNum, bgLight, bgDark) {
+    var obj = {
+      text: text, colorHex: colorHex || '#0f172a',
+      bgLight: bgLight || 'rgba(255,255,255,0.92)', bgDark: bgDark || 'rgba(15,23,42,0.90)',
+      baseScale: 0.54, stepNum: stepNum || 0, sprite: null, aspect: 1
+    };
+    function buildTex(isDark) {
+      var c = document.createElement('canvas');
+      var ctx = c.getContext('2d');
+      var fs = 34;
+      ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", Arial, sans-serif';
+      var tw = ctx.measureText(text).width;
+      c.width = Math.ceil(tw + 36); c.height = fs + 22;
+      ctx.font = '700 ' + fs + 'px "Be Vietnam Pro", Arial, sans-serif';
+      drawRoundedRect(ctx, 2, 2, c.width - 4, c.height - 4, 14);
+      ctx.fillStyle = isDark ? obj.bgDark : obj.bgLight; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = obj.colorHex; ctx.stroke();
+      ctx.fillStyle = isDark ? '#f8fafc' : obj.colorHex;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, c.width / 2, c.height / 2 + 1);
+      var tex = new THREE.CanvasTexture(c); tex.needsUpdate = true;
+      return { tex: tex, aspect: c.width / c.height };
+    }
+    var init = buildTex(false);
+    var mat = new THREE.SpriteMaterial({ map: init.tex, transparent: true, depthTest: false });
+    var sp = new THREE.Sprite(mat);
+    sp.position.set(posArr[0], posArr[1], posArr[2]);
+    sp.scale.set(obj.baseScale * init.aspect, obj.baseScale, 1);
+    sp.renderOrder = 25;
+    sp.visible = (obj.stepNum === 0);
+    obj.sprite = sp; obj.aspect = init.aspect;
+    obj.rebuild = function (isDark) {
+      var res = buildTex(isDark);
+      if (mat.map) mat.map.dispose();
+      mat.map = res.tex; mat.needsUpdate = true;
+      obj.aspect = res.aspect; applyLabelScale();
+    };
+    allSprites.push(obj);
+    return obj;
+  }
+
+  var thickMeshes = [];
+  var animatedSegments = [];
+  var surfaceMats = [];
+  var fadeItems = [];
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function makeSeg(p1Arr, p2Arr, colorHex, radius, stepNum) {
+    var geo = new THREE.CylinderGeometry(radius, radius, 1, 14);
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.12, transparent: true, opacity: 1 });
+    var mesh = new THREE.Mesh(geo, mat);
+    thickMeshes.push(mesh);
+    var seg = { mesh: mesh, p1: new THREE.Vector3(), p2: new THREE.Vector3(), len: 1, mid: new THREE.Vector3(), stepNum: stepNum || 0, progress: stepNum ? 0 : 1, target: stepNum ? 0 : 1 };
+    seg.setEnds = function (a, b) {
+      seg.p1.set(a[0], a[1], a[2]);
+      seg.p2.set(b[0], b[1], b[2]);
+      var dir = new THREE.Vector3().subVectors(seg.p2, seg.p1);
+      seg.len = Math.max(dir.length(), 0.0001);
+      seg.mid.addVectors(seg.p1, seg.p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      seg.applyPose();
+    };
+    seg.applyPose = function () {
+      var t = Number(slThick.value);
+      var e = easeOutCubic(seg.progress);
+      if (seg.stepNum > 0 && e <= 0.002) { mesh.visible = false; return; }
+      mesh.visible = true;
+      mesh.scale.set(t, seg.len * (seg.stepNum > 0 ? e : 1), t);
+      if (seg.stepNum > 0) mesh.position.lerpVectors(seg.p1, seg.mid, e);
+      else mesh.position.copy(seg.mid);
+    };
+    seg.setEnds(p1Arr, p2Arr);
+    if (stepNum) { mesh.visible = false; animatedSegments.push(seg); }
+    return seg;
+  }
+
+  function applyLabelScale() {
+    var k = Number(slLabel.value);
+    document.getElementById('val-label').textContent = k.toFixed(1) + 'x';
+    allSprites.forEach(function (s) { s.sprite.scale.set(s.baseScale * s.aspect * k, s.baseScale * k, 1); });
+  }
+  function applyThickness() {
+    var t = Number(slThick.value);
+    document.getElementById('val-thick').textContent = t.toFixed(1) + 'x';
+    animatedSegments.forEach(function (s) { s.applyPose(); });
+    thickMeshes.forEach(function (m) { m.scale.x = t; m.scale.z = t; });
+  }
+
+  // ===========================================================================
+  // 3D RAILWAY SCENE WITH ANIMATED MULTI-CAR TRAIN & RUNNING BÁC AN
+  // ===========================================================================
+  var S = 0.01; // 1 m -> 0.01 (600 m = 6.0 units, 175 m = 1.75 units)
+  var Bx = 0.0; // Put B at x = 0 so train starts [-6, 0] and moves cleanly to [BM, BM+6]
+
+  // Ground
+  var gMat = new THREE.MeshStandardMaterial({ color: 0x86efac, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
+  surfaceMats.push(gMat);
+  var gPlane = new THREE.Mesh(new THREE.PlaneGeometry(24, 9), gMat);
+  gPlane.rotation.x = -Math.PI / 2; gPlane.position.set(1.5, -0.01, 0.8);
+  scene.add(gPlane);
+
+  // Railway bed + rails + sleepers (spanning x = -7.5 to +10.5)
+  var bedMesh = new THREE.Mesh(new THREE.BoxGeometry(19, 0.04, 0.72), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 }));
+  bedMesh.position.set(1.5, 0.01, 0);
+  scene.add(bedMesh);
+
+  var railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.25 });
+  var rail1 = new THREE.Mesh(new THREE.BoxGeometry(19, 0.05, 0.055), railMat); rail1.position.set(1.5, 0.05, -0.17);
+  var rail2 = new THREE.Mesh(new THREE.BoxGeometry(19, 0.05, 0.055), railMat); rail2.position.set(1.5, 0.05, 0.17);
+  scene.add(rail1, rail2);
+
+  var tieMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 });
+  for (var tx = -7.4; tx <= 10.4; tx += 0.36) {
+    var tie = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.03, 0.56), tieMat);
+    tie.position.set(tx, 0.032, 0);
+    scene.add(tie);
+  }
+
+  // --- 3D MULTI-CARRIAGE TRAIN GROUP (length = 6.0 units = 600 m, front at local x=0, tail at local x=-6.0) ---
+  var trainGroup = new THREE.Group();
+  scene.add(trainGroup);
+
+  var numCars = 6; // 6 carriages, each ~0.95 unit + 0.05 coupler = 6.0 units total
+  var carW = 0.94;
+  var bodyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.2 });
+  var locoMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.28, metalness: 0.3 });
+  var tailMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3, metalness: 0.2 });
+  var roofMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 });
+  var winMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.25 });
+  var wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 });
+
+  for (var ci = 0; ci < numCars; ci++) {
+    // ci = 0 is front locomotive (x in [-1, 0]), ci = 5 is red tail carriage (x in [-6, -5])
+    var cx = -0.5 - ci * 1.0;
+    var matUse = (ci === 0) ? locoMat : ((ci === numCars - 1) ? tailMat : bodyMat);
+    var car = new THREE.Mesh(new THREE.BoxGeometry(carW, 0.42, 0.38), matUse);
+    car.position.set(cx, 0.31, 0);
+    trainGroup.add(car);
+
+    var roof = new THREE.Mesh(new THREE.BoxGeometry(carW - 0.04, 0.06, 0.34), roofMat);
+    roof.position.set(cx, 0.55, 0);
+    trainGroup.add(roof);
+
+    // Windows strip
+    var win = new THREE.Mesh(new THREE.BoxGeometry(carW - 0.14, 0.12, 0.40), winMat);
+    win.position.set(cx, 0.36, 0);
+    trainGroup.add(win);
+
+    // Wheels
+    [-0.3, 0.3].forEach(function (wx) {
+      var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.42, 12), wheelMat);
+      wh.rotation.x = Math.PI / 2;
+      wh.position.set(cx + wx, 0.1, 0);
+      trainGroup.add(wh);
+    });
+  }
+  // Headlight on locomotive front (x = -0.02)
+  var headlight = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+  headlight.position.set(-0.02, 0.28, 0);
+  trainGroup.add(headlight);
+
+  // Floating train labels attached to trainGroup so they move WITH the train!
+  var lTrainFront = makeLabel("Mũi tàu", [-0.2, 0.92, -0.35], "#1d4ed8", 0);
+  var lTrainTail = makeLabel("Toa cuối (đỏ)", [-5.8, 0.98, -0.35], "#dc2626", 0, "rgba(254,242,242,0.95)", "rgba(69,10,10,0.92)");
+  trainGroup.add(lTrainFront.sprite, lTrainTail.sprite);
+
+  // --- BÁC AN 3D FIGURE (starts at A, runs to M!) ---
+  var A = [Bx, 0.05, 175 * S];
+  var B = [Bx, 0.05, 0];
+
+  var postA = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.08, 16), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+  postA.position.set(A[0], 0.04, A[2]);
+  scene.add(postA);
+
+  var anGroup = new THREE.Group();
+  var anBody = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.34, 14), new THREE.MeshStandardMaterial({ color: 0xea580c }));
+  anBody.position.y = 0.22;
+  var anHead = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
+  anHead.position.y = 0.48;
+  var anFlag = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.03), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xeab308, emissiveIntensity: 0.3 }));
+  anFlag.position.set(0.16, 0.44, 0);
+  anGroup.add(anBody, anHead, anFlag);
+  anGroup.position.set(A[0], 0, A[2]);
+  scene.add(anGroup);
+
+  var lAnMoving = makeLabel("Bác An", [0, 0.85, 0], "#c2410c", 0);
+  anGroup.add(lAnMoving.sprite);
+
+  // Meeting point M marker + pulsing success ring
+  var mMarker = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 18), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+  mMarker.position.set(0.51, 0.05, 0);
+  scene.add(mMarker);
+  var meetRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.2, 0.34, 32),
+    new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+  );
+  meetRing.rotation.x = -Math.PI / 2;
+  meetRing.position.set(0.51, 0.08, 0);
+  scene.add(meetRing);
+
+  // Live running trail behind Bác An
+  var anTrail = makeSeg(A, A, 0xf97316, 0.025, 0);
+  scene.add(anTrail.mesh);
+
+  // Static landmarks labels
+  var lA = makeLabel("A (Xuất phát)", [A[0], 0.32, A[2] + 0.48], "#475569", 0);
+  var lB = makeLabel("B", [B[0], 0.32, -0.55], "#1e3a8a", 0);
+  var lM = makeLabel("M (Điểm gặp)", [0.51, 0.36, -0.58], "#15803d", 0);
+  scene.add(lA.sprite, lB.sprite, lM.sprite);
+
+  // --- 3 INDEPENDENT ANIMATED CONSTRUCTION STEPS ---
+  var segAB = makeSeg(A, B, 0x2563eb, 0.036, 1);
+  var ra1 = makeSeg([0.22, 0.05, 0], [0.22, 0.05, 0.22], 0x2563eb, 0.02, 1);
+  var ra2 = makeSeg([0.22, 0.05, 0.22], [0, 0.05, 0.22], 0x2563eb, 0.02, 1);
+  var l175 = makeLabel("AB = 175 m", [-0.68, 0.22, 0.9], "#1d4ed8", 1);
+  scene.add(segAB.mesh, ra1.mesh, ra2.mesh, l175.sprite);
+
+  var segAM = makeSeg(A, [0.51, 0.05, 0], 0xdc2626, 0.038, 2);
+  var segBM = makeSeg(B, [0.51, 0.05, 0], 0x16a34a, 0.038, 2);
+  scene.add(segAM.mesh, segBM.mesh);
+
+  var triMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+  var triGeo = new THREE.BufferGeometry();
+  triGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+  var triMesh = new THREE.Mesh(triGeo, triMat);
+  triMesh.visible = false;
+  scene.add(triMesh);
+  fadeItems.push({ obj: triMesh, stepNum: 3, maxOp: 0.26, mat: triMat });
+
+  // ===========================================================================
+  // SIMULATION + PARAMETER STATE
+  // ===========================================================================
+  var bmVal = 51;
+  var simPct = 0; // 0 .. 100
+  var isPlaying = false;
+
+  var slParam = document.getElementById('sl-param');
+  var slSim = document.getElementById('sl-sim');
+  var btnPlaySim = document.getElementById('btn-play-sim');
+  var simReadout = document.getElementById('sim-readout');
+  var optReadout = document.getElementById('opt-readout');
+  var meetBanner = document.getElementById('meet-banner');
+
+  function updateMotionPose() {
+    var frac = simPct / 100;
+    var trainTravelM = 600 + bmVal; // meters tail travels to reach M
+    var vTrainMs = 25 * 1000 / 3600; // 6.9444 m/s
+    var totalSec = trainTravelM / vTrainMs;
+    var curSec = totalSec * frac;
+
+    // Move train: at frac=0, front at x=0 (tail at -6.0); at frac=1, tail at x=bmVal*S (front at 6.0 + bmVal*S)
+    var trainShift = trainTravelM * S * frac;
+    trainGroup.position.x = trainShift;
+
+    // Move Bác An linearly from A to M
+    var mx = Bx + bmVal * S;
+    var ax = A[0] + (mx - A[0]) * frac;
+    var az = A[2] + (0 - A[2]) * frac;
+    anGroup.position.set(ax, 0, az);
+    // Slight bobbing bounce while running!
+    anGroup.position.y = (frac > 0 && frac < 1) ? Math.abs(Math.sin(frac * 36)) * 0.06 : 0;
+
+    if (frac > 0.005) {
+      anTrail.mesh.visible = true;
+      anTrail.setEnds(A, [ax, 0.05, az]);
+    } else {
+      anTrail.mesh.visible = false;
+    }
+
+    simReadout.textContent = 't = ' + curSec.toFixed(1).replace('.', ',') + ' s (' + Math.round(simPct) + '%)';
+
+    var met = simPct >= 99.5;
+    meetBanner.classList.toggle('show', met);
+    meetRing.material.opacity = met ? 0.85 : 0;
+  }
+
+  function updateParamScene(newBm) {
+    bmVal = newBm;
+    var am = Math.sqrt(175 * 175 + bmVal * bmVal);
+    var vAn = 25 * am / (600 + bmVal);
+    optReadout.textContent =
+      'BM = ' + bmVal.toFixed(0) + ' m | AM = ' + am.toFixed(1).replace('.', ',') + ' m | v = ' + vAn.toFixed(2).replace('.', ',') + ' km/h';
+
+    var mx = Bx + bmVal * S;
+    var M = [mx, 0.05, 0];
+    mMarker.position.set(mx, 0.05, 0);
+    meetRing.position.set(mx, 0.08, 0);
+    lM.sprite.position.set(mx + 0.15, 0.36, -0.58);
+    segAM.setEnds(A, M);
+    segBM.setEnds(B, M);
+
+    var p = triGeo.attributes.position.array;
+    p[0]=A[0]; p[1]=0.06; p[2]=A[2]; p[3]=B[0]; p[4]=0.06; p[5]=0; p[6]=M[0]; p[7]=0.06; p[8]=0;
+    triGeo.attributes.position.needsUpdate = true;
+    updateMotionPose();
+  }
+
+  btnPlaySim.addEventListener('click', function () {
+    if (simPct >= 99.5) simPct = 0;
+    isPlaying = !isPlaying;
+    btnPlaySim.textContent = isPlaying ? '⏸ Tạm dừng' : '▶ Chạy mô phỏng';
+  });
+  document.getElementById('btn-reset-sim').addEventListener('click', function () {
+    isPlaying = false;
+    simPct = 0;
+    slSim.value = 0;
+    btnPlaySim.textContent = '▶ Chạy mô phỏng';
+    updateMotionPose();
+  });
+  slSim.addEventListener('input', function () {
+    isPlaying = false;
+    btnPlaySim.textContent = '▶ Chạy mô phỏng';
+    simPct = Number(slSim.value);
+    updateMotionPose();
+  });
+
+  slParam.addEventListener('input', function () { updateParamScene(Number(slParam.value)); });
+  document.getElementById('btn-opt-best').addEventListener('click', function () {
+    slParam.value = 51;
+    updateParamScene(51);
+  });
+
+  // Draw steps
+  var showNote = true;
+  var drawNotes = [
+    'Đang xem <strong>mô hình 3D gốc (0/3)</strong>: Khi mũi tàu ở $B$, toa cuối màu đỏ cách $B$ đúng $600\\text{ m}$. Bấm <strong>▶ Chạy mô phỏng</strong> để xem tàu chạy &amp; bác An chạy đồng thời!',
+    '<strong>Nét vẽ 1/3:</strong> Dựng đoạn vuông góc $AB = 175\\text{ m}$ từ điểm xuất phát $A$ của bác An tới đường ray.',
+    '<strong>Nét vẽ 2/3:</strong> Vẽ đường chạy thẳng $AM$ và đoạn đường ray $BM = x$ nằm phía trước mũi tàu.',
+    '<strong>Nét vẽ 3/3:</strong> Tô sáng tam giác vuông $ABM$ để tính $AM = \\sqrt{175^2 + x^2}$ và lập tỉ số $v(x) = 25\\frac{AM}{600+x}$.'
+  ];
+  var btnDrawNext = document.getElementById('btn-draw-next');
+  var btnDrawNote = document.getElementById('btn-draw-note');
+  var drawNoteEl = document.getElementById('draw-note');
+
+  function setDrawStep(k) {
+    drawStep = Math.max(0, Math.min(MAX_DRAW, k));
+    btnDrawNext.textContent = drawStep < MAX_DRAW
+      ? '+ Nét vẽ 3D (' + drawStep + '/' + MAX_DRAW + ')'
+      : '✓ Đã hiện đủ (' + MAX_DRAW + '/' + MAX_DRAW + ')';
+    drawNoteEl.innerHTML = drawNotes[drawStep];
+    drawNoteEl.classList.toggle('hidden', !showNote);
+    renderMathNow();
+
+    animatedSegments.forEach(function (s) {
+      s.target = (s.stepNum <= drawStep) ? 1 : 0;
+      if (s.target === 1 && s.progress < 0.01) s.mesh.visible = true;
+    });
+    fadeItems.forEach(function (it) { it.obj.visible = (it.stepNum <= drawStep); });
+    allSprites.forEach(function (s) { s.sprite.visible = (s.stepNum <= drawStep) && showLabels; });
+  }
+  btnDrawNext.addEventListener('click', function () { if (drawStep < MAX_DRAW) setDrawStep(drawStep + 1); });
+  document.getElementById('btn-draw-reset').addEventListener('click', function () { setDrawStep(0); });
+  document.getElementById('btn-draw-all').addEventListener('click', function () { setDrawStep(MAX_DRAW); });
+  btnDrawNote.addEventListener('click', function () {
+    showNote = !showNote;
+    btnDrawNote.textContent = showNote ? '💬 Ẩn chú thích chữ' : '💬 Hiện chú thích chữ';
+    btnDrawNote.classList.toggle('active', showNote);
+    drawNoteEl.classList.toggle('hidden', !showNote);
+  });
+
+  // Solution reveal
+  var solStep = 0, MAX_SOL = 4;
+  var stepEls = Array.prototype.slice.call(document.querySelectorAll('.step-item'));
+  var solEmpty = document.getElementById('sol-empty');
+  var btnNextStep = document.getElementById('btn-next-step');
+  function updateSolUI() {
+    solEmpty.style.display = solStep === 0 ? 'block' : 'none';
+    stepEls.forEach(function (el, idx) {
+      el.classList.toggle('hidden', idx + 1 > solStep);
+      el.classList.toggle('focused', idx + 1 === solStep);
+    });
+    btnNextStep.textContent = solStep < MAX_SOL
+      ? '+ Mở Bước tiếp theo (' + solStep + '/' + MAX_SOL + ')'
+      : '✓ Đã mở hết (' + MAX_SOL + '/' + MAX_SOL + ')';
+    renderMathNow();
+  }
+  function focusStep(n) {
+    stepEls.forEach(function (el, idx) { el.classList.toggle('focused', idx + 1 === n); });
+    if (n === 1) setDrawStep(Math.max(drawStep, 1));
+    else if (n === 2) setDrawStep(Math.max(drawStep, 2));
+    else if (n >= 3) setDrawStep(3);
+    if (n === 4) { slParam.value = 51; updateParamScene(51); }
+  }
+  btnNextStep.addEventListener('click', function () { if (solStep < MAX_SOL) { solStep++; updateSolUI(); focusStep(solStep); } });
+  document.getElementById('btn-reset-step').addEventListener('click', function () { solStep = 0; updateSolUI(); });
+  document.getElementById('btn-all-step').addEventListener('click', function () { solStep = MAX_SOL; updateSolUI(); focusStep(4); });
+  stepEls.forEach(function (el) { el.addEventListener('click', function () { focusStep(Number(el.getAttribute('data-step'))); }); });
+
+  // Camera presets
+  var camGoal = null;
+  var cams = {
+    iso: [2.4, 5.2, 7.6],
+    top: [0.0, 12.2, 0.6],
+    side: [9.5, 2.4, 0.6],
+    front: [0.0, 2.8, 9.4]
+  };
+  controls.target.set(0.0, 0.25, 0.5);
+  camera.position.set(cams.iso[0], cams.iso[1], cams.iso[2]);
+  controls.update();
+
+  document.getElementById('view-iso').addEventListener('click', function () { camGoal = new THREE.Vector3(cams.iso[0], cams.iso[1], cams.iso[2]); });
+  document.getElementById('view-top').addEventListener('click', function () { camGoal = new THREE.Vector3(cams.top[0], cams.top[1], cams.top[2]); });
+  document.getElementById('view-side').addEventListener('click', function () { camGoal = new THREE.Vector3(cams.side[0], cams.side[1], cams.side[2]); });
+  document.getElementById('view-front').addEventListener('click', function () { camGoal = new THREE.Vector3(cams.front[0], cams.front[1], cams.front[2]); });
+
+  var btnRotate = document.getElementById('btn-rotate');
+  btnRotate.addEventListener('click', function () { controls.autoRotate = !controls.autoRotate; btnRotate.classList.toggle('active', controls.autoRotate); });
+  var btnLabels = document.getElementById('btn-labels');
+  btnLabels.addEventListener('click', function () {
+    showLabels = !showLabels; btnLabels.classList.toggle('active', showLabels);
+    allSprites.forEach(function (s) { s.sprite.visible = (s.stepNum <= drawStep) && showLabels; });
+  });
+  var btnAxes = document.getElementById('btn-axes');
+  btnAxes.addEventListener('click', function () { axesGroup.visible = !axesGroup.visible; btnAxes.classList.toggle('active', axesGroup.visible); });
+
+  // Sliders
+  slLabel.addEventListener('input', applyLabelScale);
+  slThick.addEventListener('input', applyThickness);
+  slSpeed.addEventListener('input', function () {
+    var v = Number(slSpeed.value);
+    document.getElementById('val-speed').textContent = v.toFixed(1) + 'x';
+    controls.autoRotateSpeed = 1.6 * v;
+  });
+  slOpacity.addEventListener('input', function () {
+    var op = Number(slOpacity.value);
+    document.getElementById('val-opacity').textContent = op + '%';
+    surfaceMats.forEach(function (m) { m.opacity = op / 100; });
+  });
+
+  // Theme sync
+  var btnTheme = document.getElementById('btn-theme');
+  btnTheme.addEventListener('click', function () {
+    var isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    btnTheme.textContent = isDark ? '☀️ Chế độ Sáng' : '🌙 Chế độ Tối';
+    scene.background = new THREE.Color(isDark ? 0x0f172a : 0xeaf1fa);
+    scene.remove(gridHelper);
+    gridHelper = new THREE.GridHelper(24, 24, isDark ? 0x334155 : 0x94a3b8, isDark ? 0x1e293b : 0xcbd5e1);
+    gridHelper.position.y = -0.02; scene.add(gridHelper);
+    allSprites.forEach(function (s) { s.rebuild(isDark); });
+  });
+
+  updateParamScene(51);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (isPlaying) {
+      simPct += 0.38;
+      if (simPct >= 100) {
+        simPct = 100;
+        isPlaying = false;
+        btnPlaySim.textContent = '▶ Chạy lại';
+      }
+      slSim.value = simPct;
+      updateMotionPose();
+    }
+    if (camGoal) {
+      camera.position.lerp(camGoal, 0.12);
+      if (camera.position.distanceTo(camGoal) < 0.04) { camera.position.copy(camGoal); camGoal = null; }
+    }
+    animatedSegments.forEach(function (s) {
+      if (Math.abs(s.progress - s.target) > 0.002) {
+        s.progress = Math.max(0, Math.min(1, s.progress + (s.target > s.progress ? 0.05 : -0.08)));
+        s.applyPose();
+      }
+    });
+    fadeItems.forEach(function (it) {
+      if (it.mat) {
+        var tgt = (it.stepNum <= drawStep) ? it.maxOp : 0;
+        it.mat.opacity += (tgt - it.mat.opacity) * 0.14;
+      }
+    });
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  function onResize() {
+    var w = wrap.clientWidth, h = wrap.clientHeight;
+    if (w > 0 && h > 0) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+  }
+  window.addEventListener('resize', onResize);
+})();
+</script>
+</body>
+</html>

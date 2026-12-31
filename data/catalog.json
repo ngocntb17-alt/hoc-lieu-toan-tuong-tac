@@ -183,400 +183,130 @@
       "path": "lessons/lop-11/11_HH_MP_C7_VD_05.html"
     },
     {
-      "id": "12_HH_MP_OLD_12_C1_VD_15_TramQuanTracCanhDong",
-      "title": "12_C1_VD_15 • Tối ưu vị trí trạm quan trắc trên cánh đồng ABCD — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VD_15_TramQuanTracCanhDong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VD_15_TramQuanTracCanhDong",
+      "id": "12_HH_MP_C1_VD_15",
       "title": "12_C1_VD_15 PRO v3 — Trạm quan trắc trên cánh đồng (GTNN Thời gian) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VD_15_TramQuanTracCanhDong.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VD_15.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VD_15_TramQuanTracCanhDong",
-      "title": "12_C1_VD_15 PRO v3 — Trạm quan trắc trên cánh đồng (GTNN Thời gian) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VD_15_TramQuanTracCanhDong.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VD_15_TramQuanTracCanhDong",
-      "title": "12_C1_VD_15 PRO v3 — Trạm quan trắc trên cánh đồng (GTNN Thời gian) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VD_15_TramQuanTracCanhDong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VD_16_BacAnTraoTinHieuTau",
-      "title": "12_C1_VD_16 • Mô phỏng 3D Đoàn tàu &amp; Bác An trao tín hiệu — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VD_16_BacAnTraoTinHieuTau.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VD_16_BacAnTraoTinHieuTau",
+      "id": "12_HH_MP_C1_VD_16",
       "title": "12_C1_VD_16 PRO v3 — Bác An trao tín hiệu đoàn tàu (GTNN Tốc độ) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VD_16_BacAnTraoTinHieuTau.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VD_16.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VD_16_BacAnTraoTinHieuTau",
-      "title": "12_C1_VD_16 PRO v3 — Bác An trao tín hiệu đoàn tàu (GTNN Tốc độ) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VD_16_BacAnTraoTinHieuTau.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VD_16_BacAnTraoTinHieuTau",
-      "title": "12_C1_VD_16 PRO v3 — Bác An trao tín hiệu đoàn tàu (GTNN Tốc độ) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VD_16_BacAnTraoTinHieuTau.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VD_17_DuongOngDanKhiChiPhiMin",
-      "title": "12_C1_VD_17 • Chi phí nhỏ nhất lắp đặt tuyến đường ống dẫn khí — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VD_17_DuongOngDanKhiChiPhiMin.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VD_17_DuongOngDanKhiChiPhiMin",
+      "id": "12_HH_MP_C1_VD_17",
       "title": "12_C1_VD_17 PRO v3 — Đường ống dẫn khí chi phí nhỏ nhất | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VD_17_DuongOngDanKhiChiPhiMin.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VD_17.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VD_17_DuongOngDanKhiChiPhiMin",
-      "title": "12_C1_VD_17 PRO v3 — Đường ống dẫn khí chi phí nhỏ nhất | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VD_17_DuongOngDanKhiChiPhiMin.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VD_17_DuongOngDanKhiChiPhiMin",
-      "title": "12_C1_VD_17 PRO v3 — Đường ống dẫn khí chi phí nhỏ nhất | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VD_17_DuongOngDanKhiChiPhiMin.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VD_19_BeBoiTrongVuonVuong",
-      "title": "12_C1_VD_19 • Chi phí lát gạch bể bơi trong vườn hình vuông — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VD_19_BeBoiTrongVuonVuong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VD_19_BeBoiTrongVuonVuong",
+      "id": "12_HH_MP_C1_VD_19",
       "title": "12_C1_VD_19 PRO v3 — Bể bơi hình hộp trong vườn vuông (GTLN Đáy) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VD_19_BeBoiTrongVuonVuong.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VD_19.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VD_19_BeBoiTrongVuonVuong",
-      "title": "12_C1_VD_19 PRO v3 — Bể bơi hình hộp trong vườn vuông (GTLN Đáy) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VD_19_BeBoiTrongVuonVuong.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VD_19_BeBoiTrongVuonVuong",
-      "title": "12_C1_VD_19 PRO v3 — Bể bơi hình hộp trong vườn vuông (GTLN Đáy) | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VD_19_BeBoiTrongVuonVuong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VDC_13_GapTuDienTheTichMax",
-      "title": "12_C1_VDC_13 • Gập tấm bìa tam giác đều thành tứ diện thể tích lớn nhất • Cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VDC_13_GapTuDienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VDC_13_GapTuDienTheTichMax",
+      "id": "12_HH_MP_C1_VDC_13",
       "title": "12_C1_VDC_13 PRO v3 — Gập tấm bìa tam giác thành tứ diện thể tích max | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VDC_13_GapTuDienTheTichMax.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VDC_13.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VDC_13_GapTuDienTheTichMax",
-      "title": "12_C1_VDC_13 PRO v3 — Gập tấm bìa tam giác thành tứ diện thể tích max | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VDC_13_GapTuDienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_fix3_12_C1_VDC_13_GapTuDienTheTichMax",
-      "title": "12_C1_VDC_13 PRO v3 — Gập tấm bìa tam giác thành tứ diện thể tích max | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_fix3_12_C1_VDC_13_GapTuDienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VDC_13_GapTuDienTheTichMax",
-      "title": "12_C1_VDC_13 PRO v3 — Gập tấm bìa tam giác thành tứ diện thể tích max | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VDC_13_GapTuDienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VDC_14_LangTruXienTheTichMax",
-      "title": "12_C1_VDC_14 • Thể tích lớn nhất lăng trụ xiên ABC.A'B'C' — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VDC_14_LangTruXienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VDC_14_LangTruXienTheTichMax",
+      "id": "12_HH_MP_C1_VDC_14",
       "title": "12_C1_VDC_14 PRO v3 — Thể tích lớn nhất khối lăng trụ xiên | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VDC_14_LangTruXienTheTichMax.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VDC_14.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VDC_14_LangTruXienTheTichMax",
-      "title": "12_C1_VDC_14 PRO v3 — Thể tích lớn nhất khối lăng trụ xiên | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VDC_14_LangTruXienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VDC_14_LangTruXienTheTichMax",
-      "title": "12_C1_VDC_14 PRO v3 — Thể tích lớn nhất khối lăng trụ xiên | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VDC_14_LangTruXienTheTichMax.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C1_VDC_18_CauNganNhatHaiXaVenSong",
-      "title": "12_C1_VDC_18 • Độ dài cầu ngắn nhất nối hai xã ven sông — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C1_VDC_18_CauNganNhatHaiXaVenSong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C1_VDC_18_CauNganNhatHaiXaVenSong",
+      "id": "12_HH_MP_C1_VDC_18",
       "title": "12_C1_VDC_18 PRO v3 — Chiếc cầu ngắn nhất nối hai xã ven sông | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C1_VDC_18_CauNganNhatHaiXaVenSong.html"
+      "path": "lessons/lop-12/12_HH_MP_C1_VDC_18.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C1_VDC_18_CauNganNhatHaiXaVenSong",
-      "title": "12_C1_VDC_18 PRO v3 — Chiếc cầu ngắn nhất nối hai xã ven sông | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C1_VDC_18_CauNganNhatHaiXaVenSong.html"
-    },
-    {
-      "id": "12_HH_MP_C1_VDC_18_CauNganNhatHaiXaVenSong",
-      "title": "12_C1_VDC_18 PRO v3 — Chiếc cầu ngắn nhất nối hai xã ven sông | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C1_VDC_18_CauNganNhatHaiXaVenSong.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C2_TH_02_DenChumBaDayCapOxyz",
-      "title": "12_C2_TH_02 — Đèn chùm 3 dây cáp trong không gian Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C2_TH_02_DenChumBaDayCapOxyz.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C2_TH_02_DenChumBaDayCapOxyz",
+      "id": "12_HH_MP_C2_TH_02",
       "title": "12_C2_TH_02 PRO v3 — Đèn chùm treo 3 dây cáp trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C2_TH_02_DenChumBaDayCapOxyz.html"
+      "path": "lessons/lop-12/12_HH_MP_C2_TH_02.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C2_TH_02_DenChumBaDayCapOxyz",
-      "title": "12_C2_TH_02 PRO v3 — Đèn chùm treo 3 dây cáp trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C2_TH_02_DenChumBaDayCapOxyz.html"
-    },
-    {
-      "id": "12_HH_MP_C2_TH_02_DenChumBaDayCapOxyz",
-      "title": "12_C2_TH_02 PRO v3 — Đèn chùm treo 3 dây cáp trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C2_TH_02_DenChumBaDayCapOxyz.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_12_C2_VD_03_GocHaiHuongBayDrone",
-      "title": "12_C2_VD_03 — Góc giữa hai hướng bay drone trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C2_VD_03_GocHaiHuongBayDrone.html"
-    },
-    {
-      "id": "12_HH_MP_OLD_v3bug_12_C2_VD_03_GocHaiHuongBayDrone",
+      "id": "12_HH_MP_C2_VD_03",
       "title": "12_C2_VD_03 PRO v3 — Góc giữa hai hướng bay drone trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C2_VD_03_GocHaiHuongBayDrone.html"
+      "path": "lessons/lop-12/12_HH_MP_C2_VD_03.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C2_VD_03_GocHaiHuongBayDrone",
-      "title": "12_C2_VD_03 PRO v3 — Góc giữa hai hướng bay drone trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C2_VD_03_GocHaiHuongBayDrone.html"
-    },
-    {
-      "id": "12_HH_MP_C2_VD_03_GocHaiHuongBayDrone",
-      "title": "12_C2_VD_03 PRO v3 — Góc giữa hai hướng bay drone trong Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C2_VD_03_GocHaiHuongBayDrone.html"
-    },
-    {
-      "id": "12_HH_MP_C2_VD_04_KhungCanCauOxyzDungSai",
+      "id": "12_HH_MP_C2_VD_04",
       "title": "12_C2_VD_04 PRO v3 — Khung cần cẩu Oxyz (Đúng/Sai) | cô Ngọc Toán trường Nguyễn Du | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C2_VD_04_KhungCanCauOxyzDungSai.html"
+      "path": "lessons/lop-12/12_HH_MP_C2_VD_04.html"
     },
     {
-      "id": "12_HH_MP_C5_TH_05_HinhChieuDoiXungQuaMatPhangOxyz",
+      "id": "12_HH_MP_C5_TH_05",
       "title": "12_C5_TH_05 PRO v3 — Hình chiếu H & điểm đối xứng A' qua mặt phẳng (P) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C5_TH_05_HinhChieuDoiXungQuaMatPhangOxyz.html"
+      "path": "lessons/lop-12/12_HH_MP_C5_TH_05.html"
     },
     {
-      "id": "12_HH_MP_OLD_v3bug_12_C5_VD_DayCapMaiNha_Oxyz",
+      "id": "12_HH_MP_C5_VD_01",
       "title": "12_C5_VD_01 PRO v3 — Dây cáp chống sét vuông góc mái che Oxyz | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_v3bug_12_C5_VD_DayCapMaiNha_Oxyz.html"
+      "path": "lessons/lop-12/12_HH_MP_C5_VD_01.html"
     },
     {
-      "id": "12_HH_MP_OLD_quizbug_12_C5_VD_DayCapMaiNha_Oxyz",
-      "title": "12_C5_VD_01 PRO v3 — Dây cáp chống sét vuông góc mái che Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_quizbug_12_C5_VD_DayCapMaiNha_Oxyz.html"
-    },
-    {
-      "id": "12_HH_MP_C5_VD_DayCapMaiNha_Oxyz",
-      "title": "12_C5_VD_01 PRO v3 — Dây cáp chống sét vuông góc mái che Oxyz | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 12,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C5_VD_DayCapMaiNha_Oxyz.html"
-    },
-    {
-      "id": "12_HH_MP_C5_VD_06_RadarMatCauMayBay",
+      "id": "12_HH_MP_C5_VD_06",
       "title": "12_C5_VD_06 PRO v3 — Radar mặt cầu & Đường bay Oxyz (Toán 12 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C5_VD_06_RadarMatCauMayBay.html"
+      "path": "lessons/lop-12/12_HH_MP_C5_VD_06.html"
     },
     {
-      "id": "12_HH_MP_C5_VDC_20_TramPhatSongHSGQG2026",
+      "id": "12_HH_MP_C5_VDC_20",
       "title": "12_C5_VDC_20 PRO v3 — Trạm phát sóng Oxyz phủ 3 điểm thu (HSG QG 2026) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_C5_VDC_20_TramPhatSongHSGQG2026.html"
+      "path": "lessons/lop-12/12_HH_MP_C5_VDC_20.html"
     },
     {
       "id": "12_XS_MP_SoDoCayBayes",
@@ -588,13 +318,13 @@
       "path": "lessons/lop-12/12_XS_MP_SoDoCayBayes.html"
     },
     {
-      "id": "12_HH_MP_OLD_12_C5_VD_DayCapMaiNha_Oxyz",
+      "id": "12_HH_MP_old_12_c5_vd_daycapmainha_oxyz",
       "title": "Toán 12 Oxyz 3D — Dây cáp chống sét | Cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-12/12_HH_MP_OLD_12_C5_VD_DayCapMaiNha_Oxyz.html"
+      "path": "lessons/lop-12/12_HH_MP_old_12_c5_vd_daycapmainha_oxyz.html"
     }
   ]
 }

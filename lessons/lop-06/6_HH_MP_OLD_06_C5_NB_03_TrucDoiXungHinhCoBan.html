@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>06_C5_NB_03 — Trục đối xứng của các hình cơ bản | cô Ngọc Toán trường Nguyễn Du</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --panel: #111c30;
+      --panel-alt: #17253d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #253652;
+      --accent: #38bdf8;
+      --accent-soft: #0c2b44;
+      --ok: #4ade80;
+      --ok-bg: #0d3320;
+      --err: #f87171;
+      --err-bg: #3b1219;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .app { display: flex; flex-direction: column; min-height: 100vh; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 20;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #16a34a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .title-text { font-size: 15px; font-weight: 700; color: var(--text); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+    .btn-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .main-grid.hide-left { grid-template-columns: 1fr; }
+    .main-grid.hide-left .left-col { display: none; }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: calc(100vh - 82px);
+      padding-right: 2px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tag.level { background: #dcfce7; color: #15803d; }
+    [data-theme="dark"] .tag.level { background: #0d3320; color: #4ade80; }
+    .problem-body { font-size: 14.5px; line-height: 1.65; color: var(--text); }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .checker-row { display: flex; gap: 8px; align-items: center; }
+    .checker-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .checker-input:focus { outline: none; border-color: var(--accent); }
+    .checker-feedback {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .checker-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .checker-feedback.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    [data-theme="dark"] .checker-feedback.warn { background: #3b2606; color: #fbbf24; }
+    .checker-feedback.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+    .sol-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .step-item {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease;
+    }
+    .step-item:hover { border-color: var(--accent); }
+    .step-item.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .step-item.hidden-step { display: none; }
+    .step-head { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .step-body { font-size: 13.5px; line-height: 1.62; }
+    .empty-sol-note { font-size: 13px; color: var(--muted); font-style: italic; padding: 6px 2px; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+    .toolbar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: #eef6ff;
+      touch-action: none;
+    }
+    [data-theme="dark"] #canvas-wrap { background: #091324; }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+    .draw-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .draw-caption.hidden { display: none; }
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: var(--panel);
+      color: var(--text);
+      gap: 8px;
+      z-index: 10;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; padding: 10px; }
+      .left-col { max-height: none; overflow: visible; }
+      #canvas-wrap { height: 370px; min-height: 370px; flex: none; }
+      .sliders-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-group">
+      <span class="brand-badge">cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="title-text">06_C5_NB_03 • Trục đối xứng của các hình cơ bản</span>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <button class="btn" id="btnToggleLeft">Ẩn lời giải</button>
+      <button class="btn" id="btnTheme">Chế độ Tối</button>
+      <button class="btn" id="btnFullscreen">Trình chiếu</button>
+    </div>
+  </header>
+
+  <div class="main-grid" id="mainGrid">
+    <div class="left-col">
+      <div class="card">
+        <div class="tags">
+          <span class="tag">Toán 6 • GDPT 2018</span>
+          <span class="tag">Tính đối xứng hình học</span>
+          <span class="tag level">Nhận biết • Trả lời ngắn</span>
+        </div>
+        <div class="problem-body">
+          Xét mô hình 3D các biển báo và hình cơ bản: <strong>hình vuông</strong>, <strong>hình chữ nhật</strong> (không phải hình vuông), <strong>tam giác đều</strong> và <strong>hình lục giác đều</strong>. Tính tổng số trục đối xứng của <strong>hình vuông</strong> và <strong>hình lục giác đều</strong>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Tự kiểm tra đáp số (số trục đối xứng)</span>
+        </div>
+        <div class="checker-row">
+          <input type="text" id="ansInput" class="checker-input" placeholder="Nhập số nguyên, ví dụ: 10" autocomplete="off" />
+          <button class="btn btn-primary" id="btnCheckAns">Kiểm tra</button>
+        </div>
+        <div id="ansFeedback" class="checker-feedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Lời giải mở hé từng bước</span>
+          <span id="solCounter" style="font-size:12px;color:var(--muted);">0/4 bước</span>
+        </div>
+        <div class="sol-controls">
+          <button class="btn btn-primary" id="btnNextSol">+ Mở Bước tiếp theo (0/4)</button>
+          <button class="btn" id="btnCollapseSol">Thu gọn (0/4)</button>
+          <button class="btn" id="btnShowAllSol">Mở hết</button>
+        </div>
+        <div id="emptySolNote" class="empty-sol-note">
+          Bấm "+ Mở Bước tiếp theo" để xem từng bước giải hoặc dùng thanh Nét vẽ 3D bên phải để tự quan sát mặt phẳng đối xứng trước nhé!
+        </div>
+
+        <div class="step-item hidden-step" data-step="1">
+          <div class="step-head">Bước 1: Đếm số trục đối xứng của hình vuông</div>
+          <div class="step-body">
+            Hình vuông có <strong>$4$ trục đối xứng</strong>, gồm:<br />
+            • $2$ đường thẳng nối trung điểm hai cạnh đối diện.<br />
+            • $2$ đường chéo của hình vuông.
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="2">
+          <div class="step-head">Bước 2: Đếm số trục đối xứng của hình lục giác đều</div>
+          <div class="step-body">
+            Hình lục giác đều có <strong>$6$ trục đối xứng</strong>, gồm:<br />
+            • $3$ đường chéo chính đi qua hai đỉnh đối diện.<br />
+            • $3$ đường thẳng nối trung điểm hai cạnh đối diện.
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="3">
+          <div class="step-head">Bước 3: So sánh nhanh với hình chữ nhật và tam giác đều</div>
+          <div class="step-body">
+            • <strong>Hình chữ nhật</strong> (hai cạnh khác nhau) chỉ có <strong>$2$ trục đối xứng</strong> (hai đường nối trung điểm cạnh đối; đường chéo <em>không phải</em> trục đối xứng).<br />
+            • <strong>Tam giác đều</strong> có <strong>$3$ trục đối xứng</strong> (đi qua mỗi đỉnh và trung điểm cạnh đối diện).
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="4">
+          <div class="step-head">Bước 4: Tính tổng số trục đối xứng theo yêu cầu đề bài</div>
+          <div class="step-body">
+            Tổng số trục đối xứng của hình vuông và hình lục giác đều là:
+            $$4 + 6 = \mathbf{10}\text{ (trục đối xứng)}.$$
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <span class="row-label">Góc nhìn:</span>
+          <button class="btn btn-active" id="cam3d">3D Chuẩn</button>
+          <button class="btn" id="camTop">Trên (Oxy)</button>
+          <button class="btn" id="camSide">Ngang (Oyz)</button>
+          <button class="btn" id="camFront">Trước (Oxz)</button>
+          <button class="btn" id="btnAutoRotate">Tự xoay</button>
+          <button class="btn btn-active" id="btnLabels">Nhãn đỉnh</button>
+          <button class="btn btn-active" id="btnAxes">Hệ trục Oxyz</button>
+        </div>
+        <div class="toolbar-row">
+          <span class="row-label">Nét vẽ 3D:</span>
+          <button class="btn btn-primary" id="btnNextDraw">+ Nét vẽ 3D (0/4)</button>
+          <button class="btn" id="btnResetDraw">Chỉ hình đề bài (0/4)</button>
+          <button class="btn" id="btnAllDraw">Hiện đủ nét phụ</button>
+          <button class="btn" id="btnToggleCaption">Ẩn chú thích chữ</button>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <div id="drawCaption" class="draw-caption">
+          Hình đề bài: 4 tấm biển hình cơ bản 3D — Hình vuông, Lục giác đều, Hình chữ nhật và Tam giác đều.
+        </div>
+        <div id="webglFallback" class="webgl-fallback">
+          <div style="font-size:16px;font-weight:700;">Trình duyệt hiện tại chưa bật WebGL 3D</div>
+          <div style="font-size:13.5px;color:var(--muted);max-width:340px;">
+            Hãy chạm vào nút chia sẻ hoặc dấu ba chấm rồi chọn <strong>Mở bằng Chrome</strong> hoặc <strong>Mở bằng Safari</strong> để xoay mô hình 3D mượt mà.
+          </div>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head"><span>Cỡ nhãn đỉnh</span><span id="valLabel">1.0x</span></div>
+          <input type="range" id="slLabel" min="0.6" max="1.6" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ dày nét/cột</span><span id="valThick">1.0x</span></div>
+          <input type="range" id="slThick" min="0.6" max="2.2" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Tốc độ xoay</span><span id="valSpeed">1.0x</span></div>
+          <input type="range" id="slSpeed" min="0.3" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ mờ mặt phẳng</span><span id="valOpacity">35%</span></div>
+          <input type="range" id="slOpacity" min="0.10" max="0.85" step="0.05" value="0.35" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js Classic UMD (chạy mượt trên iOS/Android/Zalo) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  if (!window.THREE) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+  if (!window.THREE || !THREE.OrbitControls) {
+    document.write('<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js"><\/script>');
+  }
+</script>
+
+<script>
+(function() {
+  function initKaTeX() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(initKaTeX, 120);
+    }
+  }
+  window.addEventListener("load", initKaTeX);
+
+  // ============================================================
+  // 1. KIỂM TRA ĐÁP SỐ & MỞ HÉ LỜI GIẢI
+  // ============================================================
+  var ansInput = document.getElementById("ansInput");
+  var ansFeedback = document.getElementById("ansFeedback");
+  function checkAnswer() {
+    var raw = (ansInput.value || "").trim().replace(",", ".");
+    var val = parseFloat(raw);
+    ansFeedback.className = "checker-feedback";
+    if (isNaN(val)) {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Hãy nhập một số tự nhiên hợp lệ (ví dụ: 10).";
+      return;
+    }
+    if (Math.abs(val - 10) <= 0.001) {
+      ansFeedback.className = "checker-feedback ok";
+      ansFeedback.textContent = "Chính xác! Hình vuông có 4 trục đối xứng và hình lục giác đều có 6 trục đối xứng ⇒ Tổng = 4 + 6 = 10.";
+    } else if (Math.abs(val - 15) <= 0.001) {
+      ansFeedback.className = "checker-feedback warn";
+      ansFeedback.textContent = "15 là tổng của cả 4 hình (4 + 6 + 2 + 3). Đề bài chỉ hỏi tổng của hình vuông và hình lục giác đều thôi nhé!";
+    } else {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Chưa đúng rồi! Hãy bấm '+ Nét vẽ 3D' bên phải để đếm trực tiếp từng mặt phẳng đối xứng của hình vuông và lục giác đều.";
+    }
+  }
+  document.getElementById("btnCheckAns").addEventListener("click", checkAnswer);
+  ansInput.addEventListener("keydown", function(e) { if (e.key === "Enter") checkAnswer(); });
+
+  var totalSol = 4;
+  var revealedSol = 0;
+  var stepEls = document.querySelectorAll(".step-item");
+  var btnNextSol = document.getElementById("btnNextSol");
+  var solCounter = document.getElementById("solCounter");
+  var emptySolNote = document.getElementById("emptySolNote");
+
+  function updateSolUI(syncDraw) {
+    for (var i = 0; i < stepEls.length; i++) {
+      var st = parseInt(stepEls[i].getAttribute("data-step"), 10);
+      stepEls[i].classList.toggle("hidden-step", st > revealedSol);
+      stepEls[i].classList.toggle("active-step", st === revealedSol);
+    }
+    emptySolNote.style.display = revealedSol === 0 ? "block" : "none";
+    solCounter.textContent = revealedSol + "/" + totalSol + " bước";
+    btnNextSol.textContent = revealedSol < totalSol
+      ? "+ Mở Bước tiếp theo (" + revealedSol + "/" + totalSol + ")"
+      : "Đã mở đủ (" + totalSol + "/" + totalSol + ")";
+    if (syncDraw && typeof setDrawStep === "function") setDrawStep(revealedSol, true);
+  }
+
+  btnNextSol.addEventListener("click", function() {
+    if (revealedSol < totalSol) { revealedSol++; updateSolUI(true); }
+  });
+  document.getElementById("btnCollapseSol").addEventListener("click", function() {
+    revealedSol = 0; updateSolUI(true);
+  });
+  document.getElementById("btnShowAllSol").addEventListener("click", function() {
+    revealedSol = totalSol; updateSolUI(true);
+  });
+  for (var si = 0; si < stepEls.length; si++) {
+    stepEls[si].addEventListener("click", function() {
+      var st = parseInt(this.getAttribute("data-step"), 10);
+      for (var k = 0; k < stepEls.length; k++) {
+        stepEls[k].classList.toggle("active-step", stepEls[k] === this);
+      }
+      if (typeof setDrawStep === "function") setDrawStep(st, true);
+    });
+  }
+
+  // ============================================================
+  // 2. HEADER CONTROLS
+  // ============================================================
+  var mainGrid = document.getElementById("mainGrid");
+  var btnToggleLeft = document.getElementById("btnToggleLeft");
+  btnToggleLeft.addEventListener("click", function() {
+    var hidden = mainGrid.classList.toggle("hide-left");
+    btnToggleLeft.textContent = hidden ? "Hiện lời giải" : "Ẩn lời giải";
+    setTimeout(onResize, 60);
+  });
+
+  var isDark = false;
+  var btnTheme = document.getElementById("btnTheme");
+  btnTheme.addEventListener("click", function() {
+    isDark = !isDark;
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    btnTheme.textContent = isDark ? "Chế độ Sáng" : "Chế độ Tối";
+    if (typeof applyTheme3D === "function") applyTheme3D();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", function() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+
+  // ============================================================
+  // 3. THREE.JS 3D SCENE (CLASSIC UMD + MOBILE SAFE)
+  // ============================================================
+  var wrap = document.getElementById("canvas-wrap");
+  var fallbackEl = document.getElementById("webglFallback");
+
+  function hasWebGL() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch (e) { return false; }
+  }
+
+  if (!window.THREE || !hasWebGL()) {
+    fallbackEl.style.display = "flex";
+    return;
+  }
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.1, 200);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(renderer.domElement);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.4;
+  var CENTER = new THREE.Vector3(0, 0.35, 0);
+  controls.target.copy(CENTER);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+  var dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+  dirLight.position.set(8, 14, 9);
+  scene.add(dirLight);
+  var fillLight = new THREE.DirectionalLight(0x93c5fd, 0.32);
+  fillLight.position.set(-8, 6, -8);
+  scene.add(fillLight);
+
+  var gridHelper = new THREE.GridHelper(14, 14, 0x0284c7, 0x94a3b8);
+  gridHelper.position.set(0, -0.02, 0);
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.25;
+  scene.add(gridHelper);
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  var allSprites = [];
+  function createLabelSprite(text, colorHex, baseScale) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 400;
+    canvas.height = 104;
+    var ctx = canvas.getContext("2d");
+
+    function redraw(darkMode) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "700 34px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      var tw = ctx.measureText(text).width;
+      var boxW = Math.min(canvas.width - 12, tw + 40);
+      var boxH = 62;
+      var bx = (canvas.width - boxW) / 2;
+      var by = (canvas.height - boxH) / 2;
+
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
+      ctx.fillStyle = darkMode ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.92)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = colorHex;
+      ctx.stroke();
+
+      ctx.fillStyle = darkMode ? "#f8fafc" : "#0f172a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+    }
+    redraw(isDark);
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    var sp = new THREE.Sprite(mat);
+    var s = baseScale || 0.78;
+    sp.scale.set(s * 2.9, s * 0.76, 1);
+    sp.userData = { redraw: redraw, tex: tex, baseW: s * 2.9, baseH: s * 0.76 };
+    allSprites.push(sp);
+    return sp;
+  }
+
+  var allRods = [];
+  function createRod(p1, p2, radius, colorHex) {
+    var dir = new THREE.Vector3().subVectors(p2, p1);
+    var len = dir.length();
+    var geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3, metalness: 0.1 });
+    var mesh = new THREE.Mesh(geo, mat);
+    var mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    mesh.userData = { p1: p1.clone(), p2: p2.clone(), mid: mid.clone() };
+    allRods.push(mesh);
+    return mesh;
+  }
+
+  function updateRodProgress(rod, t) {
+    var c = Math.max(0.001, Math.min(1, t));
+    rod.scale.y = c;
+    rod.position.lerpVectors(rod.userData.p1, rod.userData.mid, c);
+  }
+
+  // Tạo tấm biển 3D từ danh sách điểm 2D (x, z) nằm ngang ở độ cao y = 0..0.28
+  function createPlaque(pts2D, colorHex, cx, cz) {
+    var shape = new THREE.Shape();
+    shape.moveTo(pts2D[0][0], pts2D[0][1]);
+    for (var i = 1; i < pts2D.length; i++) {
+      shape.lineTo(pts2D[i][0], pts2D[i][1]);
+    }
+    shape.closePath();
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 });
+    geo.rotateX(-Math.PI / 2);
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4, metalness: 0.08 });
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(cx, 0.04, cz);
+    return mesh;
+  }
+
+  // Bố trí 4 biển báo 3D gọn gàng trên lưới 2x2
+  var posSq   = { x: -2.6, z:  2.2 }; // Hình vuông (trước trái)
+  var posHex  = { x:  2.6, z:  2.2 }; // Lục giác đều (trước phải)
+  var posRect = { x: -2.6, z: -2.3 }; // Hình chữ nhật (sau trái)
+  var posTri  = { x:  2.6, z: -2.3 }; // Tam giác đều (sau phải)
+
+  // 1. Hình vuông cạnh 2.4
+  var sqPts = [[-1.2, -1.2], [1.2, -1.2], [1.2, 1.2], [-1.2, 1.2]];
+  scene.add(createPlaque(sqPts, 0x0284c7, posSq.x, posSq.z));
+  var lblSq = createLabelSprite("Hình vuông", "#0284c7", 0.72);
+  lblSq.position.set(posSq.x, 0.65, posSq.z + 1.8);
+  scene.add(lblSq);
+
+  // 2. Lục giác đều bán kính 1.45
+  var hexPts = [];
+  for (var hi = 0; hi < 6; hi++) {
+    var ha = hi * Math.PI / 3;
+    hexPts.push([1.45 * Math.cos(ha), 1.45 * Math.sin(ha)]);
+  }
+  scene.add(createPlaque(hexPts, 0x7c3aed, posHex.x, posHex.z));
+  var lblHex = createLabelSprite("Lục giác đều", "#7c3aed", 0.72);
+  lblHex.position.set(posHex.x, 0.65, posHex.z + 1.8);
+  scene.add(lblHex);
+
+  // 3. Hình chữ nhật 3.0 x 1.7
+  var rectPts = [[-1.5, -0.85], [1.5, -0.85], [1.5, 0.85], [-1.5, 0.85]];
+  scene.add(createPlaque(rectPts, 0x16a34a, posRect.x, posRect.z));
+  var lblRect = createLabelSprite("Hình chữ nhật", "#16a34a", 0.70);
+  lblRect.position.set(posRect.x, 0.65, posRect.z - 1.55);
+  scene.add(lblRect);
+
+  // 4. Tam giác đều bán kính ngoại tiếp 1.55
+  var triPts = [];
+  for (var ti = 0; ti < 3; ti++) {
+    var ta = Math.PI / 2 + ti * 2 * Math.PI / 3;
+    triPts.push([1.55 * Math.cos(ta), 1.55 * Math.sin(ta)]);
+  }
+  scene.add(createPlaque(triPts, 0xea580c, posTri.x, posTri.z));
+  var lblTri = createLabelSprite("Tam giác đều", "#ea580c", 0.70);
+  lblTri.position.set(posTri.x, 0.65, posTri.z - 1.65);
+  scene.add(lblTri);
+
+  // Hệ trục Oxyz nhẹ ở góc sân khấu
+  var axesGroup = new THREE.Group();
+  var vOrigin = new THREE.Vector3(-5.8, 0.02, 4.8);
+  axesGroup.add(createRod(vOrigin, new THREE.Vector3(-3.8, 0.02, 4.8), 0.03, 0xdc2626));
+  axesGroup.add(createRod(vOrigin, new THREE.Vector3(-5.8, 0.02, 2.8), 0.03, 0x16a34a));
+  axesGroup.add(createRod(vOrigin, new THREE.Vector3(-5.8, 2.02, 4.8), 0.03, 0x2563eb));
+  var lx = createLabelSprite("Ox", "#dc2626", 0.45); lx.position.set(-3.5, 0.25, 4.8);
+  var ly = createLabelSprite("Oy", "#16a34a", 0.45); ly.position.set(-5.8, 0.25, 2.5);
+  var lz = createLabelSprite("Oz", "#2563eb", 0.45); lz.position.set(-5.8, 2.3, 4.8);
+  axesGroup.add(lx, ly, lz);
+  scene.add(axesGroup);
+
+  // ============================================================
+  // 4. NÉT VẼ 3D ĐỘC LẬP (0/4 -> 4/4, CHẠY TỪ TỪ)
+  // ============================================================
+  var stepGroups = [null, new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
+  for (var gi = 1; gi <= 4; gi++) {
+    stepGroups[gi].visible = false;
+    scene.add(stepGroups[gi]);
+  }
+
+  var allPlanes = [];
+  function addSymmetryAxis(group, cx, cz, angleRad, halfLen, rodColor, planeColor) {
+    var dx = Math.cos(angleRad) * halfLen;
+    var dz = -Math.sin(angleRad) * halfLen;
+    var p1 = new THREE.Vector3(cx - dx, 0.34, cz - dz);
+    var p2 = new THREE.Vector3(cx + dx, 0.34, cz + dz);
+    var rod = createRod(p1, p2, 0.036, rodColor);
+    group.add(rod);
+
+    // Mặt phẳng đối xứng dựng đứng mờ
+    var pGeo = new THREE.PlaneGeometry(halfLen * 2, 1.35);
+    var pMat = new THREE.MeshStandardMaterial({
+      color: planeColor,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    var pMesh = new THREE.Mesh(pGeo, pMat);
+    pMesh.position.set(cx, 0.72, cz);
+    pMesh.rotation.y = angleRad;
+    group.add(pMesh);
+    allPlanes.push(pMat);
+    return { rod: rod, mat: pMat };
+  }
+
+  // Bước 1: 4 trục đối xứng của Hình vuông
+  var sqSym = [];
+  var sqAngles = [0, Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4];
+  for (var i = 0; i < sqAngles.length; i++) {
+    var col = i < 2 ? 0xe11d48 : 0xf59e0b;
+    sqSym.push(addSymmetryAxis(stepGroups[1], posSq.x, posSq.z, sqAngles[i], 1.75, col, col));
+  }
+  var lblSqCount = createLabelSprite("4 trục đối xứng", "#e11d48", 0.72);
+  lblSqCount.position.set(posSq.x, 1.75, posSq.z);
+  stepGroups[1].add(lblSqCount);
+
+  // Bước 2: 6 trục đối xứng của Lục giác đều
+  var hexSym = [];
+  for (var j = 0; j < 6; j++) {
+    var angH = j * Math.PI / 6;
+    var colH = (j % 2 === 0) ? 0xe11d48 : 0x06b6d4;
+    hexSym.push(addSymmetryAxis(stepGroups[2], posHex.x, posHex.z, angH, 1.85, colH, colH));
+  }
+  var lblHexCount = createLabelSprite("6 trục đối xứng", "#e11d48", 0.72);
+  lblHexCount.position.set(posHex.x, 1.75, posHex.z);
+  stepGroups[2].add(lblHexCount);
+
+  // Bước 3: So sánh Hình chữ nhật (2 trục) & Tam giác đều (3 trục)
+  var cmpSym = [];
+  cmpSym.push(addSymmetryAxis(stepGroups[3], posRect.x, posRect.z, 0, 1.85, 0x15803d, 0x22c55e));
+  cmpSym.push(addSymmetryAxis(stepGroups[3], posRect.x, posRect.z, Math.PI / 2, 1.35, 0x15803d, 0x22c55e));
+  var lblRectCount = createLabelSprite("2 trục (đường chéo KHÔNG)", "#15803d", 0.66);
+  lblRectCount.position.set(posRect.x, 1.75, posRect.z);
+  stepGroups[3].add(lblRectCount);
+
+  var triAngles = [Math.PI / 2, Math.PI / 2 + Math.PI / 3, Math.PI / 2 + 2 * Math.PI / 3];
+  for (var k = 0; k < 3; k++) {
+    cmpSym.push(addSymmetryAxis(stepGroups[3], posTri.x, posTri.z, triAngles[k], 1.75, 0xc2410c, 0xf97316));
+  }
+  var lblTriCount = createLabelSprite("3 trục đối xứng", "#c2410c", 0.68);
+  lblTriCount.position.set(posTri.x, 1.75, posTri.z);
+  stepGroups[3].add(lblTriCount);
+
+  // Bước 4: Tổng hợp kết quả 4 + 6 = 10
+  var bridgeRod = createRod(
+    new THREE.Vector3(posSq.x, 2.35, posSq.z),
+    new THREE.Vector3(posHex.x, 2.35, posHex.z),
+    0.042,
+    0xe11d48
+  );
+  var lblTotal = createLabelSprite("Tổng: 4 + 6 = 10 trục", "#e11d48", 0.88);
+  lblTotal.position.set(0, 2.75, posSq.z);
+  stepGroups[4].add(bridgeRod, lblTotal);
+
+  var activeAnims = [];
+  function startRodAnim(rod, delayMs, durMs) {
+    updateRodProgress(rod, 0.001);
+    activeAnims.push({ type: "rod", obj: rod, start: performance.now() + (delayMs || 0), dur: durMs || 520 });
+  }
+  function startFadeAnim(mat, targetOp, delayMs, durMs) {
+    mat.opacity = 0;
+    activeAnims.push({ type: "fade", mat: mat, target: targetOp, start: performance.now() + (delayMs || 0), dur: durMs || 460 });
+  }
+
+  var DRAW_CAPTIONS = [
+    "Hình đề bài: 4 tấm biển hình cơ bản 3D — Hình vuông, Lục giác đều, Hình chữ nhật và Tam giác đều.",
+    "Nét vẽ 1/4: Hình vuông có 4 trục đối xứng (2 đường nối trung điểm cạnh đối + 2 đường chéo).",
+    "Nét vẽ 2/4: Hình lục giác đều có 6 trục đối xứng (3 đường chéo chính + 3 đường nối trung điểm cạnh đối).",
+    "Nét vẽ 3/4: So sánh thêm — Hình chữ nhật chỉ có 2 trục đối xứng (đường chéo không phải trục đối xứng), Tam giác đều có 3 trục.",
+    "Nét vẽ 4/4: Kết luận — Tổng số trục đối xứng của hình vuông và hình lục giác đều là 4 + 6 = 10 trục."
+  ];
+
+  var currentDrawStep = 0;
+  var totalDrawSteps = 4;
+  var currentPlaneOpacity = 0.35;
+  var captionVisible = true;
+  var drawCaptionEl = document.getElementById("drawCaption");
+  var btnNextDraw = document.getElementById("btnNextDraw");
+
+  function setDrawStep(targetStep, animateNew) {
+    var prev = currentDrawStep;
+    currentDrawStep = Math.max(0, Math.min(totalDrawSteps, targetStep));
+    activeAnims = [];
+
+    for (var s = 1; s <= totalDrawSteps; s++) {
+      stepGroups[s].visible = (s <= currentDrawStep);
+    }
+
+    if (currentDrawStep >= 1) {
+      sqSym.forEach(function(item) { updateRodProgress(item.rod, 1); item.mat.opacity = currentPlaneOpacity; });
+    }
+    if (currentDrawStep >= 2) {
+      hexSym.forEach(function(item) { updateRodProgress(item.rod, 1); item.mat.opacity = currentPlaneOpacity; });
+    }
+    if (currentDrawStep >= 3) {
+      cmpSym.forEach(function(item) { updateRodProgress(item.rod, 1); item.mat.opacity = currentPlaneOpacity; });
+    }
+    if (currentDrawStep >= 4) {
+      updateRodProgress(bridgeRod, 1);
+    }
+
+    if (animateNew && currentDrawStep > prev) {
+      if (currentDrawStep === 1) {
+        sqSym.forEach(function(item, idx) {
+          startRodAnim(item.rod, idx * 140, 480);
+          startFadeAnim(item.mat, currentPlaneOpacity, idx * 140 + 160, 420);
+        });
+      } else if (currentDrawStep === 2) {
+        hexSym.forEach(function(item, idx) {
+          startRodAnim(item.rod, idx * 110, 460);
+          startFadeAnim(item.mat, currentPlaneOpacity, idx * 110 + 150, 420);
+        });
+      } else if (currentDrawStep === 3) {
+        cmpSym.forEach(function(item, idx) {
+          startRodAnim(item.rod, idx * 120, 460);
+          startFadeAnim(item.mat, currentPlaneOpacity, idx * 120 + 140, 420);
+        });
+      } else if (currentDrawStep === 4) {
+        startRodAnim(bridgeRod, 0, 650);
+      }
+    }
+
+    btnNextDraw.textContent = currentDrawStep < totalDrawSteps
+      ? "+ Nét vẽ 3D (" + currentDrawStep + "/" + totalDrawSteps + ")"
+      : "Đã đủ nét (" + totalDrawSteps + "/" + totalDrawSteps + ")";
+    drawCaptionEl.textContent = DRAW_CAPTIONS[currentDrawStep];
+  }
+
+  btnNextDraw.addEventListener("click", function() {
+    if (currentDrawStep < totalDrawSteps) setDrawStep(currentDrawStep + 1, true);
+  });
+  document.getElementById("btnResetDraw").addEventListener("click", function() { setDrawStep(0, false); });
+  document.getElementById("btnAllDraw").addEventListener("click", function() { setDrawStep(totalDrawSteps, false); });
+  var btnToggleCaption = document.getElementById("btnToggleCaption");
+  btnToggleCaption.addEventListener("click", function() {
+    captionVisible = !captionVisible;
+    drawCaptionEl.classList.toggle("hidden", !captionVisible);
+    btnToggleCaption.textContent = captionVisible ? "Ẩn chú thích chữ" : "Hiện chú thích chữ";
+  });
+
+  // ============================================================
+  // 5. GÓC NHÌN CHUẨN & 4 THANH TRƯỢT TINH CHỈNH 3D
+  // ============================================================
+  var camBtns = {
+    "3d": document.getElementById("cam3d"),
+    "top": document.getElementById("camTop"),
+    "side": document.getElementById("camSide"),
+    "front": document.getElementById("camFront")
+  };
+
+  function setCameraView(mode) {
+    Object.keys(camBtns).forEach(function(k) {
+      camBtns[k].classList.toggle("btn-active", k === mode);
+    });
+    if (mode === "3d") {
+      camera.position.set(0.0, 8.2, 10.2);
+    } else if (mode === "top") {
+      camera.position.set(0.0, 14.2, 0.01);
+    } else if (mode === "side") {
+      camera.position.set(13.0, 2.8, 0.0);
+    } else if (mode === "front") {
+      camera.position.set(0.0, 2.8, 12.5);
+    }
+    controls.target.copy(CENTER);
+    controls.update();
+  }
+
+  camBtns["3d"].addEventListener("click", function() { setCameraView("3d"); });
+  camBtns["top"].addEventListener("click", function() { setCameraView("top"); });
+  camBtns["side"].addEventListener("click", function() { setCameraView("side"); });
+  camBtns["front"].addEventListener("click", function() { setCameraView("front"); });
+
+  var btnAutoRotate = document.getElementById("btnAutoRotate");
+  btnAutoRotate.addEventListener("click", function() {
+    controls.autoRotate = !controls.autoRotate;
+    btnAutoRotate.classList.toggle("btn-active", controls.autoRotate);
+  });
+
+  var showLabels = true;
+  var btnLabels = document.getElementById("btnLabels");
+  btnLabels.addEventListener("click", function() {
+    showLabels = !showLabels;
+    btnLabels.classList.toggle("btn-active", showLabels);
+    for (var i = 0; i < allSprites.length; i++) allSprites[i].visible = showLabels;
+  });
+
+  var showAxes = true;
+  var btnAxes = document.getElementById("btnAxes");
+  btnAxes.addEventListener("click", function() {
+    showAxes = !showAxes;
+    btnAxes.classList.toggle("btn-active", showAxes);
+    axesGroup.visible = showAxes;
+  });
+
+  document.getElementById("slLabel").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valLabel").textContent = k.toFixed(2) + "x";
+    for (var i = 0; i < allSprites.length; i++) {
+      var u = allSprites[i].userData;
+      allSprites[i].scale.set(u.baseW * k, u.baseH * k, 1);
+    }
+  });
+
+  document.getElementById("slThick").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valThick").textContent = k.toFixed(1) + "x";
+    for (var i = 0; i < allRods.length; i++) {
+      allRods[i].scale.x = k;
+      allRods[i].scale.z = k;
+    }
+  });
+
+  document.getElementById("slSpeed").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valSpeed").textContent = k.toFixed(1) + "x";
+    controls.autoRotateSpeed = 1.4 * k;
+  });
+
+  document.getElementById("slOpacity").addEventListener("input", function() {
+    var op = parseFloat(this.value);
+    currentPlaneOpacity = op;
+    document.getElementById("valOpacity").textContent = Math.round(op * 100) + "%";
+    for (var i = 0; i < allPlanes.length; i++) {
+      allPlanes[i].opacity = op;
+    }
+  });
+
+  function applyTheme3D() {
+    scene.background = new THREE.Color(isDark ? 0x091324 : 0xeef6ff);
+    for (var i = 0; i < allSprites.length; i++) {
+      allSprites[i].userData.redraw(isDark);
+      allSprites[i].userData.tex.needsUpdate = true;
+    }
+  }
+
+  function onResize() {
+    var w = wrap.clientWidth;
+    var h = Math.max(wrap.clientHeight, 1);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener("resize", onResize);
+
+  applyTheme3D();
+  setCameraView("3d");
+  setDrawStep(0, false);
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    for (var i = activeAnims.length - 1; i >= 0; i--) {
+      var a = activeAnims[i];
+      if (now < a.start) continue;
+      var rawT = Math.min(1, (now - a.start) / a.dur);
+      var eased = easeOutCubic(rawT);
+      if (a.type === "rod") updateRodProgress(a.obj, eased);
+      else if (a.type === "fade") a.mat.opacity = a.target * eased;
+      if (rawT >= 1) activeAnims.splice(i, 1);
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

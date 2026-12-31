@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng chuyển động đều | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Mô phỏng hai xe đi ngược chiều và cùng chiều trên đường thẳng để tìm thời điểm gặp nhau." />
+  <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    .lesson-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 32px;
+    }
+
+    .card {
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-color, #cbd5e1);
+      border-radius: var(--radius, 12px);
+      box-shadow: var(--shadow, 0 4px 14px rgba(15, 23, 42, 0.08));
+      padding: 18px 20px;
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--text-muted, #475569);
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--bg-body, #f1f5f9);
+      color: var(--text-main, #0f172a);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--primary, #2563eb);
+    }
+
+    .mode-btn.active {
+      background: var(--primary, #2563eb);
+      color: #ffffff;
+      border-color: var(--primary, #2563eb);
+    }
+
+    .problem-box {
+      background: rgba(37, 99, 235, 0.08);
+      border-left: 4px solid var(--primary, #2563eb);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--text-main, #0f172a);
+    }
+
+    .problem-box strong {
+      color: var(--primary, #2563eb);
+    }
+
+    .svg-stage {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .metric-item {
+      background: var(--bg-body, #f8fafc);
+      border: 1px solid var(--border-color, #cbd5e1);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-muted, #475569);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+    }
+
+    .metric-value.blue {
+      color: #2563eb;
+    }
+
+    .metric-value.red {
+      color: #dc2626;
+    }
+
+    .metric-value.green {
+      color: #059669;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    .btn-toggle-active {
+      background: rgba(245, 158, 11, 0.18) !important;
+      border-color: #d97706 !important;
+      color: var(--text-main, #0f172a) !important;
+      font-weight: 700;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.info {
+      background: rgba(37, 99, 235, 0.12);
+      border: 1px solid rgba(37, 99, 235, 0.35);
+      color: var(--text-main, #0f172a);
+    }
+
+    .status-banner.warn {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: var(--text-main, #0f172a);
+    }
+
+    .status-banner.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(5, 150, 105, 0.45);
+      color: var(--text-main, #0f172a);
+    }
+
+    .status-banner.error {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      color: var(--text-main, #0f172a);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .control-group {
+      background: var(--bg-body, #f8fafc);
+      border: 1px solid var(--border-color, #cbd5e1);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .control-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main, #0f172a);
+    }
+
+    .control-val {
+      font-weight: 700;
+      color: var(--primary, #2563eb);
+      white-space: nowrap;
+    }
+
+    .control-val.blue { color: #2563eb; }
+    .control-val.red { color: #dc2626; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary, #2563eb);
+      cursor: pointer;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted, #475569);
+      margin-top: 4px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .quiz-field {
+      margin-bottom: 12px;
+    }
+
+    .quiz-field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main, #0f172a);
+      font-size: 0.96rem;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ans-input {
+      width: 190px;
+      max-width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--bg-body, #ffffff);
+      color: var(--text-main, #0f172a);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .ans-input:focus {
+      outline: 2px solid var(--primary, #2563eb);
+      border-color: var(--primary, #2563eb);
+    }
+
+    .unit-tag {
+      font-weight: 600;
+      color: var(--text-muted, #475569);
+      font-size: 0.92rem;
+    }
+
+    .formula-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-main, #0f172a);
+    }
+
+    .formula-item {
+      margin-bottom: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.35);
+    }
+
+    .formula-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .solution-steps {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.75;
+      color: var(--text-main, #0f172a);
+      font-size: 1rem;
+    }
+
+    .solution-steps li {
+      margin-bottom: 6px;
+    }
+
+    .solution-check {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      font-size: 0.94rem;
+      color: var(--text-main, #0f172a);
+    }
+
+    .hidden-placeholder {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-color, #94a3b8);
+      background: var(--bg-body, #f8fafc);
+      color: var(--text-muted, #475569);
+      text-align: center;
+      font-size: 0.96rem;
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted, #475569);
+      margin-bottom: 10px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 820px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 14px 14px;
+      }
+      .toolbar .btn {
+        flex: 1 1 auto;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+      .ans-input {
+        width: 145px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <!-- Đề bài & chọn chế độ -->
+    <section class="card">
+      <div class="mode-bar">
+        <div class="mode-tabs" role="tablist" aria-label="Chọn dạng bài chuyển động">
+          <button type="button" id="tab-opposite" class="mode-btn active" role="tab" aria-selected="true">
+            ↔ Đi ngược chiều (gặp nhau)
+          </button>
+          <button type="button" id="tab-same" class="mode-btn" role="tab" aria-selected="false">
+            →→ Đi cùng chiều (đuổi kịp)
+          </button>
+        </div>
+        <button type="button" id="btn-random" class="btn">🎲 Đổi số liệu ngẫu nhiên</button>
+      </div>
+      <div id="problem-text" class="problem-box"></div>
+    </section>
+
+    <!-- Mô phỏng SVG -->
+    <section class="card">
+      <h2 class="card-title">🛣️ Mô phỏng chuyển động trên đường thẳng</h2>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#2563eb;"></span>Xe Xanh (từ A)</span>
+        <span><span class="legend-dot" style="background:#dc2626;"></span>Xe Đỏ (từ B)</span>
+        <span><span class="legend-dot" style="background:#059669;"></span>Vị trí gặp nhau / đuổi kịp</span>
+      </div>
+
+      <div class="svg-stage">
+        <svg id="sim-svg" viewBox="0 0 800 265" role="img" aria-label="Mô phỏng hai xe chuyển động đều trên đoạn đường thẳng">
+          <!-- Bầu trời & đường chân trời -->
+          <rect x="0" y="0" width="800" height="82" fill="rgba(56, 189, 248, 0.14)" />
+          <circle cx="710" cy="36" r="18" fill="rgba(250, 204, 21, 0.55)" />
+          <ellipse cx="140" cy="38" rx="34" ry="12" fill="rgba(255, 255, 255, 0.55)" />
+          <ellipse cx="164" cy="34" rx="22" ry="10" fill="rgba(255, 255, 255, 0.55)" />
+          <ellipse cx="470" cy="28" rx="30" ry="10" fill="rgba(255, 255, 255, 0.5)" />
+          <ellipse cx="496" cy="25" rx="18" ry="8" fill="rgba(255, 255, 255, 0.5)" />
+
+          <!-- Cỏ hai bên đường -->
+          <rect x="0" y="76" width="800" height="10" fill="rgba(34, 197, 94, 0.35)" />
+          <rect x="0" y="178" width="800" height="10" fill="rgba(34, 197, 94, 0.35)" />
+
+          <!-- Mặt đường hai làn -->
+          <rect x="30" y="86" width="740" height="92" rx="6" fill="#334155" />
+          <line x1="40" y1="132" x2="760" y2="132" stroke="#f8fafc" stroke-width="3" stroke-dasharray="14 10" opacity="0.8" />
+
+          <!-- Thanh màu quãng đường đã đi -->
+          <rect id="bar-a" x="55" y="124" width="0" height="6" rx="3" fill="#3b82f6" />
+          <rect id="bar-b" x="745" y="134" width="0" height="6" rx="3" fill="#ef4444" />
+
+          <!-- Mốc A, B và cờ gặp nhau (dynamic) -->
+          <g id="layer-markers"></g>
+
+          <!-- Vòng sáng khi gặp nhau -->
+          <g id="layer-burst" opacity="0">
+            <circle id="burst-ring" cx="400" cy="132" r="24" fill="rgba(16, 185, 129, 0.2)" stroke="#10b981" stroke-width="3" />
+          </g>
+
+          <!-- Xe Xanh (làn trên, luôn đi sang phải) -->
+          <g id="car-a" transform="translate(55, 108)">
+            <!-- Thân xe -->
+            <rect x="-24" y="-12" width="48" height="18" rx="5" fill="#2563eb" stroke="#dbeafe" stroke-width="1.5" />
+            <path d="M-12,-12 L-6,-22 L10,-22 L17,-12 Z" fill="#60a5fa" stroke="#dbeafe" stroke-width="1.5" />
+            <!-- Cửa sổ -->
+            <path d="M-9,-13 L-4,-20 L8,-20 L13,-13 Z" fill="#e0f2fe" opacity="0.9" />
+            <!-- Đèn xe phía phải -->
+            <rect x="21" y="-7" width="4" height="6" rx="1" fill="#fde047" />
+            <!-- Mũi tên hướng -->
+            <path d="M29,-3 L37,-3 M34,-6 L38,-3 L34,0" stroke="#93c5fd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Bánh xe -->
+            <g id="wheel-a1" transform="translate(-13, 6)">
+              <circle r="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="-4" y1="0" x2="4" y2="0" stroke="#e2e8f0" stroke-width="1.2" />
+            </g>
+            <g id="wheel-a2" transform="translate(13, 6)">
+              <circle r="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+              <line x1="-4" y1="0" x2="4" y2="0" stroke="#e2e8f0" stroke-width="1.2" />
+            </g>
+            <!-- Nhãn trên xe -->
+            <rect x="-46" y="-44" width="92" height="18" rx="9" fill="#1d4ed8" />
+            <text id="label-car-a" x="0" y="-31" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Xe Xanh</text>
+          </g>
+
+          <!-- Xe Đỏ (làn dưới, xoay trái hoặc phải tùy chế độ) -->
+          <g id="car-b" transform="translate(745, 156)">
+            <g id="car-b-body">
+              <rect x="-24" y="-12" width="48" height="18" rx="5" fill="#dc2626" stroke="#fee2e2" stroke-width="1.5" />
+              <path d="M-12,-12 L-6,-22 L10,-22 L17,-12 Z" fill="#f87171" stroke="#fee2e2" stroke-width="1.5" />
+              <path d="M-9,-13 L-4,-20 L8,-20 L13,-13 Z" fill="#fef2f2" opacity="0.9" />
+              <rect x="21" y="-7" width="4" height="6" rx="1" fill="#fde047" />
+              <path d="M29,-3 L37,-3 M34,-6 L38,-3 L34,0" stroke="#fca5a5" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+              <g id="wheel-b1" transform="translate(-13, 6)">
+                <circle r="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="-4" y1="0" x2="4" y2="0" stroke="#e2e8f0" stroke-width="1.2" />
+              </g>
+              <g id="wheel-b2" transform="translate(13, 6)">
+                <circle r="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5" />
+                <line x1="-4" y1="0" x2="4" y2="0" stroke="#e2e8f0" stroke-width="1.2" />
+              </g>
+            </g>
+            <!-- Nhãn dưới xe -->
+            <rect x="-46" y="16" width="92" height="18" rx="9" fill="#b91c1c" />
+            <text id="label-car-b" x="0" y="29" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">Xe Đỏ</text>
+          </g>
+
+          <!-- Đoạn còn cách nhau -->
+          <g id="layer-gap"></g>
+
+          <!-- Thước đo khoảng cách -->
+          <g id="layer-ruler"></g>
+        </svg>
+      </div>
+
+      <!-- Chỉ số trực tiếp -->
+      <div class="metrics-grid">
+        <div class="metric-item">
+          <div class="metric-label">Thời gian đã đi</div>
+          <div id="metric-time" class="metric-value">0 giờ</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Xe Xanh đi được</div>
+          <div id="metric-sa" class="metric-value blue">0 km</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Xe Đỏ đi được</div>
+          <div id="metric-sb" class="metric-value red">0 km</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">Hai xe còn cách nhau</div>
+          <div id="metric-gap" class="metric-value green">180 km</div>
+        </div>
+      </div>
+
+      <!-- Nút điều khiển -->
+      <div class="toolbar">
+        <button type="button" id="btn-play" class="btn btn-primary">▶ Chạy mô phỏng</button>
+        <button type="button" id="btn-reset" class="btn">↺ Về xuất phát</button>
+        <button type="button" id="btn-toggle-hide" class="btn">🙈 Ẩn kết quả để tự tính</button>
+      </div>
+
+      <div id="sim-banner" class="status-banner info" role="status"></div>
+
+      <!-- Thanh trượt -->
+      <div class="sliders-grid">
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-s" id="label-s">Quãng đường AB</label>
+            <span id="val-s" class="control-val">180 km</span>
+          </div>
+          <input type="range" id="slider-s" min="40" max="360" step="1" value="180" />
+          <div class="range-ticks"><span id="min-s">40 km</span><span id="max-s">360 km</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-va">Vận tốc Xe Xanh</label>
+            <span id="val-va" class="control-val blue">50 km/giờ</span>
+          </div>
+          <input type="range" id="slider-va" min="10" max="90" step="1" value="50" />
+          <div class="range-ticks"><span>10 km/giờ</span><span>90 km/giờ</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-vb">Vận tốc Xe Đỏ</label>
+            <span id="val-vb" class="control-val red">40 km/giờ</span>
+          </div>
+          <input type="range" id="slider-vb" min="10" max="90" step="1" value="40" />
+          <div class="range-ticks"><span>10 km/giờ</span><span>90 km/giờ</span></div>
+        </div>
+
+        <div class="control-group full">
+          <div class="control-header">
+            <label for="slider-t">⏱ Kéo xem thời gian đã đi</label>
+            <span id="val-t" class="control-val">0 giờ</span>
+          </div>
+          <input type="range" id="slider-t" min="0" max="2" step="0.01" value="0" />
+          <div class="range-ticks">
+            <span>0 giờ (xuất phát)</span>
+            <span id="max-t-label">2 giờ (gặp nhau)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tự tính & Công thức -->
+    <div class="two-col">
+      <section class="card">
+        <h2 class="card-title">✍️ Tự tính và kiểm tra đáp số</h2>
+        <div class="quiz-field">
+          <label for="input-time" id="quiz-q1">Sau mấy giờ thì hai xe gặp nhau?</label>
+          <div class="input-row">
+            <input id="input-time" class="ans-input" type="text" placeholder="Ví dụ: 2 hoặc 2,5" inputmode="decimal" />
+            <span class="unit-tag">giờ (hoặc viết 2 giờ 30 phút)</span>
+          </div>
+        </div>
+
+        <div class="quiz-field">
+          <label for="input-dist">Chỗ gặp nhau cách điểm A bao nhiêu ki-lô-mét? <span class="muted">(tùy chọn)</span></label>
+          <div class="input-row">
+            <input id="input-dist" class="ans-input" type="text" placeholder="Ví dụ: 100" inputmode="decimal" />
+            <span class="unit-tag">km</span>
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-top: 8px;">
+          <button type="button" id="btn-check" class="btn btn-primary">✅ Kiểm tra đáp số</button>
+          <button type="button" id="btn-reveal" class="btn">👀 Hiện lời giải</button>
+        </div>
+
+        <div id="check-feedback" class="status-banner" role="alert"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">📘 Quy tắc cần nhớ</h2>
+        <div class="formula-box">
+          <div class="formula-item">
+            <strong>Công thức chuyển động đều:</strong><br />
+            Quãng đường = Vận tốc × Thời gian<br />
+            Thời gian = Quãng đường : Vận tốc
+          </div>
+          <div class="formula-item">
+            <strong>Đi ngược chiều (gặp nhau):</strong><br />
+            Mỗi giờ hai xe đi gần nhau thêm một đoạn bằng <em>Tổng vận tốc</em>.<br />
+            → Thời gian gặp = Quãng đường ban đầu : (Vận tốc Xe Xanh + Vận tốc Xe Đỏ)
+          </div>
+          <div class="formula-item">
+            <strong>Đi cùng chiều (đuổi kịp):</strong><br />
+            Xe đi sau phải nhanh hơn xe đi trước. Mỗi giờ xe sau tiến gần thêm <em>Hiệu vận tốc</em>.<br />
+            → Thời gian đuổi kịp = Khoảng cách ban đầu : (Vận tốc Xe Xanh − Vận tốc Xe Đỏ)
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Gợi ý 3 tầng -->
+    <section class="card">
+      <h2 class="card-title">💡 Gợi ý từng bước (3 tầng)</h2>
+      <div class="hint-area">
+        <div>
+          <button type="button" id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+        </div>
+        <div id="hint-box" class="hint-box"></div>
+      </div>
+    </section>
+
+    <!-- Lời giải chi tiết -->
+    <section class="card">
+      <h2 class="card-title">📝 Lời giải chi tiết theo số liệu hiện tại</h2>
+      <div id="solution-content"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      HLTT.initLessonHeader("Mô phỏng chuyển động đều: Tìm thời điểm gặp nhau", "../../index.html");
+
+      HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+        "Tầng 1 (Quan sát hướng đi): Hãy xem hai xe đang đi ngược chiều hay cùng chiều. Khi đi ngược chiều, hai xe cùng thu hẹp quãng đường. Khi đi cùng chiều, xe sau phải đi nhanh hơn xe trước mới rút ngắn được khoảng cách.",
+        "Tầng 2 (Tìm độ dài rút ngắn trong 1 giờ): Với bài ngược chiều, lấy vận tốc Xe Xanh cộng vận tốc Xe Đỏ (tổng vận tốc). Với bài cùng chiều, lấy vận tốc Xe Xanh trừ vận tốc Xe Đỏ (hiệu vận tốc).",
+        "Tầng 3 (Tính thời gian và vị trí gặp nhau): Lấy khoảng cách ban đầu chia cho kết quả ở tầng 2 sẽ ra thời gian gặp nhau (tính bằng giờ). Muốn biết chỗ gặp nhau cách A bao nhiêu km, lấy vận tốc Xe Xanh nhân với thời gian vừa tìm được."
+      ]);
+    });
+
+    (function () {
+      const ROAD_LEFT = 55;
+      const ROAD_RIGHT = 745;
+      const ROAD_PX = ROAD_RIGHT - ROAD_LEFT; // 690 px
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const PRESETS = {
+        opposite: [
+          { s: 180, vA: 50, vB: 40 },
+          { s: 150, vA: 35, vB: 25 },
+          { s: 210, vA: 45, vB: 25 },
+          { s: 135, vA: 50, vB: 40 },
+          { s: 225, vA: 48, vB: 42 },
+          { s: 90, vA: 36, vB: 24 },
+          { s: 240, vA: 46, vB: 34 },
+          { s: 280, vA: 42, vB: 28 },
+          { s: 140, vA: 42, vB: 28 },
+          { s: 250, vA: 60, vB: 40 },
+          { s: 160, vA: 45, vB: 35 },
+          { s: 112, vA: 34, vB: 22 }
+        ],
+        same: [
+          { s: 60, vA: 50, vB: 30 },
+          { s: 45, vA: 55, vB: 40 },
+          { s: 30, vA: 45, vB: 30 },
+          { s: 50, vA: 60, vB: 35 },
+          { s: 40, vA: 56, vB: 40 },
+          { s: 36, vA: 48, vB: 36 },
+          { s: 24, vA: 42, vB: 26 },
+          { s: 70, vA: 60, vB: 40 },
+          { s: 48, vA: 52, vB: 36 },
+          { s: 54, vA: 58, vB: 40 },
+          { s: 25, vA: 48, vB: 38 },
+          { s: 64, vA: 62, vB: 46 }
+        ]
+      };
+
+      const state = {
+        mode: "opposite",
+        s: 180,
+        vA: 50,
+        vB: 40,
+        t: 0,
+        hideResult: false,
+        playing: false,
+        rafId: null,
+        lastTs: 0,
+        lastPresetIdx: { opposite: 0, same: 0 }
+      };
+
+      // DOM elements
+      const tabOpposite = document.getElementById("tab-opposite");
+      const tabSame = document.getElementById("tab-same");
+      const btnRandom = document.getElementById("btn-random");
+      const btnPlay = document.getElementById("btn-play");
+      const btnReset = document.getElementById("btn-reset");
+      const btnToggleHide = document.getElementById("btn-toggle-hide");
+      const btnCheck = document.getElementById("btn-check");
+      const btnReveal = document.getElementById("btn-reveal");
+
+      const problemText = document.getElementById("problem-text");
+      const simBanner = document.getElementById("sim-banner");
+      const checkFeedback = document.getElementById("check-feedback");
+      const solutionContent = document.getElementById("solution-content");
+
+      const sliderS = document.getElementById("slider-s");
+      const sliderVA = document.getElementById("slider-va");
+      const sliderVB = document.getElementById("slider-vb");
+      const sliderT = document.getElementById("slider-t");
+
+      const labelS = document.getElementById("label-s");
+      const minS = document.getElementById("min-s");
+      const maxS = document.getElementById("max-s");
+      const valS = document.getElementById("val-s");
+      const valVA = document.getElementById("val-va");
+      const valVB = document.getElementById("val-vb");
+      const valT = document.getElementById("val-t");
+      const maxTLabel = document.getElementById("max-t-label");
+
+      const metricTime = document.getElementById("metric-time");
+      const metricSA = document.getElementById("metric-sa");
+      const metricSB = document.getElementById("metric-sb");
+      const metricGap = document.getElementById("metric-gap");
+
+      const quizQ1 = document.getElementById("quiz-q1");
+      const inputTime = document.getElementById("input-time");
+      const inputDist = document.getElementById("input-dist");
+
+      // SVG layers
+      const barA = document.getElementById("bar-a");
+      const barB = document.getElementById("bar-b");
+      const carA = document.getElementById("car-a");
+      const carB = document.getElementById("car-b");
+      const carBBody = document.getElementById("car-b-body");
+      const labelCarA = document.getElementById("label-car-a");
+      const labelCarB = document.getElementById("label-car-b");
+      const wheelA1 = document.getElementById("wheel-a1");
+      const wheelA2 = document.getElementById("wheel-a2");
+      const wheelB1 = document.getElementById("wheel-b1");
+      const wheelB2 = document.getElementById("wheel-b2");
+      const layerMarkers = document.getElementById("layer-markers");
+      const layerGap = document.getElementById("layer-gap");
+      const layerRuler = document.getElementById("layer-ruler");
+      const layerBurst = document.getElementById("layer-burst");
+      const burstRing = document.getElementById("burst-ring");
+
+      function fmtNum(val, maxDec = 2) {
+        if (Math.abs(val) < 1e-9) return "0";
+        const factor = Math.pow(10, maxDec);
+        const rounded = Math.round(val * factor) / factor;
+        let str = rounded.toFixed(maxDec);
+        if (maxDec > 0) {
+          str = str.replace(/\.?0+$/, "");
+        }
+        return str.replace(".", ",");
+      }
+
+      function fmtHourMinute(hours) {
+        const totalMin = Math.round(hours * 60);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        if (h === 0 && m === 0) return "0 phút";
+        if (m === 0) return `${h} giờ`;
+        if (h === 0) return `${m} phút`;
+        return `${h} giờ ${m} phút`;
+      }
+
+      function fmtTimeFull(hours) {
+        const dec = fmtNum(hours, 2);
+        const totalMin = Math.round(hours * 60);
+        const m = totalMin % 60;
+        if (hours > 0 && m !== 0 && Math.abs(hours * 60 - totalMin) < 0.05) {
+          return `${dec} giờ (${fmtHourMinute(hours)})`;
+        }
+        return `${dec} giờ`;
+      }
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      function clearEl(el) {
+        while (el.firstChild) el.removeChild(el.firstChild);
+      }
+
+      function getPhysics() {
+        const { mode, s, vA, vB } = state;
+        if (mode === "opposite") {
+          const relSpeed = vA + vB;
+          const tMeet = s / relSpeed;
+          return {
+            canMeet: true,
+            relSpeed,
+            tMeet,
+            tMax: tMeet,
+            sMeetA: vA * tMeet,
+            sMeetB: vB * tMeet,
+            roadMax: s
+          };
+        } else {
+          const relSpeed = vA - vB;
+          if (relSpeed <= 0) {
+            const tPreview = 3;
+            const maxPos = Math.max(vA * tPreview, s + vB * tPreview);
+            return {
+              canMeet: false,
+              relSpeed,
+              tMeet: null,
+              tMax: tPreview,
+              sMeetA: null,
+              sMeetB: null,
+              roadMax: Math.ceil((maxPos + 10) / 10) * 10
+            };
+          }
+          const tMeet = s / relSpeed;
+          const sMeetA = vA * tMeet;
+          const sMeetB = vB * tMeet;
+          return {
+            canMeet: true,
+            relSpeed,
+            tMeet,
+            tMax: tMeet,
+            sMeetA,
+            sMeetB,
+            roadMax: Math.ceil((sMeetA * 1.08) / 10) * 10
+          };
+        }
+      }
+
+      function kmToX(km, roadMax) {
+        return ROAD_LEFT + (km / roadMax) * ROAD_PX;
+      }
+
+      function parseDecimalInput(raw) {
+        const cleaned = raw.trim().toLowerCase().replace(/km/g, "").replace(/\s+/g, "").replace(",", ".");
+        if (!cleaned) return NaN;
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      function parseTimeHours(raw) {
+        const text = raw.trim().toLowerCase();
+        if (!text) return NaN;
+
+        const hmMatch = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:giờ|gio|g|h)\s*(\d+(?:[.,]\d+)?)\s*(?:phút|phut|p)?$/);
+        if (hmMatch) {
+          const h = parseFloat(hmMatch[1].replace(",", "."));
+          const m = parseFloat(hmMatch[2].replace(",", "."));
+          if (Number.isFinite(h) && Number.isFinite(m) && m >= 0) return h + m / 60;
+        }
+
+        const mOnlyMatch = text.match(/^(\d+(?:[.,]\d+)?)\s*(?:phút|phut|p)$/);
+        if (mOnlyMatch) {
+          const m = parseFloat(mOnlyMatch[1].replace(",", "."));
+          if (Number.isFinite(m) && m >= 0) return m / 60;
+        }
+
+        const hOnly = text.replace(/(?:giờ|gio|g|h)\s*$/, "").trim().replace(",", ".");
+        if (/^\d+(?:\.\d+)?$/.test(hOnly)) {
+          const num = parseFloat(hOnly);
+          return Number.isFinite(num) ? num : NaN;
+        }
+        return NaN;
+      }
+
+      function stopAnimation() {
+        state.playing = false;
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+        updatePlayButtonLabel();
+      }
+
+      function updatePlayButtonLabel() {
+        const p = getPhysics();
+        if (state.playing) {
+          btnPlay.textContent = "⏸ Tạm dừng";
+        } else if (state.t >= p.tMax - 1e-4 && p.tMax > 0) {
+          btnPlay.textContent = "↻ Chạy lại";
+        } else {
+          btnPlay.textContent = "▶ Chạy mô phỏng";
+        }
+      }
+
+      function renderStaticText(p) {
+        if (state.mode === "opposite") {
+          labelS.textContent = "Quãng đường AB";
+          quizQ1.textContent = "Sau mấy giờ thì hai xe gặp nhau?";
+          problemText.innerHTML =
+            `Hai địa điểm A và B cách nhau <strong>${fmtNum(state.s)} km</strong>. Cùng một lúc, ` +
+            `<strong>Xe Xanh</strong> đi từ A về B với vận tốc <strong>${fmtNum(state.vA)} km/giờ</strong> và ` +
+            `<strong>Xe Đỏ</strong> đi từ B về A với vận tốc <strong>${fmtNum(state.vB)} km/giờ</strong>. ` +
+            `Hỏi sau mấy giờ thì hai xe gặp nhau và chỗ gặp nhau cách A bao nhiêu ki-lô-mét?`;
+        } else {
+          labelS.textContent = "Khoảng cách ban đầu AB";
+          quizQ1.textContent = "Sau mấy giờ thì Xe Xanh đuổi kịp Xe Đỏ?";
+          problemText.innerHTML =
+            `Hai địa điểm A và B cách nhau <strong>${fmtNum(state.s)} km</strong> (B ở phía trước A). Cùng một lúc, ` +
+            `<strong>Xe Xanh</strong> xuất phát từ A với vận tốc <strong>${fmtNum(state.vA)} km/giờ</strong> đi đuổi theo ` +
+            `<strong>Xe Đỏ</strong> xuất phát từ B với vận tốc <strong>${fmtNum(state.vB)} km/giờ</strong> (cùng chiều). ` +
+            `Hỏi sau mấy giờ thì Xe Xanh đuổi kịp Xe Đỏ và chỗ gặp nhau cách A bao nhiêu ki-lô-mét?`;
+        }
+
+        valS.textContent = `${fmtNum(state.s)} km`;
+        valVA.textContent = `${fmtNum(state.vA)} km/giờ`;
+        valVB.textContent = `${fmtNum(state.vB)} km/giờ`;
+
+        sliderT.max = String(Math.max(p.tMax, 0.1));
+        sliderT.step = "0.01";
+        if (state.t > p.tMax) state.t = p.tMax;
+        sliderT.value = String(state.t);
+
+        if (state.hideResult && p.canMeet) {
+          maxTLabel.textContent = "Đang ẩn kết quả";
+        } else if (!p.canMeet) {
+          maxTLabel.textContent = "Xem thử 3 giờ";
+        } else {
+          maxTLabel.textContent = `${fmtTimeFull(p.tMeet)} (${state.mode === "opposite" ? "gặp nhau" : "đuổi kịp"})`;
+        }
+
+        labelCarA.textContent = `Xanh: ${fmtNum(state.vA)} km/h`;
+        labelCarB.textContent = `Đỏ: ${fmtNum(state.vB)} km/h`;
+      }
+
+      function renderMarkersAndRuler(p) {
+        clearEl(layerMarkers);
+        clearEl(layerRuler);
+
+        const xA0 = kmToX(0, p.roadMax);
+        const xB0 = kmToX(state.s, p.roadMax);
+
+        // Điểm A
+        layerMarkers.appendChild(createSvgEl("line", {
+          x1: xA0, y1: 72, x2: xA0, y2: 192,
+          stroke: "#2563eb", "stroke-width": 2.5, "stroke-dasharray": "5 4"
+        }));
+        layerMarkers.appendChild(createSvgEl("circle", { cx: xA0, cy: 70, r: 10, fill: "#2563eb" }));
+        const txtA = createSvgEl("text", {
+          x: xA0, y: 74, "text-anchor": "middle", fill: "#ffffff", "font-size": 11, "font-weight": 700
+        });
+        txtA.textContent = "A";
+        layerMarkers.appendChild(txtA);
+
+        // Điểm B
+        layerMarkers.appendChild(createSvgEl("line", {
+          x1: xB0, y1: 72, x2: xB0, y2: 192,
+          stroke: "#dc2626", "stroke-width": 2.5, "stroke-dasharray": "5 4"
+        }));
+        layerMarkers.appendChild(createSvgEl("circle", { cx: xB0, cy: 70, r: 10, fill: "#dc2626" }));
+        const txtB = createSvgEl("text", {
+          x: xB0, y: 74, "text-anchor": "middle", fill: "#ffffff", "font-size": 11, "font-weight": 700
+        });
+        txtB.textContent = "B";
+        layerMarkers.appendChild(txtB);
+
+        // Cờ vị trí gặp nhau (chỉ hiện khi không ẩn kết quả hoặc đã tới đúng điểm gặp)
+        const arrived = p.canMeet && state.t >= p.tMeet - 1e-3;
+        if (p.canMeet && (!state.hideResult || arrived)) {
+          const xMeet = kmToX(p.sMeetA, p.roadMax);
+          layerMarkers.appendChild(createSvgEl("line", {
+            x1: xMeet, y1: 52, x2: xMeet, y2: 194,
+            stroke: "#059669", "stroke-width": 2.5, "stroke-dasharray": "6 4"
+          }));
+          // Cờ xanh lá
+          const flag = createSvgEl("path", {
+            d: `M${xMeet},52 L${xMeet},28 L${xMeet + 20},34 L${xMeet},40 Z`,
+            fill: "#059669"
+          });
+          layerMarkers.appendChild(flag);
+          const meetPill = createSvgEl("rect", {
+            x: xMeet - 42, y: 8, width: 84, height: 18, rx: 9, fill: "#059669"
+          });
+          layerMarkers.appendChild(meetPill);
+          const meetTxt = createSvgEl("text", {
+            x: xMeet, y: 21, "text-anchor": "middle", fill: "#ffffff", "font-size": 10.5, "font-weight": 700
+          });
+          meetTxt.textContent = `Gặp: ${fmtNum(p.sMeetA, 1)} km`;
+          layerMarkers.appendChild(meetTxt);
+        }
+
+        // Thước đo dưới đường
+        const rulerY = 224;
+        layerRuler.appendChild(createSvgEl("line", {
+          x1: ROAD_LEFT, y1: rulerY, x2: ROAD_RIGHT, y2: rulerY,
+          stroke: "var(--text-muted, #64748b)", "stroke-width": 2
+        }));
+
+        const steps = 6;
+        for (let i = 0; i <= steps; i++) {
+          const km = (p.roadMax * i) / steps;
+          const x = kmToX(km, p.roadMax);
+          layerRuler.appendChild(createSvgEl("line", {
+            x1: x, y1: rulerY - 5, x2: x, y2: rulerY + 5,
+            stroke: "var(--text-muted, #64748b)", "stroke-width": 1.8
+          }));
+          const lbl = createSvgEl("text", {
+            x, y: rulerY + 20, "text-anchor": "middle",
+            fill: "var(--text-main, #0f172a)", "font-size": 11, "font-weight": 600
+          });
+          lbl.textContent = `${fmtNum(km, 0)} km`;
+          layerRuler.appendChild(lbl);
+        }
+      }
+
+      function renderDynamicFrame(p) {
+        const t = Math.max(0, Math.min(state.t, p.tMax));
+        const sA = state.vA * t;
+        const sB = state.vB * t;
+        const posA = sA;
+        const posB = state.mode === "opposite" ? state.s - sB : state.s + sB;
+        const gap = Math.abs(posB - posA);
+
+        const xA = kmToX(posA, p.roadMax);
+        const xB = kmToX(posB, p.roadMax);
+
+        // Vị trí xe
+        carA.setAttribute("transform", `translate(${xA}, 108)`);
+        carB.setAttribute("transform", `translate(${xB}, 156)`);
+        carBBody.setAttribute("transform", state.mode === "opposite" ? "scale(-1, 1)" : "scale(1, 1)");
+
+        // Xoay bánh xe theo quãng đường
+        const degA = sA * 18;
+        const degB = sB * 18;
+        wheelA1.setAttribute("transform", `translate(-13, 6) rotate(${degA})`);
+        wheelA2.setAttribute("transform", `translate(13, 6) rotate(${degA})`);
+        wheelB1.setAttribute("transform", `translate(-13, 6) rotate(${degB})`);
+        wheelB2.setAttribute("transform", `translate(13, 6) rotate(${degB})`);
+
+        // Thanh tiến độ quãng đường
+        const xAStart = kmToX(0, p.roadMax);
+        const xBStart = kmToX(state.s, p.roadMax);
+        barA.setAttribute("x", xAStart);
+        barA.setAttribute("width", Math.max(0, xA - xAStart));
+
+        if (state.mode === "opposite") {
+          barB.setAttribute("x", Math.min(xB, xBStart));
+          barB.setAttribute("width", Math.max(0, xBStart - xB));
+        } else {
+          barB.setAttribute("x", xBStart);
+          barB.setAttribute("width", Math.max(0, xB - xBStart));
+        }
+
+        // Đoạn còn cách nhau
+        clearEl(layerGap);
+        const arrived = p.canMeet && t >= p.tMeet - 1e-3;
+        if (!arrived && gap > 0.2) {
+          const left = Math.min(xA, xB);
+          const right = Math.max(xA, xB);
+          const mid = (left + right) / 2;
+          const yGap = 201;
+          layerGap.appendChild(createSvgEl("line", {
+            x1: left, y1: yGap, x2: right, y2: yGap,
+            stroke: "#059669", "stroke-width": 2.5
+          }));
+          layerGap.appendChild(createSvgEl("line", { x1: left, y1: yGap - 5, x2: left, y2: yGap + 5, stroke: "#059669", "stroke-width": 2 }));
+          layerGap.appendChild(createSvgEl("line", { x1: right, y1: yGap - 5, x2: right, y2: yGap + 5, stroke: "#059669", "stroke-width": 2 }));
+          const gPillW = 92;
+          layerGap.appendChild(createSvgEl("rect", {
+            x: mid - gPillW / 2, y: yGap - 10, width: gPillW, height: 19, rx: 9, fill: "#059669"
+          }));
+          const gTxt = createSvgEl("text", {
+            x: mid, y: yGap + 3, "text-anchor": "middle", fill: "#ffffff", "font-size": 10.5, "font-weight": 700
+          });
+          gTxt.textContent = `Cách: ${fmtNum(gap, 1)} km`;
+          layerGap.appendChild(gTxt);
+        }
+
+        // Hiệu ứng gặp nhau
+        if (arrived) {
+          const xMeet = kmToX(p.sMeetA, p.roadMax);
+          burstRing.setAttribute("cx", xMeet);
+          burstRing.setAttribute("cy", 132);
+          layerBurst.setAttribute("opacity", "1");
+        } else {
+          layerBurst.setAttribute("opacity", "0");
+        }
+
+        // Chỉ số
+        valT.textContent = fmtTimeFull(t);
+        metricTime.textContent = fmtTimeFull(t);
+        metricSA.textContent = `${fmtNum(sA, 1)} km`;
+        metricSB.textContent = `${fmtNum(sB, 1)} km`;
+        metricGap.textContent = arrived ? "0 km (Gặp nhau!)" : `${fmtNum(gap, 1)} km`;
+
+        // Banner trạng thái
+        simBanner.className = "status-banner";
+        if (!p.canMeet) {
+          simBanner.classList.add("show", "warn");
+          simBanner.textContent =
+            state.vA === state.vB
+              ? "Hai xe có vận tốc bằng nhau nên khoảng cách luôn giữ nguyên — Xe Xanh không thể đuổi kịp Xe Đỏ."
+              : "Xe Xanh đi chậm hơn Xe Đỏ nên khoảng cách ngày càng xa — Xe Xanh không thể đuổi kịp Xe Đỏ.";
+        } else if (arrived) {
+          simBanner.classList.add("show", "success");
+          simBanner.textContent =
+            `🎉 ${state.mode === "opposite" ? "Hai xe đã gặp nhau" : "Xe Xanh đã đuổi kịp Xe Đỏ"} sau ${fmtTimeFull(p.tMeet)}, ` +
+            `tại vị trí cách điểm A là ${fmtNum(p.sMeetA, 2)} km!`;
+        } else {
+          simBanner.className = "status-banner";
+        }
+      }
+
+      function renderSolution(p) {
+        if (state.hideResult) {
+          solutionContent.innerHTML =
+            `<div class="hidden-placeholder">🙈 Kết quả và lời giải đang được ẩn để em tự tính. ` +
+            `Hãy nhập đáp số rồi bấm <strong>Kiểm tra đáp số</strong> hoặc bấm <strong>Hiện lời giải</strong> nhé!</div>`;
+          return;
+        }
+
+        if (!p.canMeet) {
+          solutionContent.innerHTML =
+            `<div class="status-banner show warn">Với số liệu hiện tại, vận tốc Xe Xanh (${fmtNum(state.vA)} km/giờ) không lớn hơn ` +
+            `vận tốc Xe Đỏ (${fmtNum(state.vB)} km/giờ). Hãy kéo vận tốc Xe Xanh lớn hơn Xe Đỏ để hai xe đuổi kịp nhau!</div>`;
+          return;
+        }
+
+        if (state.mode === "opposite") {
+          solutionContent.innerHTML = `
+            <ol class="solution-steps">
+              <li>
+                <strong>Tổng vận tốc của hai xe</strong> (mỗi giờ hai xe đi gần nhau thêm):<br />
+                ${fmtNum(state.vA)} + ${fmtNum(state.vB)} = <strong>${fmtNum(p.relSpeed)} (km/giờ)</strong>
+              </li>
+              <li>
+                <strong>Thời gian để hai xe gặp nhau:</strong><br />
+                ${fmtNum(state.s)} : ${fmtNum(p.relSpeed)} = <strong>${fmtTimeFull(p.tMeet)}</strong>
+              </li>
+              <li>
+                <strong>Chỗ gặp nhau cách điểm A:</strong><br />
+                ${fmtNum(state.vA)} × ${fmtNum(p.tMeet, 2)} = <strong>${fmtNum(p.sMeetA, 2)} (km)</strong>
+              </li>
+            </ol>
+            <div class="solution-check">
+              <strong>Thử lại:</strong> Xe Đỏ đi được ${fmtNum(state.vB)} × ${fmtNum(p.tMeet, 2)} = ${fmtNum(p.sMeetB, 2)} km.
+              Tổng quãng đường hai xe đi: ${fmtNum(p.sMeetA, 2)} + ${fmtNum(p.sMeetB, 2)} = <strong>${fmtNum(p.sMeetA + p.sMeetB, 1)} km</strong> (= quãng đường AB).
+            </div>
+          `;
+        } else {
+          solutionContent.innerHTML = `
+            <ol class="solution-steps">
+              <li>
+                <strong>Hiệu vận tốc của hai xe</strong> (mỗi giờ Xe Xanh rút ngắn thêm):<br />
+                ${fmtNum(state.vA)} − ${fmtNum(state.vB)} = <strong>${fmtNum(p.relSpeed)} (km/giờ)</strong>
+              </li>
+              <li>
+                <strong>Thời gian để Xe Xanh đuổi kịp Xe Đỏ:</strong><br />
+                ${fmtNum(state.s)} : ${fmtNum(p.relSpeed)} = <strong>${fmtTimeFull(p.tMeet)}</strong>
+              </li>
+              <li>
+                <strong>Chỗ đuổi kịp cách điểm A:</strong><br />
+                ${fmtNum(state.vA)} × ${fmtNum(p.tMeet, 2)} = <strong>${fmtNum(p.sMeetA, 2)} (km)</strong>
+              </li>
+            </ol>
+            <div class="solution-check">
+              <strong>Thử lại:</strong> Xe Đỏ đi thêm được ${fmtNum(state.vB)} × ${fmtNum(p.tMeet, 2)} = ${fmtNum(p.sMeetB, 2)} km từ B.
+              Khoảng chênh lệch: ${fmtNum(p.sMeetA, 2)} − ${fmtNum(p.sMeetB, 2)} = <strong>${fmtNum(p.sMeetA - p.sMeetB, 1)} km</strong> (= khoảng cách AB ban đầu).
+            </div>
+          `;
+        }
+      }
+
+      function renderAll() {
+        const p = getPhysics();
+        renderStaticText(p);
+        renderMarkersAndRuler(p);
+        renderDynamicFrame(p);
+        renderSolution(p);
+        updatePlayButtonLabel();
+      }
+
+      function clearQuizFeedback() {
+        checkFeedback.className = "status-banner";
+        checkFeedback.textContent = "";
+      }
+
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        stopAnimation();
+        state.mode = newMode;
+        tabOpposite.classList.toggle("active", newMode === "opposite");
+        tabSame.classList.toggle("active", newMode === "same");
+        tabOpposite.setAttribute("aria-selected", String(newMode === "opposite"));
+        tabSame.setAttribute("aria-selected", String(newMode === "same"));
+
+        if (newMode === "opposite") {
+          sliderS.min = "40";
+          sliderS.max = "360";
+          minS.textContent = "40 km";
+          maxS.textContent = "360 km";
+        } else {
+          sliderS.min = "10";
+          sliderS.max = "150";
+          minS.textContent = "10 km";
+          maxS.textContent = "150 km";
+        }
+
+        const preset = PRESETS[newMode][0];
+        state.lastPresetIdx[newMode] = 0;
+        state.s = preset.s;
+        state.vA = preset.vA;
+        state.vB = preset.vB;
+        state.t = 0;
+
+        sliderS.value = String(state.s);
+        sliderVA.value = String(state.vA);
+        sliderVB.value = String(state.vB);
+        inputTime.value = "";
+        inputDist.value = "";
+        clearQuizFeedback();
+        renderAll();
+      }
+
+      function pickRandomPreset() {
+        stopAnimation();
+        const list = PRESETS[state.mode];
+        let idx = Math.floor(Math.random() * list.length);
+        if (idx === state.lastPresetIdx[state.mode]) {
+          idx = (idx + 1) % list.length;
+        }
+        state.lastPresetIdx[state.mode] = idx;
+        const p = list[idx];
+        state.s = p.s;
+        state.vA = p.vA;
+        state.vB = p.vB;
+        state.t = 0;
+
+        sliderS.value = String(state.s);
+        sliderVA.value = String(state.vA);
+        sliderVB.value = String(state.vB);
+        inputTime.value = "";
+        inputDist.value = "";
+        clearQuizFeedback();
+        renderAll();
+      }
+
+      function toggleHideResult(forceVal) {
+        state.hideResult = typeof forceVal === "boolean" ? forceVal : !state.hideResult;
+        btnToggleHide.textContent = state.hideResult ? "👁 Hiện lại kết quả" : "🙈 Ẩn kết quả để tự tính";
+        btnToggleHide.classList.toggle("btn-toggle-active", state.hideResult);
+        renderAll();
+      }
+
+      function stepAnimation(ts) {
+        if (!state.playing) return;
+        if (!state.lastTs) state.lastTs = ts;
+        const dtSec = Math.min((ts - state.lastTs) / 1000, 0.1);
+        state.lastTs = ts;
+
+        const p = getPhysics();
+        const simHoursPerSec = 0.45; // ~2.2s real time per simulated hour
+        state.t += dtSec * simHoursPerSec;
+
+        if (state.t >= p.tMax) {
+          state.t = p.tMax;
+          sliderT.value = String(state.t);
+          stopAnimation();
+          renderMarkersAndRuler(p);
+          renderDynamicFrame(p);
+          return;
+        }
+
+        sliderT.value = String(state.t);
+        renderDynamicFrame(p);
+        state.rafId = requestAnimationFrame(stepAnimation);
+      }
+
+      function togglePlay() {
+        const p = getPhysics();
+        if (state.playing) {
+          stopAnimation();
+          return;
+        }
+        if (state.t >= p.tMax - 1e-4) {
+          state.t = 0;
+          sliderT.value = "0";
+        }
+        state.playing = true;
+        state.lastTs = 0;
+        updatePlayButtonLabel();
+        state.rafId = requestAnimationFrame(stepAnimation);
+      }
+
+      function checkAnswer() {
+        const p = getPhysics();
+        checkFeedback.className = "status-banner show";
+        if (!p.canMeet) {
+          checkFeedback.classList.add("warn");
+          checkFeedback.textContent = "Hiện tại Xe Xanh không nhanh hơn Xe Đỏ nên không có thời điểm đuổi kịp. Em hãy đổi số liệu hoặc tăng vận tốc Xe Xanh nhé!";
+          return;
+        }
+
+        const userT = parseTimeHours(inputTime.value);
+        if (!Number.isFinite(userT) || userT <= 0) {
+          checkFeedback.classList.add("error");
+          checkFeedback.textContent = "Em hãy nhập thời gian hợp lệ vào ô thứ nhất nhé (ví dụ: 2 hoặc 2,5 hoặc 2 giờ 30 phút).";
+          return;
+        }
+
+        const timeCorrect = Math.abs(userT - p.tMeet) <= 0.05;
+        const rawDist = inputDist.value.trim();
+        let distMsg = "";
+        let distCorrect = true;
+
+        if (rawDist !== "") {
+          const userD = parseDecimalInput(rawDist);
+          if (!Number.isFinite(userD) || userD < 0) {
+            distCorrect = false;
+            distMsg = " Khoảng cách cách A em nhập chưa đúng định dạng số.";
+          } else if (Math.abs(userD - p.sMeetA) <= 1) {
+            distMsg = ` Vị trí cách A (${fmtNum(p.sMeetA, 2)} km) cũng chính xác luôn!`;
+          } else {
+            distCorrect = false;
+            distMsg = ` Tuy nhiên, chỗ gặp nhau cách A chưa đúng (gợi ý: lấy vận tốc Xe Xanh × thời gian).`;
+          }
+        }
+
+        if (timeCorrect && distCorrect) {
+          checkFeedback.classList.add("success");
+          checkFeedback.textContent = `🎉 Tuyệt vời! Thời gian gặp nhau là ${fmtTimeFull(p.tMeet)}.${distMsg}`;
+          if (state.hideResult) {
+            toggleHideResult(false);
+          }
+          // Đưa xe tới đúng vị trí gặp nhau để minh chứng
+          stopAnimation();
+          state.t = p.tMeet;
+          sliderT.value = String(state.t);
+          renderAll();
+        } else if (timeCorrect && !distCorrect) {
+          checkFeedback.classList.add("warn");
+          checkFeedback.textContent = `👍 Đúng thời gian (${fmtTimeFull(p.tMeet)}) rồi!${distMsg}`;
+        } else {
+          checkFeedback.classList.add("error");
+          const stepWord = state.mode === "opposite" ? "tổng vận tốc" : "hiệu vận tốc";
+          checkFeedback.textContent =
+            `Chưa đúng rồi! Em thử tính lại ${stepWord} rồi lấy khoảng cách ban đầu (${fmtNum(state.s)} km) chia cho ${stepWord} nhé. Bấm "Xem gợi ý" nếu cần!`;
+        }
+      }
+
+      // Events
+      tabOpposite.addEventListener("click", () => setMode("opposite"));
+      tabSame.addEventListener("click", () => setMode("same"));
+      btnRandom.addEventListener("click", pickRandomPreset);
+      btnPlay.addEventListener("click", togglePlay);
+      btnReset.addEventListener("click", () => {
+        stopAnimation();
+        state.t = 0;
+        sliderT.value = "0";
+        renderAll();
+      });
+      btnToggleHide.addEventListener("click", () => toggleHideResult());
+      btnCheck.addEventListener("click", checkAnswer);
+      btnReveal.addEventListener("click", () => {
+        toggleHideResult(false);
+        solutionContent.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      [sliderS, sliderVA, sliderVB].forEach((sl) => {
+        sl.addEventListener("input", () => {
+          stopAnimation();
+          state.s = Number(sliderS.value);
+          state.vA = Number(sliderVA.value);
+          state.vB = Number(sliderVB.value);
+          state.t = 0;
+          clearQuizFeedback();
+          renderAll();
+        });
+      });
+
+      sliderT.addEventListener("input", () => {
+        stopAnimation();
+        state.t = Number(sliderT.value);
+        const p = getPhysics();
+        renderMarkersAndRuler(p);
+        renderDynamicFrame(p);
+        updatePlayButtonLabel();
+      });
+
+      inputTime.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+      inputDist.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+
+      // Khởi tạo lần đầu
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

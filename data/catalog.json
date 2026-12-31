@@ -3,400 +3,184 @@
   "updatedAt": "2026-12-31",
   "lessons": [
     {
-      "id": "6_HH_MP_OLD_v2_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
-      "title": "06_C4_TH_01 • Mảnh vườn hình chữ nhật và lối đi hình bình hành • Cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_v2_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
-      "title": "06_C4_TH_01 • Mảnh vườn hình chữ nhật và lối đi hình bình hành • Cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_v3bug_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
+      "id": "06_HH_MP_C4_TH_01",
       "title": "06_C4_TH_01 PRO v3 — Mảnh vườn chữ nhật và lối đi hình bình hành | cô Ngọc Toán trường Nguyễn Du",
       "grade": 6,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_v3bug_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
+      "path": "lessons/lop-06/06_HH_MP_C4_TH_01.html"
     },
     {
-      "id": "6_HH_MP_OLD_quizbug_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
-      "title": "06_C4_TH_01 PRO v3 — Mảnh vườn chữ nhật và lối đi hình bình hành | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_quizbug_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_fix3_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
-      "title": "06_C4_TH_01 PRO v3 — Mảnh vườn chữ nhật và lối đi hình bình hành | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_fix3_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
-    },
-    {
-      "id": "6_HH_MP_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh",
-      "title": "06_C4_TH_01 PRO v3 — Mảnh vườn chữ nhật và lối đi hình bình hành | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_06_C4_TH_01_ManhVuonLoiDiHinhBinhHanh.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_06_C4_VD_02_BongHoaBayVienGachLucGiac",
-      "title": "06_C4_VD_02 — Chu vi bông hoa 7 viên gạch lục giác đều | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_06_C4_VD_02_BongHoaBayVienGachLucGiac.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_v3bug_06_C4_VD_02_BongHoaBayVienGachLucGiac",
+      "id": "06_HH_MP_C4_VD_02",
       "title": "06_C4_VD_02 PRO v3 — Chu vi bông hoa 7 viên gạch lục giác đều | cô Ngọc Toán trường Nguyễn Du",
       "grade": 6,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_v3bug_06_C4_VD_02_BongHoaBayVienGachLucGiac.html"
+      "path": "lessons/lop-06/06_HH_MP_C4_VD_02.html"
     },
     {
-      "id": "6_HH_MP_OLD_quizbug_06_C4_VD_02_BongHoaBayVienGachLucGiac",
-      "title": "06_C4_VD_02 PRO v3 — Chu vi bông hoa 7 viên gạch lục giác đều | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_quizbug_06_C4_VD_02_BongHoaBayVienGachLucGiac.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_fix3_06_C4_VD_02_BongHoaBayVienGachLucGiac",
-      "title": "06_C4_VD_02 PRO v3 — Chu vi bông hoa 7 viên gạch lục giác đều | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_fix3_06_C4_VD_02_BongHoaBayVienGachLucGiac.html"
-    },
-    {
-      "id": "6_HH_MP_06_C4_VD_02_BongHoaBayVienGachLucGiac",
-      "title": "06_C4_VD_02 PRO v3 — Chu vi bông hoa 7 viên gạch lục giác đều | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_06_C4_VD_02_BongHoaBayVienGachLucGiac.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_06_C5_NB_03_TrucDoiXungHinhCoBan",
-      "title": "06_C5_NB_03 — Trục đối xứng của các hình cơ bản | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_06_C5_NB_03_TrucDoiXungHinhCoBan.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_v3bug_06_C5_NB_03_TrucDoiXungHinhCoBan",
+      "id": "06_HH_MP_C5_NB_03",
       "title": "06_C5_NB_03 PRO v3 — Trục đối xứng các hình cơ bản & biển báo | cô Ngọc Toán trường Nguyễn Du",
       "grade": 6,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_v3bug_06_C5_NB_03_TrucDoiXungHinhCoBan.html"
+      "path": "lessons/lop-06/06_HH_MP_C5_NB_03.html"
     },
     {
-      "id": "6_HH_MP_OLD_quizbug_06_C5_NB_03_TrucDoiXungHinhCoBan",
-      "title": "06_C5_NB_03 PRO v3 — Trục đối xứng các hình cơ bản & biển báo | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_quizbug_06_C5_NB_03_TrucDoiXungHinhCoBan.html"
-    },
-    {
-      "id": "6_HH_MP_OLD_fix3_06_C5_NB_03_TrucDoiXungHinhCoBan",
-      "title": "06_C5_NB_03 PRO v3 — Trục đối xứng các hình cơ bản & biển báo | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_OLD_fix3_06_C5_NB_03_TrucDoiXungHinhCoBan.html"
-    },
-    {
-      "id": "6_HH_MP_06_C5_NB_03_TrucDoiXungHinhCoBan",
-      "title": "06_C5_NB_03 PRO v3 — Trục đối xứng các hình cơ bản & biển báo | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 6,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-06/6_HH_MP_06_C5_NB_03_TrucDoiXungHinhCoBan.html"
-    },
-    {
-      "id": "6_HH_MP_06_C5_VD_04_KhungCuaSoHinhThoi",
+      "id": "06_HH_MP_C5_VD_04",
       "title": "06_C5_VD_04 PRO v3 — Khung cửa sổ hình thoi: Đối xứng, Diện tích & Chu vi | cô Ngọc Toán trường Nguyễn Du | cô Ngọc Toán trường Nguyễn Du",
       "grade": 6,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-06/6_HH_MP_06_C5_VD_04_KhungCuaSoHinhThoi.html"
+      "path": "lessons/lop-06/06_HH_MP_C5_VD_04.html"
     },
     {
-      "id": "6_HH_MP_06_C8_TH_05_CotMocDuongTrungDiem",
+      "id": "06_HH_MP_C8_TH_05",
       "title": "06_C8_TH_05 PRO v3 — Cột mốc đường & Trung điểm đoạn thẳng (Toán 6) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 6,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-06/6_HH_MP_06_C8_TH_05_CotMocDuongTrungDiem.html"
+      "path": "lessons/lop-06/06_HH_MP_C8_TH_05.html"
     },
     {
-      "id": "9_HH_MP_OLD_09_C10_TH_01_BeNuocInoxHinhTru",
-      "title": "09_C10_TH_01 • Bể nước inox hình trụ — cô Ngọc Toán trường Nguyễn Du",
-      "grade": 9,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-09/9_HH_MP_OLD_09_C10_TH_01_BeNuocInoxHinhTru.html"
-    },
-    {
-      "id": "9_HH_MP_09_C10_TH_01_BeNuocInoxHinhTru",
+      "id": "09_HH_MP_C10_TH_01",
       "title": "09_C10_TH_01 PRO v3 — Thể tích bể nước inox hình trụ | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-09/9_HH_MP_09_C10_TH_01_BeNuocInoxHinhTru.html"
+      "path": "lessons/lop-09/09_HH_MP_C10_TH_01.html"
     },
     {
-      "id": "9_HH_MP_OLD_09_C10_VD_02_ChiecNonLaHinhNon",
-      "title": "09_C10_VD_02 — Diện tích lá lợp chiếc nón lá hình nón 3D | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 9,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-09/9_HH_MP_OLD_09_C10_VD_02_ChiecNonLaHinhNon.html"
-    },
-    {
-      "id": "9_HH_MP_09_C10_VD_02_ChiecNonLaHinhNon",
+      "id": "09_HH_MP_C10_VD_02",
       "title": "09_C10_VD_02 PRO v3 — Diện tích lá lợp chiếc nón lá | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-09/9_HH_MP_09_C10_VD_02_ChiecNonLaHinhNon.html"
+      "path": "lessons/lop-09/09_HH_MP_C10_VD_02.html"
     },
     {
-      "id": "9_HH_MP_09_C4_TH_05_ThangTuaTuongGocNghieng",
+      "id": "09_HH_MP_C4_TH_05",
       "title": "09_C4_TH_05 PRO v3 — Thang tựa tường & Góc nghiêng (Toán 9 Ôn thi vào 10) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-09/9_HH_MP_09_C4_TH_05_ThangTuaTuongGocNghieng.html"
+      "path": "lessons/lop-09/09_HH_MP_C4_TH_05.html"
     },
     {
-      "id": "9_HH_MP_OLD_v3bug_09_C5_TH_03_HaiTiepTuyenDayCungAB",
+      "id": "09_HH_MP_C5_TH_03",
       "title": "09_C5_TH_03 PRO v3 — Hai tiếp tuyến cắt nhau và độ dài dây cung AB | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-09/9_HH_MP_OLD_v3bug_09_C5_TH_03_HaiTiepTuyenDayCungAB.html"
+      "path": "lessons/lop-09/09_HH_MP_C5_TH_03.html"
     },
     {
-      "id": "9_HH_MP_OLD_quizbug_09_C5_TH_03_HaiTiepTuyenDayCungAB",
-      "title": "09_C5_TH_03 PRO v3 — Hai tiếp tuyến cắt nhau và độ dài dây cung AB | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 9,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-09/9_HH_MP_OLD_quizbug_09_C5_TH_03_HaiTiepTuyenDayCungAB.html"
-    },
-    {
-      "id": "9_HH_MP_OLD_fix3_09_C5_TH_03_HaiTiepTuyenDayCungAB",
-      "title": "09_C5_TH_03 PRO v3 — Hai tiếp tuyến cắt nhau và độ dài dây cung AB | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 9,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-09/9_HH_MP_OLD_fix3_09_C5_TH_03_HaiTiepTuyenDayCungAB.html"
-    },
-    {
-      "id": "9_HH_MP_09_C5_TH_03_HaiTiepTuyenDayCungAB",
-      "title": "09_C5_TH_03 PRO v3 — Hai tiếp tuyến cắt nhau và độ dài dây cung AB | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 9,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-09/9_HH_MP_09_C5_TH_03_HaiTiepTuyenDayCungAB.html"
-    },
-    {
-      "id": "9_HH_MP_09_C5_VD_04_BanhXeDapLanKhongTruot",
+      "id": "09_HH_MP_C5_VD_04",
       "title": "09_C5_VD_04 PRO v3 — Bánh xe đạp lăn không trượt (Chu vi đường tròn) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-09/9_HH_MP_09_C5_VD_04_BanhXeDapLanKhongTruot.html"
+      "path": "lessons/lop-09/09_HH_MP_C5_VD_04.html"
     },
     {
-      "id": "10_HH_MP_OLD_10_C3_TH_01_DoChieuCaoNgonThap",
-      "title": "10_C3_TH_01 — Đo chiều cao ngọn tháp 3D | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 10,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-10/10_HH_MP_OLD_10_C3_TH_01_DoChieuCaoNgonThap.html"
-    },
-    {
-      "id": "10_HH_MP_C3_TH_01_DoChieuCaoNgonThap",
+      "id": "10_HH_MP_C3_TH_01",
       "title": "10_C3_TH_01 PRO v3 — Đo chiều cao ngọn tháp bằng giác kế | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-10/10_HH_MP_C3_TH_01_DoChieuCaoNgonThap.html"
+      "path": "lessons/lop-10/10_HH_MP_C3_TH_01.html"
     },
     {
-      "id": "10_HH_MP_OLD_10_C3_VD_02_HaiTauThuyRoiCang",
-      "title": "10_C3_VD_02 — Khoảng cách hai tàu thủy rời cảng | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 10,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-10/10_HH_MP_OLD_10_C3_VD_02_HaiTauThuyRoiCang.html"
-    },
-    {
-      "id": "10_HH_MP_C3_VD_02_HaiTauThuyRoiCang",
+      "id": "10_HH_MP_C3_VD_02",
       "title": "10_C3_VD_02 PRO v3 — Hai tàu thủy rời cảng (Định lí côsin) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-10/10_HH_MP_C3_VD_02_HaiTauThuyRoiCang.html"
+      "path": "lessons/lop-10/10_HH_MP_C3_VD_02.html"
     },
     {
-      "id": "10_HH_MP_OLD_quizbug_10_C4_TH_03_HopLucQuyTacHinhBinhHanh",
+      "id": "10_HH_MP_C4_TH_03",
       "title": "10_C4_TH_03 PRO v3 — Tổng hợp hai lực theo quy tắc hình bình hành | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-10/10_HH_MP_OLD_quizbug_10_C4_TH_03_HopLucQuyTacHinhBinhHanh.html"
+      "path": "lessons/lop-10/10_HH_MP_C4_TH_03.html"
     },
     {
-      "id": "10_HH_MP_C4_TH_03_HopLucQuyTacHinhBinhHanh",
-      "title": "10_C4_TH_03 PRO v3 — Tổng hợp hai lực theo quy tắc hình bình hành | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 10,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-10/10_HH_MP_C4_TH_03_HopLucQuyTacHinhBinhHanh.html"
-    },
-    {
-      "id": "10_HH_MP_C4_VD_04_ThuyenQuaSongVectoDungSai",
+      "id": "10_HH_MP_C4_VD_04",
       "title": "10_C4_VD_04 PRO v3 — Thuyền qua sông & tổng hợp vectơ vận tốc (Đúng/Sai) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-10/10_HH_MP_C4_VD_04_ThuyenQuaSongVectoDungSai.html"
+      "path": "lessons/lop-10/10_HH_MP_C4_VD_04.html"
     },
     {
-      "id": "10_HH_MP_C7_TH_05_CongChaoBanElip",
+      "id": "10_HH_MP_C7_TH_05",
       "title": "10_C7_TH_05 PRO v3 — Cổng chào hình bán elip (Toán 10 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-10/10_HH_MP_C7_TH_05_CongChaoBanElip.html"
+      "path": "lessons/lop-10/10_HH_MP_C7_TH_05.html"
     },
     {
-      "id": "11_HH_MP_OLD_11_C4_TH_01_GiaoTuyenSongSongHinhChop",
-      "title": "11_C4_TH_01 — Giao tuyến song song trong hình chóp S.ABCD | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 11,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-11/11_HH_MP_OLD_11_C4_TH_01_GiaoTuyenSongSongHinhChop.html"
-    },
-    {
-      "id": "11_HH_MP_C4_TH_01_GiaoTuyenSongSongHinhChop",
+      "id": "11_HH_MP_C4_TH_01",
       "title": "11_C4_TH_01 PRO v3 — Giao tuyến song song trong hình chóp | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-11/11_HH_MP_C4_TH_01_GiaoTuyenSongSongHinhChop.html"
+      "path": "lessons/lop-11/11_HH_MP_C4_TH_01.html"
     },
     {
-      "id": "11_HH_MP_OLD_11_C4_VD_02_MatPhangSongSongHinhHop",
-      "title": "11_C4_VD_02 — Mặt phẳng song song trong hình hộp | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 11,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-11/11_HH_MP_OLD_11_C4_VD_02_MatPhangSongSongHinhHop.html"
-    },
-    {
-      "id": "11_HH_MP_OLD_11_C4_VD_02_MatPhangSongSongHinhHop_PRO_v2",
+      "id": "11_HH_MP_C4_VD_02",
       "title": "11_C4_VD_02 PRO — Mặt phẳng song song trong hình hộp | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-11/11_HH_MP_OLD_11_C4_VD_02_MatPhangSongSongHinhHop_PRO_v2.html"
+      "path": "lessons/lop-11/11_HH_MP_C4_VD_02.html"
     },
     {
-      "id": "11_HH_MP_C4_VD_02_MatPhangSongSongHinhHop",
-      "title": "11_C4_VD_02 PRO — Mặt phẳng song song trong hình hộp | cô Ngọc Toán trường Nguyễn Du",
-      "grade": 11,
-      "topic": "HH",
-      "type": "MP",
-      "description": "",
-      "path": "lessons/lop-11/11_HH_MP_C4_VD_02_MatPhangSongSongHinhHop.html"
-    },
-    {
-      "id": "11_HH_MP_C7_TH_03_QuanHeVuongGocHinhChop",
+      "id": "11_HH_MP_C7_TH_03",
       "title": "11_C7_TH_03 PRO v3 — Quan hệ vuông góc trong hình chóp S.ABCD | cô Ngọc Toán trường Nguyễn Du | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-11/11_HH_MP_C7_TH_03_QuanHeVuongGocHinhChop.html"
+      "path": "lessons/lop-11/11_HH_MP_C7_TH_03.html"
     },
     {
-      "id": "11_HH_MP_C7_VD_04_HinhChieuAHVuongGocSBC",
+      "id": "11_HH_MP_C7_VD_04",
       "title": "11_C7_VD_04 PRO v3 — Hình chiếu AH lên (SBC) trong hình chóp S.ABC | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-11/11_HH_MP_C7_VD_04_HinhChieuAHVuongGocSBC.html"
+      "path": "lessons/lop-11/11_HH_MP_C7_VD_04.html"
     },
     {
-      "id": "11_HH_MP_C7_VD_05_GocNhiDienChopDeu",
+      "id": "11_HH_MP_C7_VD_05",
       "title": "11_C7_VD_05 PRO v3 — Góc nhị diện [S, BC, A] hình chóp đều (Toán 11 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
       "topic": "HH",
       "type": "MP",
       "description": "",
-      "path": "lessons/lop-11/11_HH_MP_C7_VD_05_GocNhiDienChopDeu.html"
+      "path": "lessons/lop-11/11_HH_MP_C7_VD_05.html"
     },
     {
       "id": "12_HH_MP_OLD_12_C1_VD_15_TramQuanTracCanhDong",

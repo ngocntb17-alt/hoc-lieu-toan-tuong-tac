@@ -1,15 +1,5 @@
 {
   "version": "1.2",
   "updatedAt": "2026-12-31",
-  "lessons": [
-    {
-      "id": "12_XS_MP_SoDoCayBayes",
-      "title": "Sơ đồ cây & Lưới 100 ô: Công thức Bayes",
-      "grade": 12,
-      "topic": "XS",
-      "type": "MP",
-      "description": "Kéo thanh trượt tỉ lệ xét nghiệm để quan sát trực quan dương tính thật/giả trên lưới 100 ô và sơ đồ cây.",
-      "path": "lessons/lop-12/12_XS_MP_SoDoCayBayes.html"
-    }
-  ]
+  "lessons": []
 }

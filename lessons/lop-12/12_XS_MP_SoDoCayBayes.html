@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-projector="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Kéo thanh trượt tỉ lệ xét nghiệm để quan sát trực quan dương tính thật/giả trên lưới 100 ô và sơ đồ cây." />
+  <title>Sơ đồ cây &amp; Lưới 100 ô: Công thức Bayes | Học liệu Toán Tương tác</title>
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    /* Bố cục 2 cột thích ứng (Máy tính: Trái-Phải | Điện thoại: Trên-Dưới) */
+    .bayes-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: var(--border-width) solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.15rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Thanh trượt thông số */
+    .slider-group {
+      margin-bottom: 0.9rem;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      gap: 0.5rem;
+    }
+    .slider-val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Sơ đồ cây SVG */
+    .tree-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-body);
+      border-radius: 10px;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+    }
+    svg.tree-svg {
+      width: 100%;
+      min-width: 480px;
+      height: auto;
+      display: block;
+    }
+    .tree-text {
+      fill: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .tree-tp {
+      fill: #dc2626;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .tree-fp {
+      fill: #d97706;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    [data-theme="dark"] .tree-tp { fill: #f87171; }
+    [data-theme="dark"] .tree-fp { fill: #fbbf24; }
+    .tree-sub {
+      fill: var(--text-muted);
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Lưới 100 ô vuông */
+    .grid-100 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      max-width: 360px;
+      margin: 0.75rem auto;
+    }
+    .cell-100 {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .cell-100:hover {
+      transform: scale(1.18);
+    }
+
+    /* 4 nhóm màu nhất quán giữa Sơ đồ cây - Lưới 100 ô - Công thức */
+    .c-tp { background-color: #ef4444; } /* Dương tính thật: B ∩ D */
+    .c-fn { background-color: #fca5a5; } /* Âm tính giả: B ∩ D̄ */
+    .c-fp { background-color: #f59e0b; } /* Dương tính giả: B̄ ∩ D */
+    .c-tn { background-color: #cbd5e1; } /* Âm tính thật: B̄ ∩ D̄ */
+    [data-theme="dark"] .c-tn { background-color: #475569; }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.5rem;
+      background-color: var(--bg-body);
+      border-radius: 6px;
+    }
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Công thức phân số trực quan */
+    .formula-card {
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 0.9rem;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.3rem;
+    }
+    .frac-num {
+      border-bottom: 2px solid var(--text-main);
+      padding: 0 0.35rem 0.15rem;
+      font-weight: 700;
+    }
+    .frac-den {
+      padding: 0.15rem 0.35rem 0;
+      font-weight: 600;
+    }
+    .hl-tp { color: #dc2626; font-weight: 700; }
+    .hl-fp { color: #d97706; font-weight: 700; }
+    [data-theme="dark"] .hl-tp { color: #f87171; }
+    [data-theme="dark"] .hl-fp { color: #fbbf24; }
+
+    .result-highlight {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 0.4rem;
+    }
+
+    /* Khu vực tự kiểm tra đáp số */
+    .check-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .ans-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: var(--border-width) solid var(--border-color);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+    }
+    .feedback {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 1.4rem;
+    }
+    .feedback.ok { color: #16a34a; }
+    .feedback.err { color: #dc2626; }
+
+    @media (max-width: 900px) {
+      .bayes-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="bayes-layout">
+      <!-- CỘT TRÁI: ĐIỀU KHIỂN + SƠ ĐỒ CÂY + LƯỚI 100 Ô -->
+      <div>
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">1. Thiết lập tình huống xét nghiệm y tế</span>
+            <button id="btn-random" class="btn" type="button">🎲 Đổi số liệu ngẫu nhiên</button>
+          </div>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Gọi <strong>B</strong> là biến cố "người được chọn mắc bệnh" và <strong>D</strong> là biến cố "kết quả xét nghiệm dương tính". Kéo các thanh trượt để quan sát sự thay đổi của xác suất <strong>P(B|D)</strong>.
+          </p>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Tỉ lệ mắc bệnh trong dân số — P(B)</span>
+              <span class="slider-val" id="val-pb">10%</span>
+            </div>
+            <input id="sl-pb" type="range" min="1" max="50" step="1" value="10" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Độ nhạy (Dương tính khi CÓ bệnh) — P(D|B)</span>
+              <span class="slider-val" id="val-pdb">90%</span>
+            </div>
+            <input id="sl-pdb" type="range" min="50" max="99" step="1" value="90" />
+          </div>
+
+          <div class="slider-group" style="margin-bottom: 0;">
+            <div class="slider-label">
+              <span>Dương tính giả (Dương tính khi KHÔNG bệnh) — P(D|B̄)</span>
+              <span class="slider-val" id="val-pdnb">10%</span>
+            </div>
+            <input id="sl-pdnb" type="range" min="1" max="40" step="1" value="10" />
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">2. Sơ đồ cây tương tác (Nhấn mạnh 2 nhánh Dương tính)</span>
+          </div>
+          <div class="tree-wrap">
+            <svg id="tree-svg" class="tree-svg" viewBox="0 0 640 260" aria-label="Sơ đồ cây xác suất Bayes"></svg>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">3. Lưới 100 người mô phỏng trực quan</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Mỗi ô = 1 người trong mẫu 100 người</span>
+          </div>
+          <div id="grid-100" class="grid-100"></div>
+          <div class="legend-grid" id="legend-grid"></div>
+        </section>
+      </div>
+
+      <!-- CỘT PHẢI: CÔNG THỨC BAYES + LUYỆN TẬP & GỢI Ý 3 TẦNG -->
+      <div>
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">4. Bản chất Công thức Bayes</span>
+            <button id="btn-toggle-live" class="btn" type="button">👁️ Ẩn kết quả để tự tính</button>
+          </div>
+
+          <div id="live-formula-area">
+            <p style="font-size: 0.9rem; margin-bottom: 0.75rem;">
+              Khi biết người đó có kết quả <strong>Dương tính (D)</strong>, không gian mẫu thu hẹp lại chỉ còn 2 nhánh màu <span class="hl-tp">Đỏ</span> và <span class="hl-fp">Vàng</span>:
+            </p>
+
+            <div class="formula-card">
+              <div style="font-size: 0.95rem; margin-bottom: 0.6rem;">
+                <strong>P(B | D)</strong> =
+                <span class="frac">
+                  <span class="frac-num hl-tp">P(B) · P(D|B)</span>
+                  <span class="frac-den">
+                    <span class="hl-tp">P(B) · P(D|B)</span> + <span class="hl-fp">P(B̄) · P(D|B̄)</span>
+                  </span>
+                </span>
+              </div>
+              <div id="formula-numbers" style="font-size: 0.95rem;"></div>
+              <div class="result-highlight" id="bayes-result">50.00%</div>
+            </div>
+
+            <p id="bayes-insight" style="font-size: 0.88rem; color: var(--text-muted);"></p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">5. Tự kiểm tra &amp; Gợi ý 3 tầng</span>
+          </div>
+          <p style="font-size: 0.9rem;">
+            Hãy bấm <strong>Ẩn kết quả</strong> ở trên, rồi tự tính xác suất <strong>P(B|D)</strong> theo đơn vị <strong>%</strong> (làm tròn đến 1 chữ số thập phân, ví dụ: <code>50.0</code>):
+          </p>
+
+          <div class="check-row">
+            <input id="ans-input" class="ans-input" type="number" step="0.1" placeholder="Nhập đáp số (%)..." />
+            <button id="btn-check" class="btn btn-primary" type="button">Kiểm tra</button>
+          </div>
+          <div id="check-feedback" class="feedback"></div>
+
+          <div style="margin-top: 0.85rem;">
+            <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+            <div id="hint-box" class="hint-box"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Khởi tạo thanh điều hướng chuẩn từ core.js sau DOMContentLoaded để tránh gắn trùng sự kiện nút
+      HLTT.initLessonHeader("Sơ đồ cây & Lưới 100 ô: Công thức Bayes", "../../index.html");
+
+      const slPB = document.getElementById("sl-pb");
+      const slPDB = document.getElementById("sl-pdb");
+      const slPDnB = document.getElementById("sl-pdnb");
+
+      const valPB = document.getElementById("val-pb");
+      const valPDB = document.getElementById("val-pdb");
+      const valPDnB = document.getElementById("val-pdnb");
+
+      const svgTree = document.getElementById("tree-svg");
+      const grid100 = document.getElementById("grid-100");
+      const legendGrid = document.getElementById("legend-grid");
+      const formulaNumbers = document.getElementById("formula-numbers");
+      const bayesResult = document.getElementById("bayes-result");
+      const bayesInsight = document.getElementById("bayes-insight");
+
+      const liveArea = document.getElementById("live-formula-area");
+      const btnToggleLive = document.getElementById("btn-toggle-live");
+      const ansInput = document.getElementById("ans-input");
+      const btnCheck = document.getElementById("btn-check");
+      const feedback = document.getElementById("check-feedback");
+
+      let currentBayesPct = 50;
+      let isLiveHidden = false;
+
+      // Làm tròn 4 thành phần sao cho tổng luôn đúng bằng 100 ô (Largest Remainder Method)
+      function roundTo100(probs) {
+        const raw = probs.map((p) => p * 100);
+        const floors = raw.map((x) => Math.floor(x));
+        let rem = 100 - floors.reduce((a, b) => a + b, 0);
+        const fracs = raw
+          .map((x, i) => ({ i, frac: x - floors[i] }))
+          .sort((a, b) => b.frac - a.frac);
+        for (let k = 0; k < rem; k++) {
+          floors[fracs[k].i]++;
+        }
+        return floors;
+      }
+
+      // Cập nhật hệ thống Gợi ý 3 tầng dùng chung từ core.js
+      function refreshHints(pb, pdb, pdnb, tp, fp, bayesPct) {
+        const pnb = +(1 - pb).toFixed(2);
+        const oldBtn = document.getElementById("btn-hint");
+        const newBtn = oldBtn.cloneNode(true);
+        newBtn.textContent = "💡 Xem gợi ý (0/3)";
+        oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+
+        const hintBox = document.getElementById("hint-box");
+        hintBox.classList.remove("visible");
+        hintBox.innerHTML = "";
+
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+          "Áp dụng công thức Bayes: P(B|D) = P(B ∩ D) / P(D), với P(D) = P(B)·P(D|B) + P(B̄)·P(D|B̄).",
+          `Từ sơ đồ cây: nhánh Dương tính thật là ${pb.toFixed(2)} × ${pdb.toFixed(2)} = ${tp.toFixed(4)}; nhánh Dương tính giả là ${pnb.toFixed(2)} × ${pdnb.toFixed(2)} = ${fp.toFixed(4)}.`,
+          `Suy ra P(B|D) = ${tp.toFixed(4)} / (${tp.toFixed(4)} + ${fp.toFixed(4)}) ≈ ${(bayesPct / 100).toFixed(4)} hay <strong>${bayesPct.toFixed(1)}%</strong>.`
+        ]);
+      }
+
+      function renderTree(pb, pnb, pdb, pdnb, tp, fn, fp, tn) {
+        const pndb = +(1 - pdb).toFixed(2);
+        const pndnb = +(1 - pdnb).toFixed(2);
+
+        svgTree.innerHTML = `
+          <!-- Nhánh cấp 1 -->
+          <line x1="60" y1="130" x2="210" y2="65" stroke="#ef4444" stroke-width="3" />
+          <line x1="60" y1="130" x2="210" y2="195" stroke="#64748b" stroke-width="2.5" />
+
+          <!-- Nhánh cấp 2 (từ B) -->
+          <line x1="210" y1="65" x2="410" y2="32" stroke="#ef4444" stroke-width="3.5" />
+          <line x1="210" y1="65" x2="410" y2="98" stroke="#fca5a5" stroke-width="2" stroke-dasharray="5,4" />
+
+          <!-- Nhánh cấp 2 (từ B̄) -->
+          <line x1="210" y1="195" x2="410" y2="162" stroke="#f59e0b" stroke-width="3.5" />
+          <line x1="210" y1="195" x2="410" y2="228" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,4" />
+
+          <!-- Nút gốc -->
+          <circle cx="60" cy="130" r="16" fill="#2563eb" />
+          <text x="60" y="135" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Mẫu</text>
+
+          <!-- Nút cấp 1 -->
+          <circle cx="210" cy="65" r="15" fill="#ef4444" />
+          <text x="210" y="70" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B</text>
+          <text x="125" y="84" class="tree-text">${(pb * 100).toFixed(0)}%</text>
+
+          <circle cx="210" cy="195" r="15" fill="#64748b" />
+          <text x="210" y="200" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B̄</text>
+          <text x="125" y="185" class="tree-text">${(pnb * 100).toFixed(0)}%</text>
+
+          <!-- Nhãn xác suất nhánh cấp 2 -->
+          <text x="300" y="38" class="tree-tp">${(pdb * 100).toFixed(0)}%</text>
+          <text x="300" y="102" class="tree-sub">${(pndb * 100).toFixed(0)}%</text>
+          <text x="300" y="168" class="tree-fp">${(pdnb * 100).toFixed(0)}%</text>
+          <text x="300" y="232" class="tree-sub">${(pndnb * 100).toFixed(0)}%</text>
+
+          <!-- 4 Nút lá & Xác suất giao -->
+          <circle cx="410" cy="32" r="8" fill="#ef4444" />
+          <text x="426" y="36" class="tree-text">D (Dương thật): ${(tp * 100).toFixed(2)}%</text>
+
+          <circle cx="410" cy="98" r="7" fill="#fca5a5" />
+          <text x="426" y="102" class="tree-sub">D̄ (Âm giả): ${(fn * 100).toFixed(2)}%</text>
+
+          <circle cx="410" cy="162" r="8" fill="#f59e0b" />
+          <text x="426" y="166" class="tree-text">D (Dương giả): ${(fp * 100).toFixed(2)}%</text>
+
+          <circle cx="410" cy="228" r="7" fill="#94a3b8" />
+          <text x="426" y="232" class="tree-sub">D̄ (Âm thật): ${(tn * 100).toFixed(2)}%</text>
+        `;
+      }
+
+      function renderGrid100(tp, fn, fp, tn) {
+        const [cTP, cFN, cFP, cTN] = roundTo100([tp, fn, fp, tn]);
+        const cells = [
+          ...Array(cTP).fill({ cls: "c-tp", title: "Dương tính thật (B ∩ D)" }),
+          ...Array(cFN).fill({ cls: "c-fn", title: "Âm tính giả (B ∩ D̄)" }),
+          ...Array(cFP).fill({ cls: "c-fp", title: "Dương tính giả (B̄ ∩ D)" }),
+          ...Array(cTN).fill({ cls: "c-tn", title: "Âm tính thật (B̄ ∩ D̄)" })
+        ];
+
+        grid100.innerHTML = cells
+          .map((c) => `<div class="cell-100 ${c.cls}" title="${c.title}"></div>`)
+          .join("");
+
+        legendGrid.innerHTML = `
+          <div class="legend-item"><span class="dot c-tp"></span><span>Dương thật: <strong>${cTP}</strong> ô</span></div>
+          <div class="legend-item"><span class="dot c-fp"></span><span>Dương giả: <strong>${cFP}</strong> ô</span></div>
+          <div class="legend-item"><span class="dot c-fn"></span><span>Âm giả: <strong>${cFN}</strong> ô</span></div>
+          <div class="legend-item"><span class="dot c-tn"></span><span>Âm thật: <strong>${cTN}</strong> ô</span></div>
+        `;
+      }
+
+      function updateAll() {
+        const pb = Number(slPB.value) / 100;
+        const pnb = +(1 - pb).toFixed(2);
+        const pdb = Number(slPDB.value) / 100;
+        const pdnb = Number(slPDnB.value) / 100;
+
+        valPB.textContent = `${slPB.value}%`;
+        valPDB.textContent = `${slPDB.value}%`;
+        valPDnB.textContent = `${slPDnB.value}%`;
+
+        const tp = pb * pdb;
+        const fn = pb * (1 - pdb);
+        const fp = pnb * pdnb;
+        const tn = pnb * (1 - pdnb);
+        const pD = tp + fp;
+        const bayes = pD > 0 ? tp / pD : 0;
+        currentBayesPct = bayes * 100;
+
+        renderTree(pb, pnb, pdb, pdnb, tp, fn, fp, tn);
+        renderGrid100(tp, fn, fp, tn);
+
+        formulaNumbers.innerHTML = `
+          = <span class="frac">
+              <span class="frac-num hl-tp">${tp.toFixed(4)}</span>
+              <span class="frac-den"><span class="hl-tp">${tp.toFixed(4)}</span> + <span class="hl-fp">${fp.toFixed(4)}</span></span>
+            </span>
+          ≈ <strong>${bayes.toFixed(4)}</strong>
+        `;
+        bayesResult.textContent = `${currentBayesPct.toFixed(2)}%`;
+
+        bayesInsight.innerHTML =
+          currentBayesPct < 50
+            ? `💡 <strong>Nghịch lý thú vị:</strong> Dù xét nghiệm có độ nhạy ${(pdb * 100).toFixed(0)}%, nhưng vì tỉ lệ mắc bệnh P(B) thấp nên số ca dương tính giả (màu vàng) vẫn nhiều hơn số ca dương tính thật (màu đỏ)!`
+            : `💡 Khi tỉ lệ mắc bệnh P(B) đủ lớn hoặc tỉ lệ dương tính giả rất thấp, kết quả dương tính có độ tin cậy cao (${currentBayesPct.toFixed(1)}%).`;
+
+        feedback.textContent = "";
+        ansInput.value = "";
+        refreshHints(pb, pdb, pdnb, tp, fp, currentBayesPct);
+      }
+
+      // Ẩn / hiện công thức để học sinh tự luyện
+      btnToggleLive.addEventListener("click", () => {
+        isLiveHidden = !isLiveHidden;
+        liveArea.style.display = isLiveHidden ? "none" : "block";
+        btnToggleLive.textContent = isLiveHidden ? "👁️ Hiện lại lời giải" : "👁️ Ẩn kết quả để tự tính";
+      });
+
+      // Kiểm tra đáp số học sinh nhập
+      btnCheck.addEventListener("click", () => {
+        const userVal = parseFloat(ansInput.value);
+        if (isNaN(userVal)) {
+          feedback.className = "feedback err";
+          feedback.textContent = "Vui lòng nhập một số (theo đơn vị %).";
+          return;
+        }
+        if (Math.abs(userVal - currentBayesPct) <= 0.25) {
+          feedback.className = "feedback ok";
+          feedback.textContent = `✅ Chính xác! Kết quả đúng là ${currentBayesPct.toFixed(2)}%.`;
+        } else {
+          feedback.className = "feedback err";
+          feedback.textContent = "❌ Chưa đúng. Hãy kiểm tra lại tỉ số (Ô Đỏ) / (Ô Đỏ + Ô Vàng) hoặc xem Gợi ý bên dưới.";
+        }
+      });
+
+      // Đổi đề ngẫu nhiên (Chống học vẹt)
+      document.getElementById("btn-random").addEventListener("click", () => {
+        slPB.value = Math.floor(Math.random() * 25) + 2;    // 2% - 26%
+        slPDB.value = Math.floor(Math.random() * 25) + 75;  // 75% - 99%
+        slPDnB.value = Math.floor(Math.random() * 18) + 2;  // 2% - 19%
+        updateAll();
+      });
+
+      [slPB, slPDB, slPDnB].forEach((el) => el.addEventListener("input", updateAll));
+      updateAll();
+    });
+  </script>
+</body>
+</html>

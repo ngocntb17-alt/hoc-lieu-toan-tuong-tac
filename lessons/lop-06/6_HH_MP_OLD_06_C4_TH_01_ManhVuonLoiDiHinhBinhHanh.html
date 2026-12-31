@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>06_C4_TH_01 • Mảnh vườn hình chữ nhật và lối đi hình bình hành • Cô Ngọc Toán trường Nguyễn Du</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --card-2: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #dbe3ee;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --ok: #15803d;
+    --ok-soft: #f0fdf4;
+    --err: #b91c1c;
+    --err-soft: #fef2f2;
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    --canvas-bg: #eef5ff;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --card: #111a2e;
+    --card-2: #17233b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #253451;
+    --primary: #60a5fa;
+    --primary-soft: #172554;
+    --accent: #2dd4bf;
+    --accent-soft: #134e4a;
+    --warn: #fbbf24;
+    --warn-soft: #451a03;
+    --ok: #4ade80;
+    --ok-soft: #052e16;
+    --err: #f87171;
+    --err-soft: #450a0a;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --canvas-bg: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-pill {
+    background: linear-gradient(135deg, #1d4ed8, #0f766e);
+    color: #fff; font-weight: 700; font-size: 12px;
+    padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .lesson-title {
+    font-size: 15px; font-weight: 700; line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    text-decoration: none; transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn.primary:hover { filter: brightness(1.06); color: #fff; }
+  .btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(340px, 44%) 1fr;
+    gap: 14px; padding: 14px;
+    max-width: 1540px; margin: 0 auto;
+    min-height: calc(100vh - 60px);
+  }
+  body.hide-solution main { grid-template-columns: 1fr; }
+  body.hide-solution .left-col { display: none; }
+
+  .left-col { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tag {
+    font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary);
+  }
+  .tag.teal { background: var(--accent-soft); color: var(--accent); }
+  .tag.amber { background: var(--warn-soft); color: var(--warn); }
+  .problem-text { font-size: 14.5px; line-height: 1.65; margin: 0; }
+
+  .check-box {
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border);
+  }
+  .check-label { font-size: 13px; font-weight: 700; margin-bottom: 7px; display: block; }
+  .check-row { display: flex; gap: 8px; }
+  .check-input {
+    flex: 1; padding: 9px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--card-2); color: var(--text);
+    font-size: 14px; font-weight: 600; outline: none;
+  }
+  .check-input:focus { border-color: var(--primary); }
+  .feedback {
+    margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+    font-size: 13px; line-height: 1.5; display: none;
+  }
+  .feedback.ok { display: block; background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+  .feedback.warn { display: block; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+  .feedback.err { display: block; background: var(--err-soft); color: var(--err); border: 1px solid var(--err); }
+
+  .sol-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .sol-title { font-size: 14.5px; font-weight: 700; margin: 0; }
+  .sol-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps-list { display: flex; flex-direction: column; gap: 8px; }
+  .step-item {
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 11px 13px; background: var(--card-2);
+    cursor: pointer; transition: all 0.16s ease; display: none;
+  }
+  .step-item.visible { display: block; }
+  .step-item.active {
+    border-color: var(--primary); background: var(--primary-soft);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+  .step-head { font-weight: 700; font-size: 13.5px; color: var(--primary); margin-bottom: 5px; }
+  .step-body { font-size: 13.8px; line-height: 1.65; }
+  .empty-hint {
+    font-size: 13px; color: var(--muted); font-style: italic;
+    padding: 8px 4px; margin: 0;
+  }
+
+  .right-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .stage-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 10px; flex: 1;
+  }
+  .toolbar-3d {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  #canvas-wrap {
+    position: relative; width: 100%; flex: 1; min-height: 440px;
+    border-radius: 12px; overflow: hidden;
+    background: var(--canvas-bg); border: 1px solid var(--border);
+    touch-action: none;
+  }
+  #canvas-wrap canvas {
+    display: block; width: 100%; height: 100%; touch-action: none;
+  }
+  .canvas-badge {
+    position: absolute; left: 10px; bottom: 10px; z-index: 5;
+    background: rgba(15, 23, 42, 0.72); color: #fff;
+    padding: 5px 10px; border-radius: 8px; font-size: 11.5px;
+    pointer-events: none; backdrop-filter: blur(4px);
+  }
+  .webgl-fallback {
+    display: none; position: absolute; inset: 0; z-index: 10;
+    background: var(--card); padding: 24px; text-align: center;
+    flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  }
+  .sliders-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 10px; padding: 6px 4px 2px;
+  }
+  .slider-item { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .slider-item label {
+    display: flex; justify-content: space-between; font-weight: 600; color: var(--muted);
+  }
+  .slider-item input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
+    .right-col { order: -1; }
+    #canvas-wrap { height: 370px; min-height: 370px; flex: none; }
+    .sliders-grid { grid-template-columns: repeat(2, 1fr); }
+    .lesson-title { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <span class="brand-pill">cô Ngọc Toán trường Nguyễn Du</span>
+    <span class="lesson-title">Toán 6 • Mảnh vườn hình chữ nhật &amp; lối đi hình bình hành</span>
+  </div>
+  <div class="header-actions">
+    <a class="btn" href="../../index.html">← Trang chủ</a>
+    <button class="btn" id="btn-toggle-sol" type="button">Ẩn lời giải</button>
+    <button class="btn" id="btn-theme" type="button">Chế độ Tối</button>
+    <button class="btn" id="btn-fullscreen" type="button">Trình chiếu</button>
+  </div>
+</header>
+
+<main>
+  <section class="left-col">
+    <div class="card">
+      <div class="tags">
+        <span class="tag">Toán 6 • GDPT 2018</span>
+        <span class="tag teal">Hình phẳng trực quan</span>
+        <span class="tag amber">Thông hiểu • Trả lời ngắn</span>
+        <span class="tag">06_C4_TH_01</span>
+      </div>
+      <p class="problem-text">
+        Một mảnh vườn hình chữ nhật $ABCD$ dài $12\text{ m}$, rộng $8\text{ m}$, ở giữa làm một lối đi hình bình hành $EFGH$ rộng $2\text{ m}$ ($EF = 2\text{ m}$) chạy dọc theo chiều rộng. Tính diện tích phần đất trồng cây còn lại (đơn vị $\text{m}^2$).
+      </p>
+
+      <div class="check-box">
+        <label class="check-label" for="ans-input">Tự kiểm tra đáp số của em ($\text{m}^2$):</label>
+        <div class="check-row">
+          <input id="ans-input" class="check-input" type="text" inputmode="decimal" placeholder="Nhập đáp số, ví dụ: 80">
+          <button id="btn-check" class="btn primary" type="button">Kiểm tra</button>
+        </div>
+        <div id="ans-feedback" class="feedback"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sol-header">
+        <h2 class="sol-title">Lời giải mở hé từng bước</h2>
+        <div class="sol-controls">
+          <button id="btn-next-step" class="btn primary" type="button">+ Mở Bước tiếp theo (0/4)</button>
+          <button id="btn-reset-steps" class="btn" type="button">Thu gọn (0/4)</button>
+          <button id="btn-all-steps" class="btn" type="button">Mở hết</button>
+        </div>
+      </div>
+      <p id="empty-hint" class="empty-hint">
+        Bấm <strong>+ Mở Bước tiếp theo</strong> để xem từng bước giải kết hợp xoay và tô sáng mô hình 3D.
+      </p>
+      <div class="steps-list" id="steps-list">
+        <div class="step-item" data-step="1">
+          <div class="step-head">Bước 1: Tính diện tích cả mảnh vườn hình chữ nhật $ABCD$</div>
+          <div class="step-body">
+            Mảnh vườn có chiều dài $AB = 12\text{ m}$ và chiều rộng $AD = 8\text{ m}$, nên diện tích toàn bộ mảnh vườn là:
+            $$S_{\text{vườn}} = 12 \times 8 = 96\ (\text{m}^2).$$
+          </div>
+        </div>
+        <div class="step-item" data-step="2">
+          <div class="step-head">Bước 2: Xác định đáy và chiều cao lối đi hình bình hành $EFGH$</div>
+          <div class="step-body">
+            Lối đi $EFGH$ là hình bình hành có cạnh đáy $EF = 2\text{ m}$ nằm trên cạnh $AB$. Vì lối đi chạy dọc hết chiều rộng mảnh vườn (giữa hai cạnh song song $AB$ và $CD$), chiều cao ứng với đáy $EF$ chính là đoạn $HF \perp AB$ có độ dài bằng chiều rộng mảnh vườn:
+            $$h = HF = AD = 8\text{ m}.$$
+            <em>Lưu ý tránh nhầm:</em> Chiều cao hình bình hành là đoạn vuông góc $8\text{ m}$, không phải độ dài cạnh xiên $EH \approx 8{,}25\text{ m}$.
+          </div>
+        </div>
+        <div class="step-item" data-step="3">
+          <div class="step-head">Bước 3: Tính diện tích lối đi hình bình hành $EFGH$</div>
+          <div class="step-body">
+            Áp dụng công thức diện tích hình bình hành $S = \text{đáy} \times \text{chiều cao}$:
+            $$S_{\text{lối đi}} = EF \times h = 2 \times 8 = 16\ (\text{m}^2).$$
+          </div>
+        </div>
+        <div class="step-item" data-step="4">
+          <div class="step-head">Bước 4: Tính diện tích phần đất trồng cây còn lại</div>
+          <div class="step-body">
+            Lấy diện tích cả mảnh vườn trừ đi diện tích lối đi:
+            $$S_{\text{trồng cây}} = S_{\text{vườn}} - S_{\text{lối đi}} = 96 - 16 = 80\ (\text{m}^2).$$
+            <em>Kiểm chứng trực quan trên mô hình 3D:</em> Phần đất bên trái $AEHD$ có diện tích $\frac{(4+6)\times 8}{2} = 40\text{ m}^2$ và phần bên phải $FBCG$ cũng có diện tích $40\text{ m}^2$, tổng là $40 + 40 = 80\text{ m}^2$.<br>
+            <strong>Đáp số: $80\text{ m}^2$.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right-col">
+    <div class="stage-card">
+      <div class="toolbar-3d">
+        <button class="btn active" data-view="iso" type="button">3D Chuẩn</button>
+        <button class="btn" data-view="top" type="button">Trên (Oxy)</button>
+        <button class="btn" data-view="side" type="button">Ngang (Oyz)</button>
+        <button class="btn" data-view="front" type="button">Trước (Oxz)</button>
+        <button class="btn" id="btn-autorotate" type="button">Tự xoay</button>
+        <button class="btn active" id="btn-labels" type="button">Nhãn đỉnh</button>
+        <button class="btn" id="btn-axes" type="button">Hệ trục Oxyz</button>
+      </div>
+      <div class="toolbar-3d" style="padding-top:2px;border-top:1px dashed var(--border);">
+        <button class="btn primary" id="btn-next-draw" type="button">+ Nét vẽ 3D (0/3)</button>
+        <button class="btn" id="btn-reset-draw" type="button">Chỉ hình đề bài (0/3)</button>
+        <button class="btn" id="btn-all-draw" type="button">Hiện đủ nét phụ</button>
+        <button class="btn active" id="btn-toggle-caption" type="button">Ẩn chú thích chữ</button>
+        <span id="draw-caption" style="font-size:12px;color:var(--muted);font-weight:600;">Đang hiện: Hình đề bài gốc (chưa mở lời giải)</span>
+      </div>
+
+      <div id="canvas-wrap">
+        <div class="canvas-badge">Kéo 1 ngón để xoay • Chụm 2 ngón để phóng to/thu nhỏ</div>
+        <div id="webgl-fallback" class="webgl-fallback">
+          <strong>Trình xem hiện tại đang tắt đồ họa 3D (WebGL)</strong>
+          <p style="margin:0;color:var(--muted);font-size:13.5px;max-width:340px;">
+            Em hãy bấm nút dấu ba chấm ở góc trên và chọn <strong>Mở bằng Chrome</strong> hoặc <strong>Mở bằng Safari</strong> để xoay mô hình 3D mượt nhất nhé!
+          </p>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <label><span>Cỡ nhãn đỉnh</span><span id="val-label">1.0x</span></label>
+          <input id="sl-label" type="range" min="0.6" max="1.6" step="0.1" value="1.0">
+        </div>
+        <div class="slider-item">
+          <label><span>Độ dày nét/cột</span><span id="val-thick">1.0x</span></label>
+          <input id="sl-thick" type="range" min="0.6" max="2.2" step="0.1" value="1.0">
+        </div>
+        <div class="slider-item">
+          <label><span>Tốc độ xoay</span><span id="val-speed">1.0x</span></label>
+          <input id="sl-speed" type="range" min="0.3" max="2.0" step="0.1" value="1.0">
+        </div>
+        <div class="slider-item">
+          <label><span>Độ mờ mặt phẳng</span><span id="val-opacity">65%</span></label>
+          <input id="sl-opacity" type="range" min="0.10" max="0.85" step="0.05" value="0.65">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Three.js Classic UMD (100% tương thích iOS Safari, Android Chrome, Zalo WebView) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  var DATA = {"answer": 80, "S_vuon": 96, "S_loi_di": 16, "S_trai": 40, "S_phai": 40, "points": {"A": [-6.0, 0.55, 4.0], "B": [6.0, 0.55, 4.0], "C": [6.0, 0.55, -4.0], "D": [-6.0, 0.55, -4.0], "E": [-2.0, 0.55, 4.0], "F": [0.0, 0.55, 4.0], "G": [2.0, 0.55, -4.0], "H": [0.0, 0.55, -4.0]}, "pointsGround": {"A": [-6.0, 0.0, 4.0], "B": [6.0, 0.0, 4.0], "C": [6.0, 0.0, -4.0], "D": [-6.0, 0.0, -4.0], "E": [-2.0, 0.0, 4.0], "F": [0.0, 0.0, 4.0], "G": [2.0, 0.0, -4.0], "H": [0.0, 0.0, -4.0]}};
+
+  // Render KaTeX khi san sang
+  function renderMath() {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(renderMath, 150);
+    }
+  }
+  renderMath();
+
+  // Fallback CDN neu jsdelivr bi chan
+  function ensureThree(callback) {
+    if (window.THREE && window.THREE.OrbitControls) {
+      callback();
+      return;
+    }
+    var s1 = document.createElement('script');
+    s1.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    s1.onload = function () {
+      var s2 = document.createElement('script');
+      s2.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js';
+      s2.onload = callback;
+      s2.onerror = showWebGLFallback;
+      document.head.appendChild(s2);
+    };
+    s1.onerror = showWebGLFallback;
+    document.head.appendChild(s1);
+  }
+
+  function showWebGLFallback() {
+    var fb = document.getElementById('webgl-fallback');
+    if (fb) fb.style.display = 'flex';
+  }
+
+  // Tu viet ham ve hinh chu nhat bo goc (khong dung ctx.roundRect de chay tot tren iOS cu)
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // Logic tu kiem tra dap so
+  var ansInput = document.getElementById('ans-input');
+  var ansFeedback = document.getElementById('ans-feedback');
+  function checkAnswer() {
+    var raw = (ansInput.value || '').trim().toLowerCase()
+      .replace(/m2|m²|mét vuông|met vuong/g, '')
+      .replace(/,/g, '.')
+      .trim();
+    var val = parseFloat(raw);
+    ansFeedback.className = 'feedback';
+    if (isNaN(val)) {
+      ansFeedback.className = 'feedback err';
+      ansFeedback.textContent = 'Em hãy nhập một số (ví dụ: 80) rồi bấm Kiểm tra nhé.';
+      return;
+    }
+    if (Math.abs(val - DATA.answer) < 0.01) {
+      ansFeedback.className = 'feedback ok';
+      ansFeedback.textContent = 'Chính xác tuyệt đối! Diện tích phần đất trồng cây còn lại là 80 m² (96 - 16 = 80).';
+    } else if (Math.abs(val - DATA.S_vuon) < 0.01) {
+      ansFeedback.className = 'feedback warn';
+      ansFeedback.textContent = 'Gần đúng rồi! 96 m² mới là diện tích cả mảnh vườn. Em nhớ trừ đi diện tích lối đi hình bình hành (2 × 8 = 16 m²) nhé.';
+    } else if (Math.abs(val - DATA.S_loi_di) < 0.01) {
+      ansFeedback.className = 'feedback warn';
+      ansFeedback.textContent = '16 m² là diện tích của lối đi hình bình hành. Đề bài hỏi phần đất trồng cây còn lại nhé!';
+    } else {
+      ansFeedback.className = 'feedback err';
+      ansFeedback.textContent = 'Chưa đúng rồi! Gợi ý: Tính diện tích cả vườn hình chữ nhật (12 × 8), rồi trừ diện tích lối đi hình bình hành (đáy 2 m, chiều cao 8 m).';
+    }
+  }
+  document.getElementById('btn-check').addEventListener('click', checkAnswer);
+  ansInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  // Logic mo he tung buoc
+  var TOTAL_STEPS = 4;
+  var revealedCount = 0;
+  var activeStep = 0;
+  var stepEls = document.querySelectorAll('.step-item');
+  var btnNext = document.getElementById('btn-next-step');
+  var btnReset = document.getElementById('btn-reset-steps');
+  var btnAll = document.getElementById('btn-all-steps');
+  var emptyHint = document.getElementById('empty-hint');
+  var onStepChanged = function () {};
+
+  function updateStepsUI() {
+    emptyHint.style.display = revealedCount === 0 ? 'block' : 'none';
+    for (var i = 0; i < stepEls.length; i++) {
+      var sNum = i + 1;
+      stepEls[i].classList.toggle('visible', sNum <= revealedCount);
+      stepEls[i].classList.toggle('active', sNum === activeStep);
+    }
+    btnNext.textContent = revealedCount < TOTAL_STEPS
+      ? '+ Mở Bước tiếp theo (' + revealedCount + '/' + TOTAL_STEPS + ')'
+      : 'Đã mở hết (' + TOTAL_STEPS + '/' + TOTAL_STEPS + ')';
+    btnReset.textContent = 'Thu gọn (0/' + TOTAL_STEPS + ')';
+    onStepChanged(activeStep);
+  }
+
+  btnNext.addEventListener('click', function () {
+    if (revealedCount < TOTAL_STEPS) {
+      revealedCount++;
+      activeStep = revealedCount;
+      updateStepsUI();
+    }
+  });
+  btnReset.addEventListener('click', function () {
+    revealedCount = 0;
+    activeStep = 0;
+    updateStepsUI();
+  });
+  btnAll.addEventListener('click', function () {
+    revealedCount = TOTAL_STEPS;
+    activeStep = TOTAL_STEPS;
+    updateStepsUI();
+  });
+  for (var idx = 0; idx < stepEls.length; idx++) {
+    (function (el) {
+      el.addEventListener('click', function () {
+        activeStep = parseInt(el.getAttribute('data-step'), 10);
+        updateStepsUI();
+      });
+    })(stepEls[idx]);
+  }
+
+  // Header controls: An/Hien loi giai, Sang/Toi, Trinh chieu
+  var btnToggleSol = document.getElementById('btn-toggle-sol');
+  btnToggleSol.addEventListener('click', function () {
+    var hidden = document.body.classList.toggle('hide-solution');
+    btnToggleSol.textContent = hidden ? 'Hiện lời giải' : 'Ẩn lời giải';
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+  });
+
+  var btnFullscreen = document.getElementById('btn-fullscreen');
+  btnFullscreen.addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      }
+      btnFullscreen.textContent = 'Thoát trình chiếu';
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+      btnFullscreen.textContent = 'Trình chiếu';
+    }
+  });
+
+  // Khoi tao 3D Three.js
+  ensureThree(function init3D() {
+    var wrap = document.getElementById('canvas-wrap');
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    } catch (e) {
+      showWebGLFallback();
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    wrap.appendChild(renderer.domElement);
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef5ff);
+
+    var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
+    camera.position.set(11.5, 10.5, 13.5);
+
+    var controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.target.set(0, 0.3, 0);
+    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    controls.minDistance = 5;
+    controls.maxDistance = 35;
+
+    // Anh sang
+    var hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.85);
+    scene.add(hemiLight);
+    var dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(10, 18, 12);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    // Luoi nen
+    var gridHelper = new THREE.GridHelper(22, 22, 0x94a3b8, 0xcbd5e1);
+    gridHelper.position.y = -0.02;
+    scene.add(gridHelper);
+
+    // He truc Oxyz (bat/tat duoc)
+    var axesGroup = new THREE.Group();
+    axesGroup.visible = false;
+    var origin3D = new THREE.Vector3(-6, 0.05, 4); // diem A(0,0,0)
+    function makeAxisArrow(dir, len, hex) {
+      return new THREE.ArrowHelper(dir, origin3D, len, hex, 0.45, 0.25);
+    }
+    axesGroup.add(makeAxisArrow(new THREE.Vector3(1, 0, 0), 13.8, 0xef4444));   // Ox
+    axesGroup.add(makeAxisArrow(new THREE.Vector3(0, 0, -1), 9.8, 0x22c55e));   // Oy
+    axesGroup.add(makeAxisArrow(new THREE.Vector3(0, 1, 0), 5.0, 0x3b82f6));    // Oz
+    scene.add(axesGroup);
+
+    // Mang luu cac doi tuong co the tinh chinh bang thanh truot
+    var thicknessCylinders = [];
+    var transparentMaterials = [];
+    var labelSprites = [];
+
+    // Ham tao khoi luong dat / loi di 3D tu da giac 2D (trong toa do x_toan, y_toan)
+    function createExtrudedPoly(pts2D, height, colorHex, opacityVal, isTransparent) {
+      var shape = new THREE.Shape();
+      for (var i = 0; i < pts2D.length; i++) {
+        var x = pts2D[i][0] - 6;
+        var y = pts2D[i][1] - 4;
+        if (i === 0) shape.moveTo(x, y);
+        else shape.lineTo(x, y);
+      }
+      shape.closePath();
+      var geom = new THREE.ExtrudeGeometry(shape, {
+        depth: height,
+        bevelEnabled: false
+      });
+      // Xoay de extrude huong len truc +Y cua Three.js, dong bo to_three(x,y,z) = (x-6, z, -(y-4))
+      geom.rotateX(-Math.PI / 2);
+      var mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.72,
+        metalness: 0.05,
+        transparent: true,
+        opacity: opacityVal,
+        side: THREE.DoubleSide,
+        depthWrite: !isTransparent
+      });
+      if (isTransparent) transparentMaterials.push(mat);
+      var mesh = new THREE.Mesh(geom, mat);
+      mesh.receiveShadow = true;
+      mesh.castShadow = true;
+      return mesh;
+    }
+
+    // 1. Hai luong dat trong cay AEHD (trai) va FBCG (phai) cao 0.55m
+    var leftBed = createExtrudedPoly([[0,0],[4,0],[6,8],[0,8]], 0.55, 0x4ade80, 0.88, false);
+    var rightBed = createExtrudedPoly([[6,0],[12,0],[12,8],[8,8]], 0.55, 0x4ade80, 0.88, false);
+    scene.add(leftBed);
+    scene.add(rightBed);
+
+    // 2. Loi di hinh binh hanh EFGH cao 0.22m (mau da lat am ap)
+    var pathMesh = createExtrudedPoly([[4,0],[6,0],[8,8],[6,8]], 0.22, 0xe2e8f0, 0.94, false);
+    scene.add(pathMesh);
+
+    // 3. Lop phu mat phang mo (dieu khien bang thanh truot Do mo mat phang & highlight theo buoc)
+    var gardenOverlay = createExtrudedPoly([[0,0],[12,0],[12,8],[0,8]], 0.04, 0x3b82f6, 0.35, true);
+    gardenOverlay.position.y = 0.58;
+    gardenOverlay.visible = false;
+    scene.add(gardenOverlay);
+
+    var pathOverlay = createExtrudedPoly([[4,0],[6,0],[8,8],[6,8]], 0.06, 0xf59e0b, 0.65, true);
+    pathOverlay.position.y = 0.24;
+    pathOverlay.visible = false;
+    scene.add(pathOverlay);
+
+    var plantOverlayL = createExtrudedPoly([[0,0],[4,0],[6,8],[0,8]], 0.05, 0x16a34a, 0.65, true);
+    plantOverlayL.position.y = 0.57;
+    plantOverlayL.visible = false;
+    scene.add(plantOverlayL);
+
+    var plantOverlayR = createExtrudedPoly([[6,0],[12,0],[12,8],[8,8]], 0.05, 0x16a34a, 0.65, true);
+    plantOverlayR.position.y = 0.57;
+    plantOverlayR.visible = false;
+    scene.add(plantOverlayR);
+
+    // 4. Cay xanh mini truc quan cho hoc sinh lop 6 tren 2 luong dat
+    function addMiniTree(xMath, yMath, scale) {
+      var g = new THREE.Group();
+      var trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.08 * scale, 0.11 * scale, 0.65 * scale, 8),
+        new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.9 })
+      );
+      trunk.position.y = 0.32 * scale;
+      var crown = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45 * scale, 1.05 * scale, 9),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 })
+      );
+      crown.position.y = 0.95 * scale;
+      g.add(trunk);
+      g.add(crown);
+      g.position.set(xMath - 6, 0.55, -(yMath - 4));
+      scene.add(g);
+    }
+    var treeCoords = [
+      [1.3, 1.5, 0.9], [2.4, 4.2, 1.05], [1.6, 6.6, 0.85], [3.6, 6.4, 0.95],
+      [8.2, 1.6, 0.95], [10.4, 1.8, 0.9], [9.6, 4.4, 1.05], [10.6, 6.7, 0.85]
+    ];
+    for (var ti = 0; ti < treeCoords.length; ti++) {
+      addMiniTree(treeCoords[ti][0], treeCoords[ti][1], treeCoords[ti][2]);
+    }
+
+    // 5. Ham tao thanh/canh 3D bang CylinderGeometry (scale X, Z giu nguyen chieu dai)
+    function makeRod(p1Arr, p2Arr, radius, colorHex) {
+      var p1 = new THREE.Vector3(p1Arr[0], p1Arr[1], p1Arr[2]);
+      var p2 = new THREE.Vector3(p2Arr[0], p2Arr[1], p2Arr[2]);
+      var dist = p1.distanceTo(p2);
+      var geom = new THREE.CylinderGeometry(radius, radius, dist, 12);
+      var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 });
+      var mesh = new THREE.Mesh(geom, mat);
+      mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        p2.clone().sub(p1).normalize()
+      );
+      thicknessCylinders.push(mesh);
+      return mesh;
+    }
+
+    var P = DATA.points;
+    // Khung vien manh vuon ABCD
+    var gardenFrame = new THREE.Group();
+    gardenFrame.add(makeRod(P.A, P.B, 0.055, 0x1d4ed8));
+    gardenFrame.add(makeRod(P.B, P.C, 0.055, 0x1d4ed8));
+    gardenFrame.add(makeRod(P.C, P.D, 0.055, 0x1d4ed8));
+    gardenFrame.add(makeRod(P.D, P.A, 0.055, 0x1d4ed8));
+    scene.add(gardenFrame);
+
+    // Khung vien loi di hinh binh hanh EFGH
+    var pathFrame = new THREE.Group();
+    pathFrame.add(makeRod(P.E, P.F, 0.065, 0xd97706));
+    pathFrame.add(makeRod(P.F, P.G, 0.065, 0xd97706));
+    pathFrame.add(makeRod(P.G, P.H, 0.065, 0xd97706));
+    pathFrame.add(makeRod(P.H, P.E, 0.065, 0xd97706));
+    scene.add(pathFrame);
+
+    // Duong cao HF = 8m (vuong goc voi AB tai F) + ky hieu goc vuong tai F (ho tro ve dan tu tu)
+    var heightGroup = new THREE.Group();
+    var pH_high = [P.H[0], 0.62, P.H[2]];
+    var pF_high = [P.F[0], 0.62, P.F[2]];
+    var heightRod = makeRod(pH_high, pF_high, 0.075, 0xef4444);
+    heightRod.userData.pStart = new THREE.Vector3(pH_high[0], pH_high[1], pH_high[2]);
+    heightRod.userData.pEnd = new THREE.Vector3(pF_high[0], pF_high[1], pF_high[2]);
+    heightGroup.add(heightRod);
+    // Ky hieu goc vuong tai F
+    var sq1 = [P.F[0] - 0.55, 0.62, P.F[2]];
+    var sq2 = [P.F[0] - 0.55, 0.62, P.F[2] - 0.55];
+    var sq3 = [P.F[0], 0.62, P.F[2] - 0.55];
+    var sqRod1 = makeRod(sq1, sq2, 0.045, 0xef4444);
+    sqRod1.userData.pStart = new THREE.Vector3(sq1[0], sq1[1], sq1[2]);
+    sqRod1.userData.pEnd = new THREE.Vector3(sq2[0], sq2[1], sq2[2]);
+    var sqRod2 = makeRod(sq2, sq3, 0.045, 0xef4444);
+    sqRod2.userData.pStart = new THREE.Vector3(sq2[0], sq2[1], sq2[2]);
+    sqRod2.userData.pEnd = new THREE.Vector3(sq3[0], sq3[1], sq3[2]);
+    heightGroup.add(sqRod1);
+    heightGroup.add(sqRod2);
+    heightGroup.visible = false;
+    scene.add(heightGroup);
+
+    var currentThickFactor = 1.0;
+    var currentPlaneOpacity = 0.65;
+    var drawAnims = [];
+
+    function setRodProgress(rod, progress) {
+      var p = Math.max(0.001, Math.min(1, progress));
+      rod.scale.set(currentThickFactor, p, currentThickFactor);
+      var s = rod.userData.pStart;
+      var e = rod.userData.pEnd;
+      rod.position.set(
+        s.x + (e.x - s.x) * (p * 0.5),
+        s.y + (e.y - s.y) * (p * 0.5),
+        s.z + (e.z - s.z) * (p * 0.5)
+      );
+    }
+
+    function startDrawAnim(durationMs, delayMs, onUpdate) {
+      drawAnims.push({
+        start: performance.now() + (delayMs || 0),
+        duration: durationMs,
+        onUpdate: onUpdate
+      });
+    }
+
+    // 6. Tao nhan dinh & nhan kich thuoc bang Canvas Sprite (khong dung roundRect)
+    var labelsGroup = new THREE.Group();
+    scene.add(labelsGroup);
+
+    function createTextSprite(text, bgColor, textColor, scaleFactor) {
+      var canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 96;
+      var ctx = canvas.getContext('2d');
+      ctx.font = 'bold 40px Segoe UI, Arial, sans-serif';
+      var tw = ctx.measureText(text).width;
+      var boxW = Math.min(244, Math.max(82, tw + 34));
+      var boxH = 66;
+      var bx = (256 - boxW) / 2;
+      var by = (96 - boxH) / 2;
+
+      ctx.fillStyle = bgColor;
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 128, 50);
+
+      var tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      var sp = new THREE.Sprite(mat);
+      var baseW = 1.9 * (scaleFactor || 1);
+      var baseH = 0.72 * (scaleFactor || 1);
+      sp.scale.set(baseW, baseH, 1);
+      sp.userData = { baseW: baseW, baseH: baseH };
+      labelSprites.push(sp);
+      return sp;
+    }
+
+    var vertexList = [
+      ['A', P.A, '#1d4ed8'], ['B', P.B, '#1d4ed8'], ['C', P.C, '#1d4ed8'], ['D', P.D, '#1d4ed8'],
+      ['E', P.E, '#d97706'], ['F', P.F, '#d97706'], ['G', P.G, '#d97706'], ['H', P.H, '#d97706']
+    ];
+    for (var vi = 0; vi < vertexList.length; vi++) {
+      var v = vertexList[vi];
+      var sp = createTextSprite(v[0], v[2], '#ffffff', 0.82);
+      sp.position.set(v[1][0], v[1][1] + 0.55, v[1][2]);
+      labelsGroup.add(sp);
+    }
+
+    // Nhan kich thuoc truc quan (12 m, 8 m, 2 m, h = 8 m)
+    var dimLabels = [
+      ['12 m', [0, 0.45, 4.75], '#0f172a', 1.0],
+      ['8 m', [-6.85, 0.45, 0], '#0f172a', 0.95],
+      ['EF = 2 m', [-1.0, 0.95, 4.55], '#b45309', 1.05]
+    ];
+    for (var di = 0; di < dimLabels.length; di++) {
+      var dl = dimLabels[di];
+      var dsp = createTextSprite(dl[0], dl[2], '#ffffff', dl[3]);
+      dsp.position.set(dl[1][0], dl[1][1], dl[1][2]);
+      labelsGroup.add(dsp);
+    }
+    var heightLabelSprite = createTextSprite('h = 8 m', '#dc2626', '#ffffff', 1.05);
+    heightLabelSprite.position.set(0.85, 1.05, 0.0);
+    heightLabelSprite.visible = false;
+    labelsGroup.add(heightLabelSprite);
+
+    // Camera transition muot
+    var targetCamPos = null;
+    var targetLookAt = null;
+    function moveCamera(pos, look) {
+      targetCamPos = new THREE.Vector3(pos[0], pos[1], pos[2]);
+      targetLookAt = new THREE.Vector3(look[0], look[1], look[2]);
+    }
+
+    var VIEWS = {
+      iso:   { pos: [11.5, 10.5, 13.5], look: [0, 0.3, 0] },
+      top:   { pos: [0, 17.5, 0.01],    look: [0, 0, 0] },
+      side:  { pos: [16.5, 4.2, 0],     look: [0, 0.4, 0] },
+      front: { pos: [0, 4.5, 16.5],     look: [0, 0.4, 0] }
+    };
+
+    var viewBtns = document.querySelectorAll('[data-view]');
+    for (var bi = 0; bi < viewBtns.length; bi++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          for (var j = 0; j < viewBtns.length; j++) viewBtns[j].classList.remove('active');
+          btn.classList.add('active');
+          var v = VIEWS[btn.getAttribute('data-view')];
+          if (v) moveCamera(v.pos, v.look);
+        });
+      })(viewBtns[bi]);
+    }
+
+    // He thong Net ve 3D tung buoc DOC LAP (khong mo chu loi giai)
+    var TOTAL_DRAW_STAGES = 3;
+    var drawStage = 0;
+    var btnNextDraw = document.getElementById('btn-next-draw');
+    var btnResetDraw = document.getElementById('btn-reset-draw');
+    var btnAllDraw = document.getElementById('btn-all-draw');
+    var drawCaption = document.getElementById('draw-caption');
+
+    var DRAW_CAPTIONS = [
+      'Đang hiện: Hình đề bài gốc (chưa mở lời giải)',
+      'Nét 1/3: Tô sáng toàn bộ mảnh vườn chữ nhật ABCD (12 m × 8 m)',
+      'Nét 2/3: Dựng đường cao HF ⊥ AB (h = 8 m) & tô sáng lối đi EFGH',
+      'Nét 3/3: Tô sáng 2 phần đất trồng cây còn lại AEHD & FBCG'
+    ];
+
+    var showCaption = true;
+    var btnToggleCaption = document.getElementById('btn-toggle-caption');
+    btnToggleCaption.addEventListener('click', function () {
+      showCaption = !showCaption;
+      drawCaption.style.display = showCaption ? 'inline' : 'none';
+      btnToggleCaption.textContent = showCaption ? 'Ẩn chú thích chữ' : 'Hiện chú thích chữ';
+      btnToggleCaption.classList.toggle('active', showCaption);
+    });
+
+    function applyDrawStage(stage, shouldMoveCam, animateNew) {
+      var prevStage = drawStage;
+      drawStage = Math.max(0, Math.min(TOTAL_DRAW_STAGES, stage));
+      drawAnims = [];
+
+      // Khoi tao trang thai cac lop theo drawStage
+      gardenOverlay.visible = (drawStage === 1);
+      heightGroup.visible = (drawStage >= 2);
+      heightLabelSprite.visible = (drawStage >= 2);
+      pathOverlay.visible = (drawStage >= 2);
+      plantOverlayL.visible = (drawStage >= 3);
+      plantOverlayR.visible = (drawStage >= 3);
+
+      // Dat gia tri mac dinh day du truoc khi chay animation (neu co)
+      gardenOverlay.material.opacity = currentPlaneOpacity;
+      pathOverlay.material.opacity = currentPlaneOpacity;
+      plantOverlayL.material.opacity = currentPlaneOpacity;
+      plantOverlayR.material.opacity = currentPlaneOpacity;
+      setRodProgress(heightRod, 1);
+      setRodProgress(sqRod1, 1);
+      setRodProgress(sqRod2, 1);
+      heightLabelSprite.material.opacity = 1;
+
+      if (animateNew && drawStage > prevStage) {
+        if (drawStage === 1) {
+          gardenOverlay.material.opacity = 0;
+          startDrawAnim(650, 0, function (t) {
+            gardenOverlay.material.opacity = currentPlaneOpacity * t;
+          });
+        } else if (drawStage === 2) {
+          // Chay tu tu duong cao HF tu H ha xuong F, sau do ve goc vuong va hien loi di
+          setRodProgress(heightRod, 0.001);
+          setRodProgress(sqRod1, 0.001);
+          setRodProgress(sqRod2, 0.001);
+          sqRod1.visible = false;
+          sqRod2.visible = false;
+          heightLabelSprite.material.opacity = 0;
+          pathOverlay.material.opacity = 0;
+
+          startDrawAnim(850, 0, function (t) {
+            setRodProgress(heightRod, t);
+          });
+          startDrawAnim(260, 820, function (t) {
+            sqRod1.visible = true;
+            setRodProgress(sqRod1, t);
+          });
+          startDrawAnim(260, 1040, function (t) {
+            sqRod2.visible = true;
+            setRodProgress(sqRod2, t);
+          });
+          startDrawAnim(550, 700, function (t) {
+            heightLabelSprite.material.opacity = t;
+            pathOverlay.material.opacity = currentPlaneOpacity * t;
+          });
+        } else if (drawStage === 3) {
+          if (prevStage < 2) {
+            // Neu bam thang "Hien du net phu" tu 0 -> 3: ve nhanh duong cao roi to 2 luong dat
+            setRodProgress(heightRod, 0.001);
+            sqRod1.visible = true;
+            sqRod2.visible = true;
+            startDrawAnim(600, 0, function (t) { setRodProgress(heightRod, t); });
+          }
+          plantOverlayL.material.opacity = 0;
+          plantOverlayR.material.opacity = 0;
+          startDrawAnim(550, prevStage < 2 ? 450 : 0, function (t) {
+            plantOverlayL.material.opacity = currentPlaneOpacity * t;
+          });
+          startDrawAnim(550, prevStage < 2 ? 750 : 280, function (t) {
+            plantOverlayR.material.opacity = currentPlaneOpacity * t;
+          });
+        }
+      } else {
+        sqRod1.visible = true;
+        sqRod2.visible = true;
+      }
+
+      btnNextDraw.textContent = drawStage < TOTAL_DRAW_STAGES
+        ? '+ Nét vẽ 3D (' + drawStage + '/' + TOTAL_DRAW_STAGES + ')'
+        : 'Đã hiện đủ nét (' + TOTAL_DRAW_STAGES + '/' + TOTAL_DRAW_STAGES + ')';
+      drawCaption.textContent = DRAW_CAPTIONS[drawStage];
+
+      if (shouldMoveCam) {
+        if (drawStage === 0) moveCamera([11.5, 10.5, 13.5], [0, 0.3, 0]);
+        else if (drawStage === 1) moveCamera([10, 12.5, 12], [0, 0.2, 0]);
+        else if (drawStage === 2) moveCamera([3.5, 11.5, 9.5], [0, 0.3, 0]);
+        else if (drawStage === 3) moveCamera([11.5, 10.5, 13.5], [0, 0.3, 0]);
+      }
+    }
+
+    btnNextDraw.addEventListener('click', function () {
+      if (drawStage < TOTAL_DRAW_STAGES) {
+        applyDrawStage(drawStage + 1, true, true);
+      }
+    });
+    btnResetDraw.addEventListener('click', function () {
+      applyDrawStage(0, true);
+    });
+    btnAllDraw.addEventListener('click', function () {
+      applyDrawStage(TOTAL_DRAW_STAGES, true, true);
+    });
+
+    // Dong bo Highlight 3D & Camera khi bam tung buoc loi giai (khong nguoc lai)
+    onStepChanged = function (step) {
+      if (step === 0) applyDrawStage(0, false);
+      else if (step === 1) applyDrawStage(1, true, true);
+      else if (step === 2) applyDrawStage(2, true, true);
+      else if (step === 3) {
+        applyDrawStage(2, false);
+        moveCamera([0, 15.5, 4.5], [0, 0.2, 0]);
+      } else if (step === 4) applyDrawStage(3, true, true);
+    };
+
+    // Nut Tu xoay, Nhan dinh, He truc Oxyz
+    var autoRotate = false;
+    var rotateSpeed = 1.0;
+    var btnAuto = document.getElementById('btn-autorotate');
+    btnAuto.addEventListener('click', function () {
+      autoRotate = !autoRotate;
+      controls.autoRotate = autoRotate;
+      controls.autoRotateSpeed = 1.8 * rotateSpeed;
+      btnAuto.classList.toggle('active', autoRotate);
+    });
+
+    var btnLabels = document.getElementById('btn-labels');
+    btnLabels.addEventListener('click', function () {
+      labelsGroup.visible = !labelsGroup.visible;
+      btnLabels.classList.toggle('active', labelsGroup.visible);
+    });
+
+    var btnAxes = document.getElementById('btn-axes');
+    btnAxes.addEventListener('click', function () {
+      axesGroup.visible = !axesGroup.visible;
+      btnAxes.classList.toggle('active', axesGroup.visible);
+    });
+
+    // 4 thanh truot tinh chinh 3D truc tiep
+    document.getElementById('sl-label').addEventListener('input', function (e) {
+      var f = parseFloat(e.target.value);
+      document.getElementById('val-label').textContent = f.toFixed(1) + 'x';
+      for (var i = 0; i < labelSprites.length; i++) {
+        var sp = labelSprites[i];
+        sp.scale.set(sp.userData.baseW * f, sp.userData.baseH * f, 1);
+      }
+    });
+
+    document.getElementById('sl-thick').addEventListener('input', function (e) {
+      var f = parseFloat(e.target.value);
+      currentThickFactor = f;
+      document.getElementById('val-thick').textContent = f.toFixed(1) + 'x';
+      for (var i = 0; i < thicknessCylinders.length; i++) {
+        var curY = thicknessCylinders[i].scale.y;
+        thicknessCylinders[i].scale.set(f, curY, f);
+      }
+    });
+
+    document.getElementById('sl-speed').addEventListener('input', function (e) {
+      rotateSpeed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = rotateSpeed.toFixed(1) + 'x';
+      controls.autoRotateSpeed = 1.8 * rotateSpeed;
+      controls.rotateSpeed = 0.85 * rotateSpeed;
+    });
+
+    document.getElementById('sl-opacity').addEventListener('input', function (e) {
+      var op = parseFloat(e.target.value);
+      currentPlaneOpacity = op;
+      document.getElementById('val-opacity').textContent = Math.round(op * 100) + '%';
+      for (var i = 0; i < transparentMaterials.length; i++) {
+        transparentMaterials[i].opacity = op;
+      }
+    });
+
+    // Che do Sang / Toi dong bo ca CSS lan 3D
+    var btnTheme = document.getElementById('btn-theme');
+    btnTheme.addEventListener('click', function () {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      btnTheme.textContent = next === 'dark' ? 'Chế độ Sáng' : 'Chế độ Tối';
+      scene.background = new THREE.Color(next === 'dark' ? 0x0f172a : 0xeef5ff);
+      scene.remove(gridHelper);
+      gridHelper = new THREE.GridHelper(
+        22, 22,
+        next === 'dark' ? 0x334155 : 0x94a3b8,
+        next === 'dark' ? 0x1e293b : 0xcbd5e1
+      );
+      gridHelper.position.y = -0.02;
+      scene.add(gridHelper);
+    });
+
+    // Resize responsive
+    window.addEventListener('resize', function () {
+      var w = wrap.clientWidth;
+      var h = wrap.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    });
+
+    // Vong lap render
+    function animate() {
+      requestAnimationFrame(animate);
+      if (drawAnims.length > 0) {
+        var now = performance.now();
+        var remain = [];
+        for (var ai = 0; ai < drawAnims.length; ai++) {
+          var a = drawAnims[ai];
+          if (now < a.start) {
+            remain.push(a);
+          } else {
+            var rawT = Math.min(1, (now - a.start) / a.duration);
+            var easeT = 1 - Math.pow(1 - rawT, 3); // easeOutCubic muot ma
+            a.onUpdate(easeT);
+            if (rawT < 1) remain.push(a);
+          }
+        }
+        drawAnims = remain;
+      }
+      if (targetCamPos && targetLookAt) {
+        camera.position.lerp(targetCamPos, 0.1);
+        controls.target.lerp(targetLookAt, 0.1);
+        if (camera.position.distanceTo(targetCamPos) < 0.08) {
+          targetCamPos = null;
+          targetLookAt = null;
+        }
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  });
+})();
+</script>
+</body>
+</html>

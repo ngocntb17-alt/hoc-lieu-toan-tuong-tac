@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-projector="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học liệu Toán Tương tác</title>
+  <link rel="stylesheet" href="shared/core.css" />
+</head>
+<body>
+  <header class="hltt-navbar">
+    <div class="hltt-brand">
+      <div>
+        <h1>📐 Học liệu Toán Tương tác</h1>
+        <div class="subtitle">Cô Ngọc Toán • Trường THPT Nguyễn Du (Khối 5 – 12)</div>
+      </div>
+    </div>
+    <div class="hltt-tools">
+      <button id="btn-projector" class="btn" type="button">📽️ Máy chiếu</button>
+      <button id="btn-theme" class="btn" type="button">🌙 Nền tối</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filter-panel" aria-label="Bộ lọc học liệu">
+      <input
+        id="search-input"
+        class="search-box"
+        type="search"
+        placeholder="🔍 Tìm nhanh bài học (ví dụ: Bayes, tham số m, hình chóp, cấp tỉnh, VMO...)"
+      />
+      <div class="filter-row" id="filter-grades">
+        <span class="filter-label">Khối lớp:</span>
+      </div>
+      <div class="filter-row" id="filter-topics">
+        <span class="filter-label">Mạch KT:</span>
+      </div>
+      <div class="filter-row" id="filter-types">
+        <span class="filter-label">Loại hình:</span>
+      </div>
+    </section>
+
+    <div class="stats-bar">
+      <span id="result-count">Đang tải danh mục học liệu...</span>
+      <span id="last-updated"></span>
+    </div>
+
+    <section id="lesson-grid" class="lesson-grid" aria-live="polite"></section>
+  </main>
+
+  <script src="shared/core.js"></script>
+  <script>
+    (function () {
+      const state = { lessons: [], grade: "ALL", topic: "ALL", type: "ALL", query: "" };
+      const elGrid = document.getElementById("lesson-grid");
+      const elCount = document.getElementById("result-count");
+      const elUpdated = document.getElementById("last-updated");
+      const elSearch = document.getElementById("search-input");
+
+      function renderFilterGroup(containerId, labelText, items, activeVal, onSelect) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = `<span class="filter-label">${labelText}</span>`;
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = `pill ${activeVal === "ALL" ? "active" : ""}`;
+        allBtn.textContent = "Tất cả";
+        allBtn.addEventListener("click", () => onSelect("ALL"));
+        container.appendChild(allBtn);
+
+        items.forEach(({ value, text }) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `pill ${String(activeVal) === String(value) ? "active" : ""}`;
+          btn.textContent = text;
+          btn.addEventListener("click", () => onSelect(value));
+          container.appendChild(btn);
+        });
+      }
+
+      function buildDynamicFilters() {
+        const grades = [...new Set(state.lessons.map((l) => l.grade))].sort((a, b) => {
+          if (String(a).toUpperCase() === "VMO") return 1;
+          if (String(b).toUpperCase() === "VMO") return -1;
+          return Number(a) - Number(b);
+        });
+
+        renderFilterGroup("filter-grades", "Khối lớp:", grades.map((g) => ({ value: g, text: HLTT.formatGrade(g) })), state.grade, (val) => { state.grade = val; updateUI(); });
+
+        const topics = [...new Set(state.lessons.map((l) => l.topic))];
+        renderFilterGroup("filter-topics", "Mạch KT:", topics.map((t) => ({ value: t, text: HLTT.TOPICS[t] || t })), state.topic, (val) => { state.topic = val; updateUI(); });
+
+        const types = [...new Set(state.lessons.map((l) => l.type))];
+        renderFilterGroup("filter-types", "Loại hình:", types.map((tp) => ({ value: tp, text: (HLTT.TYPES[tp] && HLTT.TYPES[tp].label) || tp })), state.type, (val) => { state.type = val; updateUI(); });
+      }
+
+      function renderCards() {
+        const q = HLTT.normalizeVN(state.query);
+        const filtered = state.lessons.filter((item) => {
+          if (state.grade !== "ALL" && String(item.grade) !== String(state.grade)) return false;
+          if (state.topic !== "ALL" && item.topic !== state.topic) return false;
+          if (state.type !== "ALL" && item.type !== state.type) return false;
+          if (q) {
+            const haystack = HLTT.normalizeVN(`${item.title} ${item.description || ""} ${HLTT.formatGrade(item.grade)} ${HLTT.TOPICS[item.topic] || ""} ${item.level || ""}`);
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        elCount.textContent = `Hiển thị ${filtered.length} / ${state.lessons.length} học liệu`;
+
+        if (filtered.length === 0) {
+          elGrid.innerHTML = `<div class="empty-state"><p>Không tìm thấy học liệu nào khớp với bộ lọc hiện tại.</p></div>`;
+          return;
+        }
+
+        elGrid.innerHTML = filtered
+          .map((item) => {
+            const typeInfo = HLTT.TYPES[item.type] || { label: item.type, cls: "badge-grade" };
+            const topicName = HLTT.TOPICS[item.topic] || item.topic;
+            const levelBadge = item.level ? `<span class="badge badge-level">${item.level}</span>` : "";
+            return `
+              <a class="lesson-card" href="${item.path}">
+                <div>
+                  <div class="card-badges">
+                    <span class="badge badge-grade">${HLTT.formatGrade(item.grade)}</span>
+                    <span class="badge ${typeInfo.cls}">${typeInfo.label}</span>
+                    ${levelBadge}
+                  </div>
+                  <h2 class="card-title" style="margin-top:0.6rem;">${item.title}</h2>
+                  <p class="card-desc" style="margin-top:0.4rem;">${item.description || ""}</p>
+                </div>
+                <div class="card-footer">
+                  <span>${topicName}</span>
+                  <span>Mở bài học →</span>
+                </div>
+              </a>`;
+          })
+          .join("");
+      }
+
+      function updateUI() {
+        buildDynamicFilters();
+        renderCards();
+      }
+
+      elSearch.addEventListener("input", (e) => { state.query = e.target.value; renderCards(); });
+
+      fetch("data/catalog.json")
+        .then((res) => { if (!res.ok) throw new Error(); return res.json(); })
+        .then((data) => {
+          state.lessons = Array.isArray(data.lessons) ? data.lessons : [];
+          if (data.updatedAt) elUpdated.textContent = `Cập nhật: ${data.updatedAt}`;
+          updateUI();
+        })
+        .catch(() => {
+          elCount.textContent = "Chưa tải được danh mục";
+          elGrid.innerHTML = `<div class="empty-state"><p>Hãy mở web qua đường link <strong>GitHub Pages</strong> để tải danh mục bài học.</p></div>`;
+        });
+    })();
+  </script>
+</body>
+</html>

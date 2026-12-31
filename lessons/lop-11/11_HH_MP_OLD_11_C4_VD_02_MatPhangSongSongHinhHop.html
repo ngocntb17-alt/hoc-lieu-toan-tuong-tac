@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>11_C4_VD_02 — Mặt phẳng song song trong hình hộp | cô Ngọc Toán trường Nguyễn Du</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-2: #0f766e;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --panel: #111c30;
+      --panel-alt: #17253d;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #253652;
+      --accent: #60a5fa;
+      --accent-soft: #172a4f;
+      --accent-2: #2dd4bf;
+      --ok: #4ade80;
+      --ok-bg: #0d3320;
+      --err: #f87171;
+      --err-bg: #3b1219;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .app { display: flex; flex-direction: column; min-height: 100vh; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 20;
+    }
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .title-text { font-size: 15px; font-weight: 700; color: var(--text); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.06); color: #fff; }
+    .btn-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 14px;
+      padding: 14px;
+      min-height: 0;
+    }
+    .main-grid.hide-left { grid-template-columns: 1fr; }
+    .main-grid.hide-left .left-col { display: none; }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      max-height: calc(100vh - 82px);
+      padding-right: 2px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tag.level { background: #fef3c7; color: #b45309; }
+    [data-theme="dark"] .tag.level { background: #3b2606; color: #fbbf24; }
+    .problem-body { font-size: 14.5px; line-height: 1.65; color: var(--text); }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .checker-row { display: flex; gap: 8px; align-items: center; }
+    .checker-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .checker-input:focus { outline: none; border-color: var(--accent); }
+    .checker-feedback {
+      margin-top: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+    }
+    .checker-feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .checker-feedback.warn { display: block; background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+    [data-theme="dark"] .checker-feedback.warn { background: #3b2606; color: #fbbf24; }
+    .checker-feedback.err { display: block; background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+    .sol-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .step-item {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease;
+    }
+    .step-item:hover { border-color: var(--accent); }
+    .step-item.active-step { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .step-item.hidden-step { display: none; }
+    .step-head { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .step-body { font-size: 13.5px; line-height: 1.62; }
+    .empty-sol-note { font-size: 13px; color: var(--muted); font-style: italic; padding: 6px 2px; }
+    .right-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+    .toolbar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .row-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; white-space: nowrap; }
+    #canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: #eef4fb;
+      touch-action: none;
+    }
+    [data-theme="dark"] #canvas-wrap { background: #091324; }
+    #canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      touch-action: none;
+    }
+    .draw-caption {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+    .draw-caption.hidden { display: none; }
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: var(--panel);
+      color: var(--text);
+      gap: 8px;
+      z-index: 10;
+    }
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+    }
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; padding: 10px; }
+      .left-col { max-height: none; overflow: visible; }
+      #canvas-wrap { height: 370px; min-height: 370px; flex: none; }
+      .sliders-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand-group">
+      <span class="brand-badge">cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="title-text">11_C4_VD_02 • Hai mặt phẳng song song trong hình hộp</span>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <button class="btn" id="btnToggleLeft">Ẩn lời giải</button>
+      <button class="btn" id="btnTheme">Chế độ Tối</button>
+      <button class="btn" id="btnFullscreen">Trình chiếu</button>
+    </div>
+  </header>
+
+  <div class="main-grid" id="mainGrid">
+    <div class="left-col">
+      <div class="card">
+        <div class="tags">
+          <span class="tag">Toán 11 • GDPT 2018</span>
+          <span class="tag">Quan hệ song song</span>
+          <span class="tag level">Vận dụng • Trả lời ngắn</span>
+        </div>
+        <div class="problem-body">
+          Cho hình hộp $ABCD.A'B'C'D'$ có mặt đáy hình chữ nhật $AB = 4$, $AD = 6$, $AA' = 5$. Gọi $M$ là trung điểm của $AB$, mặt phẳng $(P)$ đi qua $M$ và song song với $(A'BD)$ cắt cạnh $AD$ tại $N$. Tính độ dài đoạn $MN$ (làm tròn kết quả đến hàng phần trăm).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Tự kiểm tra đáp số</span>
+        </div>
+        <div class="checker-row">
+          <input type="text" id="ansInput" class="checker-input" placeholder="Nhập số, ví dụ: 3,61" autocomplete="off" />
+          <button class="btn btn-primary" id="btnCheckAns">Kiểm tra</button>
+        </div>
+        <div id="ansFeedback" class="checker-feedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Lời giải mở hé từng bước</span>
+          <span id="solCounter" style="font-size:12px;color:var(--muted);">0/4 bước</span>
+        </div>
+        <div class="sol-controls">
+          <button class="btn btn-primary" id="btnNextSol">+ Mở Bước tiếp theo (0/4)</button>
+          <button class="btn" id="btnCollapseSol">Thu gọn (0/4)</button>
+          <button class="btn" id="btnShowAllSol">Mở hết</button>
+        </div>
+        <div id="emptySolNote" class="empty-sol-note">
+          Bấm "+ Mở Bước tiếp theo" để xem từng bước giải hoặc dùng thanh Nét vẽ 3D bên phải để tự quan sát trước.
+        </div>
+
+        <div class="step-item hidden-step" data-step="1">
+          <div class="step-head">Bước 1: Xác định giao tuyến song song với $BD$</div>
+          <div class="step-body">
+            Ta có mặt phẳng $(P)$ song song với $(A'BD)$.<br />
+            Mặt phẳng đáy $(ABCD)$ cắt $(A'BD)$ theo giao tuyến $BD$ và cắt $(P)$ theo giao tuyến $MN$.<br />
+            Suy ra hai giao tuyến song song: $MN \parallel BD$.
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="2">
+          <div class="step-head">Bước 2: Xác định vị trí điểm $N$ và tính chất đường trung bình</div>
+          <div class="step-body">
+            Xét $\triangle ABD$ có $M$ là trung điểm cạnh $AB$ và $MN \parallel BD$ ($N \in AD$).<br />
+            Suy ra $N$ là trung điểm của cạnh $AD$, do đó $MN$ là đường trung bình của $\triangle ABD$:
+            $$MN = \frac{1}{2} BD.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="3">
+          <div class="step-head">Bước 3: Tính độ dài đường chéo $BD$ của đáy hình chữ nhật</div>
+          <div class="step-body">
+            Vì đáy $ABCD$ là hình chữ nhật có $AB = 4$, $AD = 6$ nên $\triangle ABD$ vuông tại $A$. Theo định lý Pythagore:
+            $$BD = \sqrt{AB^2 + AD^2} = \sqrt{4^2 + 6^2} = \sqrt{52} = 2\sqrt{13}.$$
+          </div>
+        </div>
+
+        <div class="step-item hidden-step" data-step="4">
+          <div class="step-head">Bước 4: Tính độ dài $MN$ và làm tròn</div>
+          <div class="step-body">
+            Thay vào công thức đường trung bình ta được:
+            $$MN = \frac{1}{2} BD = \sqrt{13} \approx 3{,}6056.$$
+            Làm tròn đến hàng phần trăm, ta được đáp số: $\mathbf{3{,}61}$.
+            <br /><span style="color:var(--muted);font-size:12.5px;">(Mở rộng 3D: mặt phẳng $(P)$ còn cắt $AA'$ tại trung điểm $K$, tạo thiết diện $\triangle MNK \parallel (A'BD)$.)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="toolbar-card">
+        <div class="toolbar-row">
+          <span class="row-label">Góc nhìn:</span>
+          <button class="btn btn-active" id="cam3d">3D Chuẩn</button>
+          <button class="btn" id="camTop">Trên (Oxy)</button>
+          <button class="btn" id="camSide">Ngang (Oyz)</button>
+          <button class="btn" id="camFront">Trước (Oxz)</button>
+          <button class="btn" id="btnAutoRotate">Tự xoay</button>
+          <button class="btn btn-active" id="btnLabels">Nhãn đỉnh</button>
+          <button class="btn btn-active" id="btnAxes">Hệ trục Oxyz</button>
+        </div>
+        <div class="toolbar-row">
+          <span class="row-label">Nét vẽ 3D:</span>
+          <button class="btn btn-primary" id="btnNextDraw">+ Nét vẽ 3D (0/4)</button>
+          <button class="btn" id="btnResetDraw">Chỉ hình đề bài (0/4)</button>
+          <button class="btn" id="btnAllDraw">Hiện đủ nét phụ</button>
+          <button class="btn" id="btnToggleCaption">Ẩn chú thích chữ</button>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <div id="drawCaption" class="draw-caption">
+          Hình đề bài: Hình hộp ABCD.A'B'C'D' đáy chữ nhật (AB = 4, AD = 6, AA' = 5) và trung điểm M của AB.
+        </div>
+        <div id="webglFallback" class="webgl-fallback">
+          <div style="font-size:16px;font-weight:700;">Trình duyệt hiện tại chưa bật WebGL 3D</div>
+          <div style="font-size:13.5px;color:var(--muted);max-width:340px;">
+            Hãy chạm vào nút chia sẻ hoặc dấu ba chấm rồi chọn <strong>Mở bằng Chrome</strong> hoặc <strong>Mở bằng Safari</strong> để xoay mô hình 3D mượt mà.
+          </div>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-item">
+          <div class="slider-head"><span>Cỡ nhãn đỉnh</span><span id="valLabel">1.0x</span></div>
+          <input type="range" id="slLabel" min="0.6" max="1.6" step="0.05" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ dày nét/cột</span><span id="valThick">1.0x</span></div>
+          <input type="range" id="slThick" min="0.6" max="2.2" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Tốc độ xoay</span><span id="valSpeed">1.0x</span></div>
+          <input type="range" id="slSpeed" min="0.3" max="2.0" step="0.1" value="1.0" />
+        </div>
+        <div class="slider-item">
+          <div class="slider-head"><span>Độ mờ mặt phẳng</span><span id="valOpacity">35%</span></div>
+          <input type="range" id="slOpacity" min="0.10" max="0.85" step="0.05" value="0.35" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js Classic UMD (chạy mượt trên iOS/Android/Zalo) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+  if (!window.THREE) {
+    document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+  if (!window.THREE || !THREE.OrbitControls) {
+    document.write('<script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/controls/OrbitControls.js"><\/script>');
+  }
+</script>
+
+<script>
+(function() {
+  var COORDS = {"A": [0.0, 0.0, -0.0], "B": [4.0, 0.0, -0.0], "C": [4.0, 0.0, -6.0], "D": [0.0, 0.0, -6.0], "Ap": [0.0, 5.0, -0.0], "Bp": [4.0, 5.0, -0.0], "Cp": [4.0, 5.0, -6.0], "Dp": [0.0, 5.0, -6.0], "M": [2.0, 0.0, -0.0], "N": [0.0, 0.0, -3.0], "K": [0.0, 2.5, -0.0]};
+
+  function initKaTeX() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false
+      });
+    } else {
+      setTimeout(initKaTeX, 120);
+    }
+  }
+  window.addEventListener("load", initKaTeX);
+
+  // ============================================================
+  // 1. KIỂM TRA ĐÁP SỐ & MỞ HÉ LỜI GIẢI
+  // ============================================================
+  var ansInput = document.getElementById("ansInput");
+  var ansFeedback = document.getElementById("ansFeedback");
+  function checkAnswer() {
+    var raw = (ansInput.value || "").trim().replace(",", ".");
+    var val = parseFloat(raw);
+    ansFeedback.className = "checker-feedback";
+    if (isNaN(val)) {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Hãy nhập một số hợp lệ (có thể dùng dấu phẩy hoặc dấu chấm, ví dụ 3,61).";
+      return;
+    }
+    if (Math.abs(val - 3.61) <= 0.005) {
+      ansFeedback.className = "checker-feedback ok";
+      ansFeedback.textContent = "Chính xác! MN = BD / 2 = √13 ≈ 3,61.";
+    } else if (Math.abs(val - 3.6056) <= 0.15) {
+      ansFeedback.className = "checker-feedback warn";
+      ansFeedback.textContent = "Gần đúng rồi! Kiểm tra lại quy tắc làm tròn đến hàng phần trăm của √13 ≈ 3,6056.";
+    } else {
+      ansFeedback.className = "checker-feedback err";
+      ansFeedback.textContent = "Chưa đúng. Gợi ý: MN // BD nên MN là đường trung bình của tam giác vuông ABD.";
+    }
+  }
+  document.getElementById("btnCheckAns").addEventListener("click", checkAnswer);
+  ansInput.addEventListener("keydown", function(e) { if (e.key === "Enter") checkAnswer(); });
+
+  var totalSol = 4;
+  var revealedSol = 0;
+  var stepEls = document.querySelectorAll(".step-item");
+  var btnNextSol = document.getElementById("btnNextSol");
+  var solCounter = document.getElementById("solCounter");
+  var emptySolNote = document.getElementById("emptySolNote");
+
+  function updateSolUI(syncDraw) {
+    for (var i = 0; i < stepEls.length; i++) {
+      var st = parseInt(stepEls[i].getAttribute("data-step"), 10);
+      stepEls[i].classList.toggle("hidden-step", st > revealedSol);
+      stepEls[i].classList.toggle("active-step", st === revealedSol);
+    }
+    emptySolNote.style.display = revealedSol === 0 ? "block" : "none";
+    solCounter.textContent = revealedSol + "/" + totalSol + " bước";
+    btnNextSol.textContent = revealedSol < totalSol
+      ? "+ Mở Bước tiếp theo (" + revealedSol + "/" + totalSol + ")"
+      : "Đã mở đủ (" + totalSol + "/" + totalSol + ")";
+    if (syncDraw && typeof setDrawStep === "function") setDrawStep(revealedSol, true);
+  }
+
+  btnNextSol.addEventListener("click", function() {
+    if (revealedSol < totalSol) { revealedSol++; updateSolUI(true); }
+  });
+  document.getElementById("btnCollapseSol").addEventListener("click", function() {
+    revealedSol = 0; updateSolUI(true);
+  });
+  document.getElementById("btnShowAllSol").addEventListener("click", function() {
+    revealedSol = totalSol; updateSolUI(true);
+  });
+  for (var si = 0; si < stepEls.length; si++) {
+    stepEls[si].addEventListener("click", function() {
+      var st = parseInt(this.getAttribute("data-step"), 10);
+      for (var k = 0; k < stepEls.length; k++) {
+        stepEls[k].classList.toggle("active-step", stepEls[k] === this);
+      }
+      if (typeof setDrawStep === "function") setDrawStep(st, true);
+    });
+  }
+
+  // ============================================================
+  // 2. HEADER CONTROLS
+  // ============================================================
+  var mainGrid = document.getElementById("mainGrid");
+  var btnToggleLeft = document.getElementById("btnToggleLeft");
+  btnToggleLeft.addEventListener("click", function() {
+    var hidden = mainGrid.classList.toggle("hide-left");
+    btnToggleLeft.textContent = hidden ? "Hiện lời giải" : "Ẩn lời giải";
+    setTimeout(onResize, 60);
+  });
+
+  var isDark = false;
+  var btnTheme = document.getElementById("btnTheme");
+  btnTheme.addEventListener("click", function() {
+    isDark = !isDark;
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    btnTheme.textContent = isDark ? "Chế độ Sáng" : "Chế độ Tối";
+    if (typeof applyTheme3D === "function") applyTheme3D();
+  });
+
+  document.getElementById("btnFullscreen").addEventListener("click", function() {
+    if (!document.fullscreenElement) {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+
+  // ============================================================
+  // 3. THREE.JS 3D SCENE (CLASSIC UMD + MOBILE SAFE)
+  // ============================================================
+  var wrap = document.getElementById("canvas-wrap");
+  var fallbackEl = document.getElementById("webglFallback");
+
+  function hasWebGL() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch (e) { return false; }
+  }
+
+  if (!window.THREE || !hasWebGL()) {
+    fallbackEl.style.display = "flex";
+    return;
+  }
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / Math.max(wrap.clientHeight, 1), 0.1, 200);
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  wrap.appendChild(renderer.domElement);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 1.4;
+  var CENTER = new THREE.Vector3(2.0, 2.3, -3.0);
+  controls.target.copy(CENTER);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  var dirLight = new THREE.DirectionalLight(0xffffff, 0.75);
+  dirLight.position.set(10, 14, 10);
+  scene.add(dirLight);
+  var fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
+  fillLight.position.set(-8, 6, -8);
+  scene.add(fillLight);
+
+  var gridHelper = new THREE.GridHelper(14, 14, 0x3b82f6, 0x94a3b8);
+  gridHelper.position.set(2.0, -0.02, -3.0);
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.25;
+  scene.add(gridHelper);
+
+  function vec(k) { return new THREE.Vector3(COORDS[k][0], COORDS[k][1], COORDS[k][2]); }
+  var vA = vec("A"), vB = vec("B"), vC = vec("C"), vD = vec("D");
+  var vAp = vec("Ap"), vBp = vec("Bp"), vCp = vec("Cp"), vDp = vec("Dp");
+  var vM = vec("M"), vN = vec("N"), vK = vec("K");
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  var allSprites = [];
+  function createLabelSprite(text, colorHex, baseScale) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 96;
+    var ctx = canvas.getContext("2d");
+
+    function redraw(darkMode) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = "700 42px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      var tw = ctx.measureText(text).width;
+      var boxW = Math.min(canvas.width - 12, tw + 40);
+      var boxH = 62;
+      var bx = (canvas.width - boxW) / 2;
+      var by = (canvas.height - boxH) / 2;
+
+      drawRoundedRect(ctx, bx, by, boxW, boxH, 16);
+      ctx.fillStyle = darkMode ? "rgba(15, 23, 42, 0.88)" : "rgba(255, 255, 255, 0.92)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = colorHex;
+      ctx.stroke();
+
+      ctx.fillStyle = darkMode ? "#f8fafc" : "#0f172a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+    }
+    redraw(isDark);
+
+    var tex = new THREE.CanvasTexture(canvas);
+    tex.minFilter = THREE.LinearFilter;
+    var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    var sp = new THREE.Sprite(mat);
+    var s = baseScale || 0.72;
+    sp.scale.set(s * 1.9, s * 0.72, 1);
+    sp.userData = { redraw: redraw, tex: tex, baseW: s * 1.9, baseH: s * 0.72 };
+    allSprites.push(sp);
+    return sp;
+  }
+
+  var allRods = [];
+  function createRod(p1, p2, radius, colorHex) {
+    var dir = new THREE.Vector3().subVectors(p2, p1);
+    var len = dir.length();
+    var geo = new THREE.CylinderGeometry(radius, radius, len, 12);
+    var mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.1 });
+    var mesh = new THREE.Mesh(geo, mat);
+    var mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+    mesh.position.copy(mid);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    mesh.userData = { p1: p1.clone(), p2: p2.clone(), mid: mid.clone() };
+    allRods.push(mesh);
+    return mesh;
+  }
+
+  function updateRodProgress(rod, t) {
+    var c = Math.max(0.001, Math.min(1, t));
+    rod.scale.y = c;
+    rod.position.lerpVectors(rod.userData.p1, rod.userData.mid, c);
+  }
+
+  function createDot(pos, colorHex, r) {
+    var m = new THREE.Mesh(
+      new THREE.SphereGeometry(r || 0.11, 16, 16),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.3 })
+    );
+    m.position.copy(pos);
+    return m;
+  }
+
+  function createTriPlane(p1, p2, p3, colorHex, op) {
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
+      p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p3.x, p3.y, p3.z
+    ]), 3));
+    g.computeVertexNormals();
+    var m = new THREE.MeshStandardMaterial({
+      color: colorHex,
+      transparent: true,
+      opacity: op,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    return new THREE.Mesh(g, m);
+  }
+
+  // Khung hình hộp đề bài gốc (12 cạnh)
+  var boxEdges = [
+    [vA, vB], [vB, vC], [vC, vD], [vD, vA],
+    [vAp, vBp], [vBp, vCp], [vCp, vDp], [vDp, vAp],
+    [vA, vAp], [vB, vBp], [vC, vCp], [vD, vDp]
+  ];
+  for (var ei = 0; ei < boxEdges.length; ei++) {
+    scene.add(createRod(boxEdges[ei][0], boxEdges[ei][1], 0.042, 0x334155));
+  }
+
+  // Khối hộp trong suốt rất nhẹ
+  var boxMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(4, 5, 6),
+    new THREE.MeshStandardMaterial({
+      color: 0x93c5fd,
+      transparent: true,
+      opacity: 0.07,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    })
+  );
+  boxMesh.position.set(2, 2.5, -3);
+  scene.add(boxMesh);
+
+  // Đỉnh hình hộp và trung điểm M (thuộc đề bài gốc)
+  var basePts = [
+    ["A", vA, [-0.45, -0.2, 0.35], "#334155"],
+    ["B", vB, [0.45, -0.2, 0.35], "#334155"],
+    ["C", vC, [0.45, -0.2, -0.35], "#334155"],
+    ["D", vD, [-0.45, -0.2, -0.35], "#334155"],
+    ["A'", vAp, [-0.45, 0.35, 0.35], "#334155"],
+    ["B'", vBp, [0.45, 0.35, 0.35], "#334155"],
+    ["C'", vCp, [0.45, 0.35, -0.35], "#334155"],
+    ["D'", vDp, [-0.45, 0.35, -0.35], "#334155"],
+    ["M", vM, [0, -0.35, 0.45], "#e11d48"]
+  ];
+  for (var pi = 0; pi < basePts.length; pi++) {
+    var bp = basePts[pi];
+    scene.add(createDot(bp[1], bp[0] === "M" ? 0xe11d48 : 0x334155, bp[0] === "M" ? 0.14 : 0.09));
+    var lbl = createLabelSprite(bp[0], bp[3], bp[0] === "M" ? 0.72 : 0.62);
+    lbl.position.set(bp[1].x + bp[2][0], bp[1].y + bp[2][1], bp[1].z + bp[2][2]);
+    scene.add(lbl);
+  }
+
+  // Hệ trục tọa độ Oxyz tại A
+  var axesGroup = new THREE.Group();
+  axesGroup.add(createRod(vA, new THREE.Vector3(5.6, 0, 0), 0.025, 0xdc2626));
+  axesGroup.add(createRod(vA, new THREE.Vector3(0, 0, -7.6), 0.025, 0x16a34a));
+  axesGroup.add(createRod(vA, new THREE.Vector3(0, 6.6, 0), 0.025, 0x2563eb));
+  var lx = createLabelSprite("Ox", "#dc2626", 0.55); lx.position.set(5.9, 0.2, 0);
+  var ly = createLabelSprite("Oy", "#16a34a", 0.55); ly.position.set(0, 0.2, -7.9);
+  var lz = createLabelSprite("Oz", "#2563eb", 0.55); lz.position.set(0, 6.9, 0);
+  axesGroup.add(lx, ly, lz);
+  scene.add(axesGroup);
+
+  // ============================================================
+  // 4. NÉT VẼ 3D ĐỘC LẬP (0/4 -> 4/4, CHẠY TỪ TỪ)
+  // ============================================================
+  var stepGroups = [null, new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
+  for (var gi = 1; gi <= 4; gi++) {
+    stepGroups[gi].visible = false;
+    scene.add(stepGroups[gi]);
+  }
+
+  // Bước 1: Dựng mặt phẳng (A'BD)
+  var rodBD  = createRod(vB, vD, 0.055, 0x2563eb);
+  var rodApB = createRod(vAp, vB, 0.048, 0x2563eb);
+  var rodApD = createRod(vAp, vD, 0.048, 0x2563eb);
+  var planeApBD = createTriPlane(vAp, vB, vD, 0x3b82f6, 0.35);
+  var lblBD = createLabelSprite("BD = 2√13", "#2563eb", 0.68);
+  lblBD.position.set(2.35, 0.35, -3.15);
+  stepGroups[1].add(rodBD, rodApB, rodApD, planeApBD, lblBD);
+
+  // Bước 2: Qua M kẻ giao tuyến MN // BD cắt AD tại trung điểm N
+  var rodMN = createRod(vM, vN, 0.065, 0xe11d48);
+  var dotN = createDot(vN, 0xe11d48, 0.14);
+  var lblN = createLabelSprite("N", "#e11d48", 0.72);
+  lblN.position.set(vN.x - 0.5, vN.y + 0.1, vN.z);
+  var lblMN = createLabelSprite("MN = √13 ≈ 3,61", "#e11d48", 0.75);
+  lblMN.position.set(1.1, 0.42, -1.4);
+  stepGroups[2].add(rodMN, dotN, lblN, lblMN);
+
+  // Bước 3: Ký hiệu góc vuông tại A trong đáy hình chữ nhật ABD (Pythagore)
+  var sq = 0.48;
+  var pSq1 = new THREE.Vector3(sq, 0.03, 0);
+  var pSq2 = new THREE.Vector3(sq, 0.03, -sq);
+  var pSq3 = new THREE.Vector3(0, 0.03, -sq);
+  var rodSq1 = createRod(pSq1, pSq2, 0.03, 0x0f766e);
+  var rodSq2 = createRod(pSq2, pSq3, 0.03, 0x0f766e);
+  var lblAB = createLabelSprite("AB = 4", "#0f766e", 0.58);
+  lblAB.position.set(3.1, -0.35, 0.42);
+  var lblAD = createLabelSprite("AD = 6", "#0f766e", 0.58);
+  lblAD.position.set(-0.6, -0.35, -4.5);
+  stepGroups[3].add(rodSq1, rodSq2, lblAB, lblAD);
+
+  // Bước 4: Hoàn thiện thiết diện mặt phẳng (P) = (MNK) // (A'BD)
+  var rodMK = createRod(vM, vK, 0.048, 0xf59e0b);
+  var rodNK = createRod(vN, vK, 0.048, 0xf59e0b);
+  var dotK = createDot(vK, 0xf59e0b, 0.13);
+  var lblK = createLabelSprite("K", "#d97706", 0.68);
+  lblK.position.set(vK.x - 0.48, vK.y + 0.15, vK.z + 0.3);
+  var planeMNK = createTriPlane(vM, vN, vK, 0xf59e0b, 0.35);
+  stepGroups[4].add(rodMK, rodNK, dotK, lblK, planeMNK);
+
+  var activeAnims = [];
+  function startRodAnim(rod, delayMs, durMs) {
+    updateRodProgress(rod, 0.001);
+    activeAnims.push({ type: "rod", obj: rod, start: performance.now() + (delayMs || 0), dur: durMs || 650 });
+  }
+  function startFadeAnim(mat, targetOp, delayMs, durMs) {
+    mat.opacity = 0;
+    activeAnims.push({ type: "fade", mat: mat, target: targetOp, start: performance.now() + (delayMs || 0), dur: durMs || 500 });
+  }
+
+  var DRAW_CAPTIONS = [
+    "Hình đề bài: Hình hộp ABCD.A'B'C'D' đáy chữ nhật (AB = 4, AD = 6, AA' = 5) và trung điểm M của AB.",
+    "Nét vẽ 1/4: Nối mặt phẳng (A'BD) — giao tuyến với đáy (ABCD) là đường chéo BD.",
+    "Nét vẽ 2/4: Qua M kẻ MN // BD cắt AD tại trung điểm N ⇒ MN là đường trung bình của ΔABD.",
+    "Nét vẽ 3/4: Đánh dấu góc vuông tại A trong đáy chữ nhật để tính BD = √(4² + 6²) = 2√13 ⇒ MN = √13 ≈ 3,61.",
+    "Nét vẽ 4/4: Mở rộng thiết diện ΔMNK // (A'BD) (với K là trung điểm AA') giúp nhìn rõ hai mặt phẳng song song."
+  ];
+
+  var currentDrawStep = 0;
+  var totalDrawSteps = 4;
+  var currentPlaneOpacity = 0.35;
+  var captionVisible = true;
+  var drawCaptionEl = document.getElementById("drawCaption");
+  var btnNextDraw = document.getElementById("btnNextDraw");
+
+  function setDrawStep(targetStep, animateNew) {
+    var prev = currentDrawStep;
+    currentDrawStep = Math.max(0, Math.min(totalDrawSteps, targetStep));
+    activeAnims = [];
+
+    for (var s = 1; s <= totalDrawSteps; s++) {
+      stepGroups[s].visible = (s <= currentDrawStep);
+    }
+
+    if (currentDrawStep >= 1) {
+      updateRodProgress(rodBD, 1); updateRodProgress(rodApB, 1); updateRodProgress(rodApD, 1);
+      planeApBD.material.opacity = currentPlaneOpacity;
+    }
+    if (currentDrawStep >= 2) { updateRodProgress(rodMN, 1); }
+    if (currentDrawStep >= 3) { updateRodProgress(rodSq1, 1); updateRodProgress(rodSq2, 1); }
+    if (currentDrawStep >= 4) {
+      updateRodProgress(rodMK, 1); updateRodProgress(rodNK, 1);
+      planeMNK.material.opacity = currentPlaneOpacity;
+    }
+
+    if (animateNew && currentDrawStep > prev) {
+      if (currentDrawStep === 1) {
+        startRodAnim(rodBD, 0, 620);
+        startRodAnim(rodApB, 200, 600);
+        startRodAnim(rodApD, 350, 600);
+        startFadeAnim(planeApBD.material, currentPlaneOpacity, 450, 500);
+      } else if (currentDrawStep === 2) {
+        startRodAnim(rodMN, 0, 720);
+      } else if (currentDrawStep === 3) {
+        startRodAnim(rodSq1, 0, 350);
+        startRodAnim(rodSq2, 260, 350);
+      } else if (currentDrawStep === 4) {
+        startRodAnim(rodMK, 0, 600);
+        startRodAnim(rodNK, 220, 600);
+        startFadeAnim(planeMNK.material, currentPlaneOpacity, 420, 500);
+      }
+    }
+
+    btnNextDraw.textContent = currentDrawStep < totalDrawSteps
+      ? "+ Nét vẽ 3D (" + currentDrawStep + "/" + totalDrawSteps + ")"
+      : "Đã đủ nét (" + totalDrawSteps + "/" + totalDrawSteps + ")";
+    drawCaptionEl.textContent = DRAW_CAPTIONS[currentDrawStep];
+  }
+
+  btnNextDraw.addEventListener("click", function() {
+    if (currentDrawStep < totalDrawSteps) setDrawStep(currentDrawStep + 1, true);
+  });
+  document.getElementById("btnResetDraw").addEventListener("click", function() { setDrawStep(0, false); });
+  document.getElementById("btnAllDraw").addEventListener("click", function() { setDrawStep(totalDrawSteps, false); });
+  var btnToggleCaption = document.getElementById("btnToggleCaption");
+  btnToggleCaption.addEventListener("click", function() {
+    captionVisible = !captionVisible;
+    drawCaptionEl.classList.toggle("hidden", !captionVisible);
+    btnToggleCaption.textContent = captionVisible ? "Ẩn chú thích chữ" : "Hiện chú thích chữ";
+  });
+
+  // ============================================================
+  // 5. GÓC NHÌN CHUẨN & 4 THANH TRƯỢT TINH CHỈNH 3D
+  // ============================================================
+  var camBtns = {
+    "3d": document.getElementById("cam3d"),
+    "top": document.getElementById("camTop"),
+    "side": document.getElementById("camSide"),
+    "front": document.getElementById("camFront")
+  };
+
+  function setCameraView(mode) {
+    Object.keys(camBtns).forEach(function(k) {
+      camBtns[k].classList.toggle("btn-active", k === mode);
+    });
+    if (mode === "3d") {
+      camera.position.set(10.2, 7.6, 5.8);
+    } else if (mode === "top") {
+      camera.position.set(CENTER.x, 14.5, CENTER.z + 0.01);
+    } else if (mode === "side") {
+      camera.position.set(14.5, CENTER.y, CENTER.z);
+    } else if (mode === "front") {
+      camera.position.set(CENTER.x, CENTER.y, 10.5);
+    }
+    controls.target.copy(CENTER);
+    controls.update();
+  }
+
+  camBtns["3d"].addEventListener("click", function() { setCameraView("3d"); });
+  camBtns["top"].addEventListener("click", function() { setCameraView("top"); });
+  camBtns["side"].addEventListener("click", function() { setCameraView("side"); });
+  camBtns["front"].addEventListener("click", function() { setCameraView("front"); });
+
+  var btnAutoRotate = document.getElementById("btnAutoRotate");
+  btnAutoRotate.addEventListener("click", function() {
+    controls.autoRotate = !controls.autoRotate;
+    btnAutoRotate.classList.toggle("btn-active", controls.autoRotate);
+  });
+
+  var showLabels = true;
+  var btnLabels = document.getElementById("btnLabels");
+  btnLabels.addEventListener("click", function() {
+    showLabels = !showLabels;
+    btnLabels.classList.toggle("btn-active", showLabels);
+    for (var i = 0; i < allSprites.length; i++) allSprites[i].visible = showLabels;
+  });
+
+  var showAxes = true;
+  var btnAxes = document.getElementById("btnAxes");
+  btnAxes.addEventListener("click", function() {
+    showAxes = !showAxes;
+    btnAxes.classList.toggle("btn-active", showAxes);
+    axesGroup.visible = showAxes;
+  });
+
+  document.getElementById("slLabel").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valLabel").textContent = k.toFixed(2) + "x";
+    for (var i = 0; i < allSprites.length; i++) {
+      var u = allSprites[i].userData;
+      allSprites[i].scale.set(u.baseW * k, u.baseH * k, 1);
+    }
+  });
+
+  document.getElementById("slThick").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valThick").textContent = k.toFixed(1) + "x";
+    for (var i = 0; i < allRods.length; i++) {
+      allRods[i].scale.x = k;
+      allRods[i].scale.z = k;
+    }
+  });
+
+  document.getElementById("slSpeed").addEventListener("input", function() {
+    var k = parseFloat(this.value);
+    document.getElementById("valSpeed").textContent = k.toFixed(1) + "x";
+    controls.autoRotateSpeed = 1.4 * k;
+  });
+
+  document.getElementById("slOpacity").addEventListener("input", function() {
+    var op = parseFloat(this.value);
+    currentPlaneOpacity = op;
+    document.getElementById("valOpacity").textContent = Math.round(op * 100) + "%";
+    planeApBD.material.opacity = op;
+    planeMNK.material.opacity = op;
+  });
+
+  function applyTheme3D() {
+    scene.background = new THREE.Color(isDark ? 0x091324 : 0xeef4fb);
+    for (var i = 0; i < allSprites.length; i++) {
+      allSprites[i].userData.redraw(isDark);
+      allSprites[i].userData.tex.needsUpdate = true;
+    }
+  }
+
+  function onResize() {
+    var w = wrap.clientWidth;
+    var h = Math.max(wrap.clientHeight, 1);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener("resize", onResize);
+
+  applyTheme3D();
+  setCameraView("3d");
+  setDrawStep(0, false);
+
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    for (var i = activeAnims.length - 1; i >= 0; i--) {
+      var a = activeAnims[i];
+      if (now < a.start) continue;
+      var rawT = Math.min(1, (now - a.start) / a.dur);
+      var eased = easeOutCubic(rawT);
+      if (a.type === "rod") updateRodProgress(a.obj, eased);
+      else if (a.type === "fade") a.mat.opacity = a.target * eased;
+      if (rawT >= 1) activeAnims.splice(i, 1);
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

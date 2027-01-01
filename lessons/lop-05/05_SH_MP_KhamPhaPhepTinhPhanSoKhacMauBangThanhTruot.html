@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khám phá phép tính phân số khác mẫu bằng thanh trượt | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Mô phỏng trực quan cộng, trừ, nhân, chia phân số khác mẫu cho lớp 5 bằng thanh phân số SVG kéo trượt sinh động." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --c-blue: #2563eb;
+      --c-blue-soft: rgba(37, 99, 235, 0.14);
+      --c-orange: #ea580c;
+      --c-orange-soft: rgba(234, 88, 12, 0.14);
+      --c-green: #059669;
+      --c-green-soft: rgba(5, 150, 105, 0.15);
+      --c-warn: #d97706;
+      --c-warn-soft: rgba(217, 119, 6, 0.15);
+      --c-err: #dc2626;
+      --c-err-soft: rgba(220, 38, 38, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--bg-body, #f4f7fb);
+      color: var(--text-main, #1e293b);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.55;
+    }
+
+    .lesson-wrap {
+      padding-bottom: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border-color, #dbe3ee);
+      border-radius: var(--radius, 14px);
+      box-shadow: var(--shadow, 0 4px 16px rgba(15, 23, 42, 0.06));
+      padding: 18px 20px;
+    }
+
+    /* Stacked fractions */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 3px;
+      font-weight: 700;
+      font-size: 0.98em;
+    }
+    .frac .num {
+      padding: 0 4px 2px;
+      border-bottom: 2px solid currentColor;
+      min-width: 1.15em;
+      text-align: center;
+    }
+    .frac .den {
+      padding: 2px 4px 0;
+      min-width: 1.15em;
+      text-align: center;
+    }
+    .frac-blue { color: var(--c-blue); }
+    .frac-orange { color: var(--c-orange); }
+    .frac-green { color: var(--c-green); }
+
+    /* Operation tabs */
+    .op-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .op-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 10px;
+      border: 2px solid var(--border-color, #dbe3ee);
+      border-radius: 12px;
+      background: var(--bg-surface, #fff);
+      color: var(--text-main, #1e293b);
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .op-tab:hover {
+      border-color: var(--primary, #2563eb);
+      transform: translateY(-1px);
+    }
+    .op-tab.active {
+      background: var(--primary, #2563eb);
+      border-color: var(--primary, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Story banner */
+    .story-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--c-blue-soft);
+      border: 1px dashed var(--c-blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .story-icon {
+      font-size: 2rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .story-text {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-main, #1e293b);
+    }
+    .story-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--c-blue);
+      margin-bottom: 4px;
+    }
+
+    /* Toolbar presets & random */
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .presets-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .presets-label {
+      font-size: 0.88rem;
+      color: var(--text-muted, #64748b);
+      font-weight: 600;
+    }
+    .chip-btn {
+      border: 1px solid var(--border-color, #cbd5e1);
+      background: var(--bg-body, #f8fafc);
+      color: var(--text-main, #1e293b);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--primary, #2563eb);
+      background: var(--c-blue-soft);
+    }
+
+    /* Equation Display */
+    .eq-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg-body, #f1f5f9);
+      border: 1px solid var(--border-color, #dbe3ee);
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .eq-op {
+      padding: 0 4px;
+      color: var(--text-main, #1e293b);
+    }
+    .eq-mystery {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 68px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 2px dashed var(--c-green);
+      background: var(--c-green-soft);
+      color: var(--c-green);
+      font-size: 1.25rem;
+    }
+    .eq-note {
+      width: 100%;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--c-warn);
+      margin-top: 2px;
+    }
+
+    /* SVG Stage */
+    .svg-stage {
+      width: 100%;
+      border: 1px solid var(--border-color, #dbe3ee);
+      border-radius: 12px;
+      background: var(--bg-body, #f8fafc);
+      padding: 10px 8px 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-handle {
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .drag-handle-y {
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .drag-tip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted, #64748b);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Simulation Progress Slider */
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-body, #f1f5f9);
+      border: 1px solid var(--border-color, #dbe3ee);
+    }
+    .sim-bar label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+    }
+    .sim-bar input[type="range"] {
+      flex: 1 1 180px;
+      min-width: 140px;
+      accent-color: var(--primary, #2563eb);
+      cursor: pointer;
+    }
+    .sim-pct {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      min-width: 44px;
+      text-align: right;
+      color: var(--primary, #2563eb);
+    }
+
+    /* Controls grid for two fractions */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+    .frac-ctrl {
+      border: 1px solid var(--border-color, #dbe3ee);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--bg-surface, #fff);
+    }
+    .frac-ctrl.blue {
+      border-top: 4px solid var(--c-blue);
+    }
+    .frac-ctrl.orange {
+      border-top: 4px solid var(--c-orange);
+    }
+    .frac-ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+    .frac-ctrl.blue input[type="range"] { accent-color: var(--c-blue); }
+    .frac-ctrl.orange input[type="range"] { accent-color: var(--c-orange); }
+    .val-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      background: var(--bg-body, #f1f5f9);
+      border: 1px solid var(--border-color, #dbe3ee);
+    }
+    .swap-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .swap-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    /* Practice & Answer check */
+    .practice-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .practice-title {
+      margin: 0;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--c-green-soft);
+      color: var(--c-green);
+      border: 1px solid rgba(5, 150, 105, 0.35);
+    }
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-body, #f8fafc);
+      border: 1px solid var(--border-color, #dbe3ee);
+    }
+    .frac-input-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .frac-input-box input {
+      width: 78px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color, #cbd5e1);
+      background: var(--bg-surface, #fff);
+      color: var(--text-main, #1e293b);
+    }
+    .frac-input-box input:focus {
+      outline: none;
+      border-color: var(--primary, #2563eb);
+    }
+    .frac-bar-line {
+      width: 86px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--text-main, #1e293b);
+    }
+    .input-hint {
+      font-size: 0.84rem;
+      color: var(--text-muted, #64748b);
+      flex: 1 1 200px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: var(--c-green-soft);
+      border: 1px solid var(--c-green);
+      color: var(--c-green);
+    }
+    .feedback.partial {
+      background: var(--c-warn-soft);
+      border: 1px solid var(--c-warn);
+      color: var(--c-warn);
+    }
+    .feedback.err {
+      background: var(--c-err-soft);
+      border: 1px solid var(--c-err);
+      color: var(--c-err);
+    }
+
+    /* Step-by-step Solution */
+    .solution-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--c-green);
+      background: var(--c-green-soft);
+    }
+    .solution-box.hidden { display: none; }
+    .solution-title {
+      font-weight: 800;
+      color: var(--c-green);
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+    .sol-steps {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sol-steps li {
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+    .hidden-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-color, #94a3b8);
+      background: var(--bg-body, #f8fafc);
+      color: var(--text-muted, #64748b);
+      font-weight: 600;
+      font-size: 0.94rem;
+      text-align: center;
+    }
+    .hidden-banner.hidden { display: none; }
+
+    /* Quick rules grid */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .rule-item {
+      border: 1px solid var(--border-color, #dbe3ee);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg-body, #f8fafc);
+      font-size: 0.88rem;
+    }
+    .rule-item strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--primary, #2563eb);
+    }
+
+    /* Hint box spacing */
+    .hint-box {
+      margin-top: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .op-tabs { grid-template-columns: repeat(2, 1fr); }
+      .controls-grid { grid-template-columns: 1fr; }
+      .swap-col { order: 0; }
+      .rules-grid { grid-template-columns: repeat(2, 1fr); }
+      .eq-banner { font-size: 1.3rem; }
+      .card { padding: 14px; }
+    }
+    @media (max-width: 480px) {
+      .rules-grid { grid-template-columns: 1fr; }
+      .toolbar-row { flex-direction: column; align-items: stretch; }
+      .answer-row { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <!-- Card 1: Chọn phép tính & Tình huống thực tế -->
+    <section class="card" aria-label="Chọn phép tính phân số">
+      <div class="op-tabs" role="tablist" aria-label="Bốn phép tính phân số">
+        <button type="button" class="op-tab active" data-op="add" role="tab" aria-selected="true">➕ Phép cộng</button>
+        <button type="button" class="op-tab" data-op="sub" role="tab" aria-selected="false">➖ Phép trừ</button>
+        <button type="button" class="op-tab" data-op="mul" role="tab" aria-selected="false">✖️ Phép nhân</button>
+        <button type="button" class="op-tab" data-op="div" role="tab" aria-selected="false">➗ Phép chia</button>
+      </div>
+
+      <div class="story-box">
+        <div class="story-icon" id="story-icon" aria-hidden="true">🍫</div>
+        <div>
+          <div class="story-tag" id="story-tag">Tình huống tiệm bánh Sóc Nâu</div>
+          <p class="story-text" id="story-text"></p>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="presets-group">
+          <span class="presets-label">Ví dụ nhanh:</span>
+          <div id="presets-container" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+        <button type="button" id="btn-random" class="btn btn-primary">🎲 Đổi số liệu mới</button>
+      </div>
+    </section>
+
+    <!-- Card 2: Mô phỏng thanh phân số SVG kéo trượt -->
+    <section class="card" aria-label="Mô hình thanh phân số trực quan">
+      <div class="eq-banner" id="eq-banner"></div>
+
+      <div class="svg-stage">
+        <svg id="frac-svg" viewBox="0 0 680 310" role="img" aria-label="Mô hình thanh phân số tương tác"></svg>
+        <div class="drag-tip" id="drag-tip">👆 Mẹo: Em có thể kéo trực tiếp nút tròn màu xanh/cam ngay trên hình hoặc dùng thanh trượt bên dưới!</div>
+      </div>
+
+      <div class="sim-bar">
+        <label for="sim-progress" id="sim-label">🔍 Mức độ chia cùng số ô:</label>
+        <input type="range" id="sim-progress" min="0" max="100" value="100" />
+        <span class="sim-pct" id="sim-pct">100%</span>
+        <button type="button" id="btn-animate" class="btn">▶️ Chạy mô phỏng</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="frac-ctrl blue">
+          <div class="frac-ctrl-head">
+            <span id="lbl-f1-title">Phân số thứ nhất</span>
+            <span id="lbl-f1-preview"></span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-a">Tử số</label>
+            <input type="range" id="sl-a" min="1" max="2" value="1" />
+            <span class="val-pill" id="val-a">1</span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-b">Mẫu số</label>
+            <input type="range" id="sl-b" min="0" max="5" value="0" />
+            <span class="val-pill" id="val-b">2</span>
+          </div>
+        </div>
+
+        <div class="swap-col">
+          <button type="button" id="btn-swap" class="btn swap-btn" title="Đổi chỗ hai phân số">🔄 Đổi chỗ</button>
+        </div>
+
+        <div class="frac-ctrl orange">
+          <div class="frac-ctrl-head">
+            <span id="lbl-f2-title">Phân số thứ hai</span>
+            <span id="lbl-f2-preview"></span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-c">Tử số</label>
+            <input type="range" id="sl-c" min="1" max="3" value="1" />
+            <span class="val-pill" id="val-c">1</span>
+          </div>
+          <div class="slider-row">
+            <label for="sl-d">Mẫu số</label>
+            <input type="range" id="sl-d" min="0" max="5" value="1" />
+            <span class="val-pill" id="val-d">3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Card 3: Ẩn kết quả để tự tính & Kiểm tra đáp số -->
+    <section class="card" aria-label="Tự tính và kiểm tra đáp số">
+      <div class="practice-head">
+        <h2 class="practice-title">✏️ Ẩn kết quả để tự tính</h2>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span class="score-pill" id="score-pill">⭐ Đúng: 0 câu</span>
+          <button type="button" id="btn-toggle-result" class="btn">👁️ Hiện kết quả &amp; lời giải</button>
+        </div>
+      </div>
+
+      <div class="answer-row">
+        <strong style="font-size:1rem;">Đáp số tối giản của em:</strong>
+        <div class="frac-input-box" aria-label="Nhập phân số đáp án">
+          <input type="number" id="inp-num" placeholder="Tử" inputmode="numeric" aria-label="Tử số" />
+          <div class="frac-bar-line"></div>
+          <input type="number" id="inp-den" placeholder="Mẫu" inputmode="numeric" aria-label="Mẫu số" />
+        </div>
+        <button type="button" id="btn-check" class="btn btn-primary">✅ Kiểm tra đáp số</button>
+        <span class="input-hint">Nếu kết quả là số tự nhiên (ví dụ 2 hoặc 0), em chỉ cần điền ô <em>Tử</em> (hoặc điền <em>Mẫu = 1</em>).</span>
+      </div>
+
+      <div id="feedback-box" class="feedback" role="status" aria-live="polite"></div>
+
+      <div id="hidden-banner" class="hidden-banner">
+        🔒 Kết quả và lời giải chi tiết đang được ẩn để em tự thử sức! Khi tính xong, hãy bấm <strong>Kiểm tra đáp số</strong> hoặc nút <strong>Hiện kết quả &amp; lời giải</strong>.
+      </div>
+
+      <div id="solution-box" class="solution-box hidden">
+        <h3 class="solution-title">📘 Lời giải từng bước</h3>
+        <ol class="sol-steps" id="sol-steps"></ol>
+      </div>
+    </section>
+
+    <!-- Card 4: Gợi ý 3 tầng -->
+    <section class="card" aria-label="Khu vực gợi ý 3 tầng">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <strong>Cần thêm một chút trợ giúp?</strong>
+          <span style="color:var(--text-muted, #64748b); font-size:0.92rem;"> Bấm nút để mở từng tầng gợi ý nhỏ nhé!</span>
+        </div>
+        <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+      </div>
+      <div id="hint-box" class="hint-box"></div>
+    </section>
+
+    <!-- Card 5: Ghi nhớ nhanh -->
+    <section class="card" aria-label="Ghi nhớ nhanh">
+      <strong>📌 Bảng ghi nhớ nhanh lớp 5</strong>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <strong>➕ Cộng khác mẫu</strong>
+          Quy đồng mẫu số hai phân số, rồi cộng tử số với tử số và giữ nguyên mẫu số chung.
+        </div>
+        <div class="rule-item">
+          <strong>➖ Trừ khác mẫu</strong>
+          Quy đồng mẫu số hai phân số, rồi trừ tử số thứ nhất cho tử số thứ hai, giữ nguyên mẫu số chung.
+        </div>
+        <div class="rule-item">
+          <strong>✖️ Nhân hai phân số</strong>
+          Lấy tử số nhân với tử số, mẫu số nhân với mẫu số rồi rút gọn về phân số tối giản.
+        </div>
+        <div class="rule-item">
+          <strong>➗ Chia hai phân số</strong>
+          Lấy phân số thứ nhất nhân với <em>phân số đảo ngược</em> của phân số thứ hai.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const DENOMS = [2, 3, 4, 5, 6, 8];
+
+      const PRESETS = {
+        add: [
+          { a: 1, b: 2, c: 1, d: 3 },
+          { a: 1, b: 4, c: 2, d: 3 },
+          { a: 3, b: 4, c: 2, d: 5 }
+        ],
+        sub: [
+          { a: 3, b: 4, c: 1, d: 3 },
+          { a: 5, b: 6, c: 1, d: 4 },
+          { a: 4, b: 5, c: 1, d: 2 }
+        ],
+        mul: [
+          { a: 2, b: 3, c: 3, d: 5 },
+          { a: 3, b: 4, c: 2, d: 3 },
+          { a: 1, b: 2, c: 3, d: 4 }
+        ],
+        div: [
+          { a: 3, b: 4, c: 1, d: 2 },
+          { a: 5, b: 6, c: 1, d: 3 },
+          { a: 2, b: 3, c: 4, d: 5 }
+        ]
+      };
+
+      const state = {
+        op: "add",
+        a: 1,
+        b: 2,
+        c: 1,
+        d: 3,
+        progress: 100,
+        hideResult: true,
+        score: 0,
+        solvedCurrentKey: null,
+        animId: null
+      };
+
+      // DOM elements
+      const svg = document.getElementById("frac-svg");
+      const opTabs = document.querySelectorAll(".op-tab");
+      const storyIcon = document.getElementById("story-icon");
+      const storyTag = document.getElementById("story-tag");
+      const storyText = document.getElementById("story-text");
+      const presetsContainer = document.getElementById("presets-container");
+      const btnRandom = document.getElementById("btn-random");
+      const eqBanner = document.getElementById("eq-banner");
+      const dragTip = document.getElementById("drag-tip");
+      const simLabel = document.getElementById("sim-label");
+      const simProgress = document.getElementById("sim-progress");
+      const simPct = document.getElementById("sim-pct");
+      const btnAnimate = document.getElementById("btn-animate");
+
+      const slA = document.getElementById("sl-a");
+      const slB = document.getElementById("sl-b");
+      const slC = document.getElementById("sl-c");
+      const slD = document.getElementById("sl-d");
+      const valA = document.getElementById("val-a");
+      const valB = document.getElementById("val-b");
+      const valC = document.getElementById("val-c");
+      const valD = document.getElementById("val-d");
+      const lblF1Title = document.getElementById("lbl-f1-title");
+      const lblF2Title = document.getElementById("lbl-f2-title");
+      const lblF1Preview = document.getElementById("lbl-f1-preview");
+      const lblF2Preview = document.getElementById("lbl-f2-preview");
+      const btnSwap = document.getElementById("btn-swap");
+
+      const btnToggleResult = document.getElementById("btn-toggle-result");
+      const scorePill = document.getElementById("score-pill");
+      const inpNum = document.getElementById("inp-num");
+      const inpDen = document.getElementById("inp-den");
+      const btnCheck = document.getElementById("btn-check");
+      const feedbackBox = document.getElementById("feedback-box");
+      const hiddenBanner = document.getElementById("hidden-banner");
+      const solutionBox = document.getElementById("solution-box");
+      const solSteps = document.getElementById("sol-steps");
+
+      // Math helpers
+      function gcd(x, y) {
+        x = Math.abs(Math.round(x));
+        y = Math.abs(Math.round(y));
+        while (y !== 0) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x || 1;
+      }
+
+      function lcm(x, y) {
+        return (x / gcd(x, y)) * y;
+      }
+
+      function simplify(n, d) {
+        if (n === 0) return { n: 0, d: 1, g: Math.abs(d) };
+        const g = gcd(n, d);
+        return { n: n / g, d: d / g, g };
+      }
+
+      function fracHTML(n, d, cls = "") {
+        if (d === 1) {
+          return `<span class="${cls}" style="font-weight:800; padding:0 3px;">${n}</span>`;
+        }
+        return `<span class="frac ${cls}"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+      }
+
+      function fracForceHTML(n, d, cls = "") {
+        return `<span class="frac ${cls}"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+      }
+
+      function currentKey() {
+        return `${state.op}:${state.a}/${state.b}:${state.c}/${state.d}`;
+      }
+
+      function computeResult() {
+        const { op, a, b, c, d } = state;
+        const L = lcm(b, d);
+        if (op === "add") {
+          const k1 = L / b;
+          const k2 = L / d;
+          const n1 = a * k1;
+          const n2 = c * k2;
+          const rawN = n1 + n2;
+          const simp = simplify(rawN, L);
+          return { valid: true, L, k1, k2, n1, n2, rawN, rawD: L, ...simp };
+        }
+        if (op === "sub") {
+          const k1 = L / b;
+          const k2 = L / d;
+          const n1 = a * k1;
+          const n2 = c * k2;
+          if (n1 < n2) {
+            return { valid: false, L, k1, k2, n1, n2 };
+          }
+          const rawN = n1 - n2;
+          const simp = simplify(rawN, L);
+          return { valid: true, L, k1, k2, n1, n2, rawN, rawD: L, ...simp };
+        }
+        if (op === "mul") {
+          const rawN = a * c;
+          const rawD = b * d;
+          const simp = simplify(rawN, rawD);
+          return { valid: true, rawN, rawD, ...simp };
+        }
+        // div
+        const rawN = a * d;
+        const rawD = b * c;
+        const simp = simplify(rawN, rawD);
+        const k1 = L / b;
+        const k2 = L / d;
+        const n1 = a * k1;
+        const n2 = c * k2;
+        const fullGroups = Math.floor(n1 / n2);
+        const rem = n1 % n2;
+        return { valid: true, L, k1, k2, n1, n2, fullGroups, rem, rawN, rawD, ...simp };
+      }
+
+      function getOpSymbol() {
+        return { add: "+", sub: "−", mul: "×", div: "÷" }[state.op];
+      }
+
+      function clearFeedback() {
+        feedbackBox.className = "feedback";
+        feedbackBox.innerHTML = "";
+      }
+
+      function resetInputsForProblem() {
+        inpNum.value = "";
+        inpDen.value = "";
+        clearFeedback();
+      }
+
+      function syncSliders() {
+        slB.value = DENOMS.indexOf(state.b);
+        slD.value = DENOMS.indexOf(state.d);
+        slA.max = state.b;
+        slC.max = state.d;
+        if (state.a > state.b) state.a = state.b;
+        if (state.c > state.d) state.c = state.d;
+        slA.value = state.a;
+        slC.value = state.c;
+
+        valA.textContent = state.a;
+        valB.textContent = state.b;
+        valC.textContent = state.c;
+        valD.textContent = state.d;
+
+        lblF1Preview.innerHTML = fracForceHTML(state.a, state.b, "frac-blue");
+        lblF2Preview.innerHTML = fracForceHTML(state.c, state.d, "frac-orange");
+
+        simProgress.value = state.progress;
+        simPct.textContent = `${Math.round(state.progress)}%`;
+      }
+
+      function updateStoryAndLabels() {
+        const f1 = fracForceHTML(state.a, state.b, "frac-blue");
+        const f2 = fracForceHTML(state.c, state.d, "frac-orange");
+
+        if (state.op === "add") {
+          storyIcon.textContent = "🍫";
+          storyTag.textContent = "Tình huống tiệm bánh Sóc Nâu";
+          storyText.innerHTML = `Buổi sáng, Sóc Nâu dùng ${f1} thanh sô-cô-la để làm bánh kem. Buổi chiều, Sóc Nâu dùng thêm ${f2} thanh sô-cô-la nữa. Hỏi cả ngày Sóc Nâu đã dùng hết mấy phần thanh sô-cô-la?`;
+          lblF1Title.textContent = "Buổi sáng (thanh 1)";
+          lblF2Title.textContent = "Buổi chiều (thanh 2)";
+          simLabel.textContent = "🔍 Mức độ chia cùng số ô:";
+          dragTip.textContent = "👆 Mẹo: Kéo nút tròn xanh hoặc cam trên mép thanh để đổi tử số nhanh nhé!";
+        } else if (state.op === "sub") {
+          storyIcon.textContent = "🧃";
+          storyTag.textContent = "Tình huống góc giải khát lớp 5A";
+          storyText.innerHTML = `Bình nước cam của lớp có ${f1} lít nước cam. Các bạn rót ra ${f2} lít để mời cô giáo và khách. Hỏi trong bình còn lại bao nhiêu lít nước cam?`;
+          lblF1Title.textContent = "Ban đầu có (số bị trừ)";
+          lblF2Title.textContent = "Rót ra (số trừ)";
+          simLabel.textContent = "🔍 Mức độ quy đồng & bớt đi:";
+          dragTip.textContent = "👆 Mẹo: Kéo nút tròn để điều chỉnh lượng nước ban đầu và lượng rót ra!";
+        } else if (state.op === "mul") {
+          storyIcon.textContent = "🎁";
+          storyTag.textContent = "Tình huống cắt giấy gói quà";
+          storyText.innerHTML = `Cô giáo có một tờ giấy gói quà hình chữ nhật. Lớp cắt lấy ${f1} tờ giấy theo chiều ngang, rồi dùng ${f2} phần của miếng vừa cắt để gấp hộp quà. Hỏi phần gấp hộp quà chiếm mấy phần tờ giấy ban đầu?`;
+          lblF1Title.textContent = "Phần cắt ngang (cột)";
+          lblF2Title.textContent = "Phần lấy dọc (hàng)";
+          simLabel.textContent = "🔍 Mức độ chồng hai lớp:";
+          dragTip.textContent = "👆 Mẹo: Kéo nút xanh sang trái/phải và kéo nút cam lên/xuống ngay trên tờ giấy!";
+        } else {
+          storyIcon.textContent = "🎀";
+          storyTag.textContent = "Tình huống chia dây ruy-băng";
+          storyText.innerHTML = `Nhóm thủ công có đoạn dây ruy-băng dài ${f1} mét. Mỗi chiếc nơ cần đúng ${f2} mét dây. Hỏi nhóm làm được bao nhiêu chiếc nơ?`;
+          lblF1Title.textContent = "Chiều dài dây hiện có";
+          lblF2Title.textContent = "Mỗi chiếc nơ cần";
+          simLabel.textContent = "🔍 Mức độ xếp thử từng chiếc nơ:";
+          dragTip.textContent = "👆 Mẹo: Kéo nút xanh để đổi chiều dài dây, nút cam để đổi độ dài 1 chiếc nơ!";
+        }
+      }
+
+      function renderPresets() {
+        presetsContainer.innerHTML = "";
+        PRESETS[state.op].forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip-btn";
+          btn.textContent = `${p.a}/${p.b} ${getOpSymbol()} ${p.c}/${p.d}`;
+          btn.addEventListener("click", () => {
+            stopAnimation();
+            state.a = p.a;
+            state.b = p.b;
+            state.c = p.c;
+            state.d = p.d;
+            state.progress = 100;
+            resetInputsForProblem();
+            renderAll();
+          });
+          presetsContainer.appendChild(btn);
+        });
+      }
+
+      function renderEquationAndSolution() {
+        const res = computeResult();
+        const opSym = getOpSymbol();
+        const f1 = fracForceHTML(state.a, state.b, "frac-blue");
+        const f2 = fracForceHTML(state.c, state.d, "frac-orange");
+
+        let bannerHTML = `${f1} <span class="eq-op">${opSym}</span> ${f2} <span class="eq-op">=</span> `;
+        if (!res.valid) {
+          bannerHTML += `<span class="eq-mystery" style="border-color:var(--c-err); color:var(--c-err); background:var(--c-err-soft);">Chưa trừ được!</span>`;
+          bannerHTML += `<div class="eq-note" style="color:var(--c-err);">Ở lớp 5, số bị trừ cần lớn hơn hoặc bằng số trừ. Em bấm nút <strong>🔄 Đổi chỗ</strong> nhé!</div>`;
+        } else if (state.hideResult) {
+          bannerHTML += `<span class="eq-mystery">? / ?</span>`;
+        } else {
+          if (res.d === 1) {
+            bannerHTML += `<span class="frac-green" style="font-size:1.75rem;">${res.n}</span>`;
+          } else {
+            bannerHTML += fracForceHTML(res.n, res.d, "frac-green");
+            if (res.n > res.d) {
+              const whole = Math.floor(res.n / res.d);
+              const rem = res.n % res.d;
+              bannerHTML += `<span style="font-size:1rem; font-weight:700; color:var(--text-muted, #64748b);">(hay ${whole} ${fracForceHTML(rem, res.d, "frac-green")})</span>`;
+            }
+          }
+        }
+
+        if (state.b === state.d && res.valid) {
+          bannerHTML += `<div class="eq-note">Hai phân số đang cùng mẫu số — em thử kéo thanh Mẫu số để luyện dạng khác mẫu nhé!</div>`;
+        }
+        eqBanner.innerHTML = bannerHTML;
+
+        // Toggle result button label
+        btnToggleResult.textContent = state.hideResult
+          ? "👁️ Hiện kết quả & lời giải"
+          : "🙈 Ẩn kết quả để tự tính";
+
+        if (!res.valid) {
+          hiddenBanner.classList.add("hidden");
+          solutionBox.classList.add("hidden");
+          return;
+        }
+
+        if (state.hideResult) {
+          hiddenBanner.classList.remove("hidden");
+          solutionBox.classList.add("hidden");
+        } else {
+          hiddenBanner.classList.add("hidden");
+          solutionBox.classList.remove("hidden");
+          solSteps.innerHTML = buildStepsHTML(res);
+        }
+      }
+
+      function buildStepsHTML(res) {
+        const { a, b, c, d, op } = state;
+        const steps = [];
+
+        if (op === "add" || op === "sub") {
+          const word = op === "add" ? "cộng" : "trừ";
+          const sym = op === "add" ? "+" : "−";
+          if (b === d) {
+            steps.push(`Hai phân số có cùng mẫu số là <strong>${b}</strong>, ta ${word} trực tiếp hai tử số và giữ nguyên mẫu số: ${fracForceHTML(a, b, "frac-blue")} ${sym} ${fracForceHTML(c, d, "frac-orange")} = ${fracForceHTML(`${a} ${sym} ${c}`, b)} = <strong>${fracForceHTML(res.rawN, res.rawD)}</strong>.`);
+          } else {
+            steps.push(`Tìm mẫu số chung nhỏ nhất của <strong>${b}</strong> và <strong>${d}</strong> là <strong>${res.L}</strong>.`);
+            steps.push(`Quy đồng hai phân số:<br>
+              • ${fracForceHTML(a, b, "frac-blue")} = ${fracForceHTML(`${a} × ${res.k1}`, `${b} × ${res.k1}`)} = <strong>${fracForceHTML(res.n1, res.L, "frac-blue")}</strong><br>
+              • ${fracForceHTML(c, d, "frac-orange")} = ${fracForceHTML(`${c} × ${res.k2}`, `${d} × ${res.k2}`)} = <strong>${fracForceHTML(res.n2, res.L, "frac-orange")}</strong>`);
+            steps.push(`Thực hiện phép ${word} hai phân số cùng mẫu: ${fracForceHTML(res.n1, res.L, "frac-blue")} ${sym} ${fracForceHTML(res.n2, res.L, "frac-orange")} = <strong>${fracForceHTML(res.rawN, res.rawD)}</strong>.`);
+          }
+          if (res.rawN === 0) {
+            steps.push(`Kết quả bằng <strong>0</strong>.`);
+          } else if (res.g > 1) {
+            steps.push(`Rút gọn phân số (chia cả tử và mẫu cho <strong>${res.g}</strong>): ${fracForceHTML(res.rawN, res.rawD)} = <strong>${fracHTML(res.n, res.d, "frac-green")}</strong>.`);
+          } else {
+            steps.push(`Phân số <strong>${fracHTML(res.n, res.d, "frac-green")}</strong> đã tối giản.`);
+          }
+        } else if (op === "mul") {
+          steps.push(`Áp dụng quy tắc nhân hai phân số: lấy tử số nhân với tử số, mẫu số nhân với mẫu số.`);
+          steps.push(`${fracForceHTML(a, b, "frac-blue")} × ${fracForceHTML(c, d, "frac-orange")} = ${fracForceHTML(`${a} × ${c}`, `${b} × ${d}`)} = <strong>${fracForceHTML(res.rawN, res.rawD)}</strong>.`);
+          if (res.g > 1) {
+            steps.push(`Rút gọn (chia cả tử và mẫu cho <strong>${res.g}</strong>): ${fracForceHTML(res.rawN, res.rawD)} = <strong>${fracHTML(res.n, res.d, "frac-green")}</strong>.`);
+          } else {
+            steps.push(`Phân số <strong>${fracHTML(res.n, res.d, "frac-green")}</strong> đã tối giản.`);
+          }
+        } else {
+          steps.push(`Phân số đảo ngược của ${fracForceHTML(c, d, "frac-orange")} là <strong>${fracForceHTML(d, c, "frac-orange")}</strong>.`);
+          steps.push(`Chuyển phép chia thành phép nhân với phân số đảo ngược: ${fracForceHTML(a, b, "frac-blue")} ÷ ${fracForceHTML(c, d, "frac-orange")} = ${fracForceHTML(a, b, "frac-blue")} × ${fracForceHTML(d, c, "frac-orange")} = ${fracForceHTML(`${a} × ${d}`, `${b} × ${c}`)} = <strong>${fracForceHTML(res.rawN, res.rawD)}</strong>.`);
+          if (res.g > 1) {
+            steps.push(`Rút gọn (chia cả tử và mẫu cho <strong>${res.g}</strong>): ${fracForceHTML(res.rawN, res.rawD)} = <strong>${fracHTML(res.n, res.d, "frac-green")}</strong>.`);
+          } else {
+            steps.push(`Phân số <strong>${fracHTML(res.n, res.d, "frac-green")}</strong> đã tối giản.`);
+          }
+          if (res.rem === 0) {
+            steps.push(`Đối chiếu với mô hình: vừa khít <strong>${res.fullGroups}</strong> chiếc nơ trọn vẹn.`);
+          } else {
+            const remSimp = simplify(res.rem, res.n2);
+            steps.push(`Đối chiếu với mô hình: làm được <strong>${res.fullGroups}</strong> chiếc nơ trọn vẹn và thêm ${fracForceHTML(remSimp.n, remSimp.d, "frac-green")} chiếc nơ nữa.`);
+          }
+        }
+
+        return steps.map((s) => `<li>${s}</li>`).join("");
+      }
+
+      // SVG helpers
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function addHatchDefs(targetSvg) {
+        const defs = el("defs", {}, targetSvg);
+        const pat = el("pattern", {
+          id: "cut-hatch",
+          width: 10,
+          height: 10,
+          patternUnits: "userSpaceOnUse",
+          patternTransform: "rotate(45)"
+        }, defs);
+        el("rect", { width: 10, height: 10, fill: "rgba(234,88,12,0.18)" }, pat);
+        el("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: "#ea580c", "stroke-width": 2.4 }, pat);
+
+        const patRem = el("pattern", {
+          id: "rem-hatch",
+          width: 10,
+          height: 10,
+          patternUnits: "userSpaceOnUse",
+          patternTransform: "rotate(-45)"
+        }, defs);
+        el("rect", { width: 10, height: 10, fill: "rgba(16,185,129,0.22)" }, patRem);
+        el("line", { x1: 0, y1: 0, x2: 0, y2: 10, stroke: "#059669", "stroke-width": 2.2 }, patRem);
+      }
+
+      function drawDragKnob(parent, cx, cy, color, axis, targetWhich) {
+        const g = el("g", {
+          class: axis === "x" ? "drag-handle" : "drag-handle-y",
+          "data-target": targetWhich,
+          "data-axis": axis
+        }, parent);
+        // larger invisible hit target for fingers
+        el("circle", { cx, cy, r: 19, fill: "transparent" }, g);
+        el("circle", {
+          cx, cy, r: 10,
+          fill: "#ffffff",
+          stroke: color,
+          "stroke-width": 3.5
+        }, g);
+        if (axis === "x") {
+          el("path", {
+            d: `M ${cx - 4} ${cy} L ${cx - 1.5} ${cy - 3} M ${cx - 4} ${cy} L ${cx - 1.5} ${cy + 3} M ${cx + 4} ${cy} L ${cx + 1.5} ${cy - 3} M ${cx + 4} ${cy} L ${cx + 1.5} ${cy + 3}`,
+            stroke: color, "stroke-width": 1.6, "stroke-linecap": "round"
+          }, g);
+        } else {
+          el("path", {
+            d: `M ${cx} ${cy - 4} L ${cx - 3} ${cy - 1.5} M ${cx} ${cy - 4} L ${cx + 3} ${cy - 1.5} M ${cx} ${cy + 4} L ${cx - 3} ${cy + 1.5} M ${cx} ${cy + 4} L ${cx + 3} ${cy + 1.5}`,
+            stroke: color, "stroke-width": 1.6, "stroke-linecap": "round"
+          }, g);
+        }
+      }
+
+      function drawWholeRuler(parent, x0, y, unitLen, wholeCount) {
+        el("line", {
+          x1: x0, y1: y, x2: x0 + unitLen * wholeCount, y2: y,
+          stroke: "var(--text-muted, #64748b)", "stroke-width": 1.5
+        }, parent);
+        for (let i = 0; i <= wholeCount; i++) {
+          const x = x0 + i * unitLen;
+          el("line", {
+            x1: x, y1: y - 5, x2: x, y2: y + 5,
+            stroke: "var(--text-muted, #64748b)", "stroke-width": 1.8
+          }, parent);
+          const lbl = el("text", {
+            x, y: y - 9,
+            "text-anchor": i === 0 ? "start" : (i === wholeCount ? "end" : "middle"),
+            fill: "var(--text-muted, #64748b)",
+            "font-size": 12, "font-weight": 700
+          }, parent);
+          lbl.textContent = i === 0 ? "0" : `${i} đơn vị`;
+        }
+      }
+
+      let currentGeom = null;
+
+      function renderSVG() {
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+        addHatchDefs(svg);
+        const res = computeResult();
+        const p = state.progress / 100;
+
+        if (state.op === "add") {
+          svg.setAttribute("viewBox", "0 0 680 305");
+          renderAddSVG(res, p);
+        } else if (state.op === "sub") {
+          svg.setAttribute("viewBox", "0 0 680 305");
+          renderSubSVG(res, p);
+        } else if (state.op === "mul") {
+          svg.setAttribute("viewBox", "0 0 680 325");
+          renderMulSVG(res, p);
+        } else {
+          svg.setAttribute("viewBox", "0 0 680 315");
+          renderDivSVG(res, p);
+        }
+      }
+
+      function renderAddSVG(res, p) {
+        const { a, b, c, d } = state;
+        const { L, n1, n2, rawN } = res;
+        const wholeCount = rawN > L ? 2 : 1;
+        const x0 = 112;
+        const totalW = 532;
+        const wholeW = totalW / wholeCount;
+        const cellW = wholeW / L;
+        const barH = 48;
+        const y1 = 56;
+        const y2 = 136;
+        const y3 = 224;
+
+        currentGeom = { type: "bars", x0, wholeW };
+
+        drawWholeRuler(svg, x0, 38, wholeW, wholeCount);
+
+        const gridAlpha = Math.max(0, Math.min(1, p * 2));
+        const combineAlpha = Math.max(0, Math.min(1, (p - 0.5) * 2));
+
+        // Bar 1
+        const t1 = el("text", { x: x0 - 14, y: y1 + 21, "text-anchor": "end", fill: "#2563eb", "font-size": 14, "font-weight": 800 }, svg);
+        t1.textContent = `Sáng: ${a}/${b}`;
+        const t1sub = el("text", { x: x0 - 14, y: y1 + 39, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 12, "font-weight": 600, opacity: gridAlpha }, svg);
+        t1sub.textContent = b !== d ? `= ${n1}/${L}` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y1, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.14)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+        el("rect", { x: x0, y: y1, width: (a / b) * wholeW, height: barH, rx: 5, fill: "#3b82f6" }, svg);
+
+        // Original dividers for b
+        for (let i = 1; i < b; i++) {
+          el("line", { x1: x0 + (i / b) * wholeW, y1, x2: x0 + (i / b) * wholeW, y2: y1 + barH, stroke: "rgba(255,255,255,0.92)", "stroke-width": 2.4 }, svg);
+        }
+        // Common grid overlay
+        if (b !== d && gridAlpha > 0.02) {
+          for (let i = 1; i < L; i++) {
+            el("line", { x1: x0 + i * cellW, y1, x2: x0 + i * cellW, y2: y1 + barH, stroke: "var(--text-main, #0f172a)", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: gridAlpha * 0.55 }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + (a / b) * wholeW, y1 + barH / 2, "#2563eb", "x", "a");
+
+        // Bar 2
+        const t2 = el("text", { x: x0 - 14, y: y2 + 21, "text-anchor": "end", fill: "#ea580c", "font-size": 14, "font-weight": 800 }, svg);
+        t2.textContent = `Chiều: ${c}/${d}`;
+        const t2sub = el("text", { x: x0 - 14, y: y2 + 39, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 12, "font-weight": 600, opacity: gridAlpha }, svg);
+        t2sub.textContent = b !== d ? `= ${n2}/${L}` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y2, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.14)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+        el("rect", { x: x0, y: y2, width: (c / d) * wholeW, height: barH, rx: 5, fill: "#f97316" }, svg);
+
+        for (let i = 1; i < d; i++) {
+          el("line", { x1: x0 + (i / d) * wholeW, y1: y2, x2: x0 + (i / d) * wholeW, y2: y2 + barH, stroke: "rgba(255,255,255,0.92)", "stroke-width": 2.4 }, svg);
+        }
+        if (b !== d && gridAlpha > 0.02) {
+          for (let i = 1; i < L; i++) {
+            el("line", { x1: x0 + i * cellW, y1: y2, x2: x0 + i * cellW, y2: y2 + barH, stroke: "var(--text-main, #0f172a)", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: gridAlpha * 0.55 }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + (c / d) * wholeW, y2 + barH / 2, "#ea580c", "x", "c");
+
+        // Divider line between inputs and result
+        el("line", { x1: 26, y1: 204, x2: 654, y2: 204, stroke: "var(--border-color, #cbd5e1)", "stroke-dasharray": "5 5" }, svg);
+
+        // Bar 3 (Sum)
+        const t3 = el("text", { x: x0 - 14, y: y3 + 29, "text-anchor": "end", fill: "#059669", "font-size": 14, "font-weight": 800 }, svg);
+        t3.textContent = "Cả ngày:";
+
+        el("rect", { x: x0, y: y3, width: totalW, height: barH, rx: 6, fill: "rgba(148,163,184,0.12)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+
+        if (state.hideResult) {
+          el("rect", { x: x0, y: y3, width: totalW, height: barH, rx: 6, fill: "rgba(5,150,105,0.08)", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "7 5" }, svg);
+          const qTxt = el("text", { x: x0 + totalW / 2, y: y3 + 29, "text-anchor": "middle", fill: "#059669", "font-size": 15, "font-weight": 800 }, svg);
+          qTxt.textContent = `Tổng = ? / ?  (Em tự cộng ${n1} + ${n2} phần cùng mẫu ${L} nhé!)`;
+        } else {
+          const w1 = n1 * cellW;
+          const w2 = n2 * cellW * combineAlpha;
+          el("rect", { x: x0, y: y3, width: w1, height: barH, rx: 4, fill: "#3b82f6" }, svg);
+          if (w2 > 1) {
+            el("rect", { x: x0 + w1, y: y3, width: w2, height: barH, rx: 4, fill: "#f97316" }, svg);
+          }
+          for (let i = 1; i < L * wholeCount; i++) {
+            el("line", { x1: x0 + i * cellW, y1: y3, x2: x0 + i * cellW, y2: y3 + barH, stroke: "rgba(255,255,255,0.8)", "stroke-width": i === L ? 3.2 : 1.2 }, svg);
+          }
+          if (wholeCount === 2) {
+            el("line", { x1: x0 + wholeW, y1: y3 - 5, x2: x0 + wholeW, y2: y3 + barH + 5, stroke: "var(--text-main, #0f172a)", "stroke-width": 2.4 }, svg);
+          }
+          const lbl = el("text", { x: x0 + totalW / 2, y: y3 + barH + 22, "text-anchor": "middle", fill: "#059669", "font-size": 14, "font-weight": 800 }, svg);
+          lbl.textContent = res.g > 1
+            ? `Gộp lại được ${n1}/${L} + ${n2}/${L} = ${rawN}/${L} = ${res.d === 1 ? res.n : res.n + "/" + res.d}`
+            : `Gộp lại được ${n1}/${L} + ${n2}/${L} = ${res.d === 1 ? res.n : res.n + "/" + res.d}`;
+        }
+      }
+
+      function renderSubSVG(res, p) {
+        const { a, b, c, d } = state;
+        const { L, n1, n2, valid } = res;
+        const x0 = 116;
+        const wholeW = 528;
+        const cellW = wholeW / L;
+        const barH = 48;
+        const y1 = 56;
+        const y2 = 136;
+        const y3 = 224;
+
+        currentGeom = { type: "bars", x0, wholeW };
+        drawWholeRuler(svg, x0, 38, wholeW, 1);
+
+        const gridAlpha = Math.max(0, Math.min(1, p * 2));
+        const cutAlpha = Math.max(0, Math.min(1, (p - 0.5) * 2));
+
+        // Bar 1 (minuend)
+        const t1 = el("text", { x: x0 - 14, y: y1 + 21, "text-anchor": "end", fill: "#2563eb", "font-size": 14, "font-weight": 800 }, svg);
+        t1.textContent = `Có: ${a}/${b}`;
+        const t1sub = el("text", { x: x0 - 14, y: y1 + 39, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 12, "font-weight": 600, opacity: gridAlpha }, svg);
+        t1sub.textContent = b !== d ? `= ${n1}/${L}` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y1, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.14)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+        el("rect", { x: x0, y: y1, width: (a / b) * wholeW, height: barH, rx: 5, fill: "#3b82f6" }, svg);
+
+        // Subtracted overlay on Bar 1
+        if (valid && cutAlpha > 0.02 && n2 > 0) {
+          const cutX = x0 + (n1 - n2) * cellW;
+          const cutW = n2 * cellW;
+          el("rect", { x: cutX, y: y1, width: cutW, height: barH, rx: 4, fill: "url(#cut-hatch)", stroke: "#ea580c", "stroke-width": 2, opacity: cutAlpha }, svg);
+          const cutLbl = el("text", { x: cutX + cutW / 2, y: y1 - 8, "text-anchor": "middle", fill: "#ea580c", "font-size": 11.5, "font-weight": 700, opacity: cutAlpha }, svg);
+          cutLbl.textContent = `−${c}/${d}`;
+        }
+
+        for (let i = 1; i < b; i++) {
+          el("line", { x1: x0 + (i / b) * wholeW, y1, x2: x0 + (i / b) * wholeW, y2: y1 + barH, stroke: "rgba(255,255,255,0.9)", "stroke-width": 2.3 }, svg);
+        }
+        if (b !== d && gridAlpha > 0.02) {
+          for (let i = 1; i < L; i++) {
+            el("line", { x1: x0 + i * cellW, y1, x2: x0 + i * cellW, y2: y1 + barH, stroke: "var(--text-main, #0f172a)", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: gridAlpha * 0.5 }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + (a / b) * wholeW, y1 + barH / 2, "#2563eb", "x", "a");
+
+        // Bar 2 (subtrahend)
+        const t2 = el("text", { x: x0 - 14, y: y2 + 21, "text-anchor": "end", fill: "#ea580c", "font-size": 14, "font-weight": 800 }, svg);
+        t2.textContent = `Rót: ${c}/${d}`;
+        const t2sub = el("text", { x: x0 - 14, y: y2 + 39, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 12, "font-weight": 600, opacity: gridAlpha }, svg);
+        t2sub.textContent = b !== d ? `= ${n2}/${L}` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y2, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.14)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+        el("rect", { x: x0, y: y2, width: (c / d) * wholeW, height: barH, rx: 5, fill: "#f97316" }, svg);
+        for (let i = 1; i < d; i++) {
+          el("line", { x1: x0 + (i / d) * wholeW, y1: y2, x2: x0 + (i / d) * wholeW, y2: y2 + barH, stroke: "rgba(255,255,255,0.9)", "stroke-width": 2.3 }, svg);
+        }
+        if (b !== d && gridAlpha > 0.02) {
+          for (let i = 1; i < L; i++) {
+            el("line", { x1: x0 + i * cellW, y1: y2, x2: x0 + i * cellW, y2: y2 + barH, stroke: "var(--text-main, #0f172a)", "stroke-width": 1, "stroke-dasharray": "4 3", opacity: gridAlpha * 0.5 }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + (c / d) * wholeW, y2 + barH / 2, "#ea580c", "x", "c");
+
+        el("line", { x1: 26, y1: 204, x2: 654, y2: 204, stroke: "var(--border-color, #cbd5e1)", "stroke-dasharray": "5 5" }, svg);
+
+        // Bar 3 (remaining)
+        const t3 = el("text", { x: x0 - 14, y: y3 + 29, "text-anchor": "end", fill: "#059669", "font-size": 14, "font-weight": 800 }, svg);
+        t3.textContent = "Còn lại:";
+
+        if (!valid) {
+          el("rect", { x: x0, y: y3, width: wholeW, height: barH, rx: 6, fill: "rgba(220,38,38,0.1)", stroke: "#dc2626", "stroke-width": 2, "stroke-dasharray": "6 4" }, svg);
+          const wTxt = el("text", { x: x0 + wholeW / 2, y: y3 + 29, "text-anchor": "middle", fill: "#dc2626", "font-size": 14.5, "font-weight": 800 }, svg);
+          wTxt.textContent = `Số bị trừ (${n1}/${L}) nhỏ hơn số trừ (${n2}/${L}) — Em hãy bấm 🔄 Đổi chỗ!`;
+          return;
+        }
+
+        el("rect", { x: x0, y: y3, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.12)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+
+        if (state.hideResult) {
+          el("rect", { x: x0, y: y3, width: wholeW, height: barH, rx: 6, fill: "rgba(5,150,105,0.08)", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "7 5" }, svg);
+          const qTxt = el("text", { x: x0 + wholeW / 2, y: y3 + 29, "text-anchor": "middle", fill: "#059669", "font-size": 15, "font-weight": 800 }, svg);
+          qTxt.textContent = `Phần còn lại = ? / ?  (Em tự trừ ${n1} − ${n2} phần cùng mẫu ${L} nhé!)`;
+        } else {
+          const remW = res.rawN * cellW;
+          if (remW > 0) {
+            el("rect", { x: x0, y: y3, width: remW, height: barH, rx: 5, fill: "#10b981" }, svg);
+          }
+          for (let i = 1; i < L; i++) {
+            el("line", { x1: x0 + i * cellW, y1: y3, x2: x0 + i * cellW, y2: y3 + barH, stroke: "rgba(255,255,255,0.7)", "stroke-width": 1.2 }, svg);
+          }
+          const lbl = el("text", { x: x0 + wholeW / 2, y: y3 + barH + 22, "text-anchor": "middle", fill: "#059669", "font-size": 14, "font-weight": 800 }, svg);
+          lbl.textContent = res.rawN === 0
+            ? `Bình đã hết sạch nước cam (0 lít)`
+            : (res.g > 1
+              ? `Còn lại ${n1}/${L} − ${n2}/${L} = ${res.rawN}/${L} = ${res.n}/${res.d} lít`
+              : `Còn lại ${n1}/${L} − ${n2}/${L} = ${res.n}/${res.d} lít`);
+        }
+      }
+
+      function renderMulSVG(res, p) {
+        const { a, b, c, d } = state;
+        const x0 = 152;
+        const y0 = 56;
+        const W = 380;
+        const H = 200;
+        const colW = W / b;
+        const rowH = H / d;
+
+        currentGeom = { type: "area", x0, y0, W, H };
+
+        const alphaCol = Math.max(0, Math.min(1, p / 0.35));
+        const alphaRow = Math.max(0, Math.min(1, (p - 0.35) / 0.35));
+        const alphaOv = Math.max(0, Math.min(1, (p - 0.7) / 0.3));
+
+        // Top & left headers
+        const topTitle = el("text", { x: x0 + (a * colW) / 2, y: y0 - 24, "text-anchor": "middle", fill: "#2563eb", "font-size": 14, "font-weight": 800 }, svg);
+        topTitle.textContent = `Cắt ngang: ${a}/${b}`;
+        el("line", { x1: x0, y1: y0 - 15, x2: x0 + a * colW, y2: y0 - 15, stroke: "#2563eb", "stroke-width": 2.8, "stroke-linecap": "round" }, svg);
+
+        const leftTitle = el("text", { x: x0 - 22, y: y0 + (c * rowH) / 2 + 5, "text-anchor": "end", fill: "#ea580c", "font-size": 14, "font-weight": 800 }, svg);
+        leftTitle.textContent = `Lấy dọc: ${c}/${d}`;
+        el("line", { x1: x0 - 14, y1: y0, x2: x0 - 14, y2: y0 + c * rowH, stroke: "#ea580c", "stroke-width": 2.8, "stroke-linecap": "round" }, svg);
+
+        // Whole paper background
+        el("rect", { x: x0, y: y0, width: W, height: H, rx: 6, fill: "rgba(148,163,184,0.12)", stroke: "var(--text-main, #334155)", "stroke-width": 2 }, svg);
+
+        // Shaded columns (a/b)
+        el("rect", { x: x0, y: y0, width: a * colW, height: H * alphaCol, fill: "rgba(59,130,246,0.28)" }, svg);
+        // Shaded rows (c/d)
+        if (alphaRow > 0.02) {
+          el("rect", { x: x0, y: y0, width: W * alphaRow, height: c * rowH, fill: "rgba(249,115,22,0.26)" }, svg);
+        }
+        // Overlapping product region
+        if (alphaOv > 0.02) {
+          el("rect", {
+            x: x0, y: y0,
+            width: a * colW, height: c * rowH,
+            fill: "rgba(16,185,129,0.58)",
+            stroke: "#059669", "stroke-width": 3,
+            opacity: alphaOv
+          }, svg);
+        }
+
+        // Grid lines
+        for (let i = 1; i < b; i++) {
+          el("line", { x1: x0 + i * colW, y1: y0, x2: x0 + i * colW, y2: y0 + H, stroke: "var(--text-main, #334155)", "stroke-width": 1.2, opacity: 0.45 }, svg);
+        }
+        for (let j = 1; j < d; j++) {
+          el("line", { x1: x0, y1: y0 + j * rowH, x2: x0 + W, y2: y0 + j * rowH, stroke: "var(--text-main, #334155)", "stroke-width": 1.2, opacity: 0.45 }, svg);
+        }
+
+        // Outer border crisp
+        el("rect", { x: x0, y: y0, width: W, height: H, rx: 6, fill: "none", stroke: "var(--text-main, #334155)", "stroke-width": 2.2 }, svg);
+
+        // Drag handles
+        drawDragKnob(svg, x0 + a * colW, y0 + H, "#2563eb", "x", "a");
+        drawDragKnob(svg, x0 + W, y0 + c * rowH, "#ea580c", "y", "c");
+
+        // Legend & summary below
+        const legY = y0 + H + 34;
+        const summary = el("text", { x: x0 + W / 2, y: legY, "text-anchor": "middle", fill: "#059669", "font-size": 14.5, "font-weight": 800 }, svg);
+        if (state.hideResult) {
+          summary.textContent = `Phần màu xanh lá = ? ô / ? ô (Em đếm hoặc nhân ${a}×${c} và ${b}×${d} nhé!)`;
+        } else {
+          summary.textContent = res.g > 1
+            ? `Phần chồng nhau: ${res.rawN} ô / ${res.rawD} ô = ${res.d === 1 ? res.n : res.n + "/" + res.d}`
+            : `Phần chồng nhau: ${res.rawN} ô / ${res.rawD} ô (đã tối giản)`;
+        }
+
+        // Side callout explaining total cells
+        const note = el("text", { x: x0 + W / 2, y: legY + 22, "text-anchor": "middle", fill: "var(--text-muted, #64748b)", "font-size": 12.5, "font-weight": 600 }, svg);
+        note.textContent = `Tờ giấy được chia thành ${b} cột × ${d} hàng = ${b * d} ô bằng nhau`;
+      }
+
+      function renderDivSVG(res, p) {
+        const { a, b, c, d } = state;
+        const { L, n1, n2, fullGroups, rem } = res;
+        const x0 = 118;
+        const totalW = 526;
+
+        const maxUnits = Math.max(L, Math.ceil(n1 / n2) * n2);
+        const unitLen = totalW / maxUnits;
+        const wholeW = unitLen * L;
+        const wholeCount = maxUnits / L;
+        const barH = 44;
+        const y1 = 56;
+        const y2 = 132;
+        const y3 = 222;
+
+        currentGeom = { type: "bars", x0, wholeW };
+
+        // Ruler ticks at 0, 1 đơn vị, and 2 đơn vị if visible
+        el("line", { x1: x0, y1: 38, x2: x0 + totalW, y2: 38, stroke: "var(--text-muted, #64748b)", "stroke-width": 1.5 }, svg);
+        for (let w = 0; w <= Math.floor(wholeCount); w++) {
+          const x = x0 + w * wholeW;
+          el("line", { x1: x, y1: 33, x2: x, y2: 43, stroke: "var(--text-muted, #64748b)", "stroke-width": 2 }, svg);
+          const lbl = el("text", { x, y: 29, "text-anchor": w === 0 ? "start" : "middle", fill: "var(--text-muted, #64748b)", "font-size": 12, "font-weight": 700 }, svg);
+          lbl.textContent = w === 0 ? "0" : `${w} m`;
+        }
+
+        const gridAlpha = Math.max(0, Math.min(1, p * 2));
+        const stampAlpha = Math.max(0, Math.min(1, (p - 0.4) / 0.6));
+
+        // Bar 1: dividend (rope length)
+        const t1 = el("text", { x: x0 - 14, y: y1 + 19, "text-anchor": "end", fill: "#2563eb", "font-size": 13.5, "font-weight": 800 }, svg);
+        t1.textContent = `Dây: ${a}/${b} m`;
+        const t1s = el("text", { x: x0 - 14, y: y1 + 36, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 11.5, "font-weight": 600, opacity: gridAlpha }, svg);
+        t1s.textContent = b !== d ? `= ${n1}/${L} m` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y1, width: wholeW, height: barH, rx: 6, fill: "rgba(148,163,184,0.12)", stroke: "var(--border-color, #cbd5e1)", "stroke-width": 1.6 }, svg);
+        el("rect", { x: x0, y: y1, width: n1 * unitLen, height: barH, rx: 5, fill: "#3b82f6" }, svg);
+        if (gridAlpha > 0.02) {
+          for (let i = 1; i < n1; i++) {
+            el("line", { x1: x0 + i * unitLen, y1, x2: x0 + i * unitLen, y2: y1 + barH, stroke: "rgba(255,255,255,0.7)", "stroke-width": 1.2, opacity: gridAlpha }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + n1 * unitLen, y1 + barH / 2, "#2563eb", "x", "a");
+
+        // Bar 2: divisor (1 bow)
+        const t2 = el("text", { x: x0 - 14, y: y2 + 19, "text-anchor": "end", fill: "#ea580c", "font-size": 13.5, "font-weight": 800 }, svg);
+        t2.textContent = `1 nơ: ${c}/${d} m`;
+        const t2s = el("text", { x: x0 - 14, y: y2 + 36, "text-anchor": "end", fill: "var(--text-muted, #64748b)", "font-size": 11.5, "font-weight": 600, opacity: gridAlpha }, svg);
+        t2s.textContent = b !== d ? `= ${n2}/${L} m` : `cùng mẫu`;
+
+        el("rect", { x: x0, y: y2, width: n2 * unitLen, height: barH, rx: 5, fill: "#f97316" }, svg);
+        if (gridAlpha > 0.02) {
+          for (let i = 1; i < n2; i++) {
+            el("line", { x1: x0 + i * unitLen, y1: y2, x2: x0 + i * unitLen, y2: y2 + barH, stroke: "rgba(255,255,255,0.7)", "stroke-width": 1.2, opacity: gridAlpha }, svg);
+          }
+        }
+        drawDragKnob(svg, x0 + n2 * unitLen, y2 + barH / 2, "#ea580c", "x", "c");
+
+        el("line", { x1: 26, y1: 198, x2: 654, y2: 198, stroke: "var(--border-color, #cbd5e1)", "stroke-dasharray": "5 5" }, svg);
+
+        // Bar 3: measurement stamps
+        const t3 = el("text", { x: x0 - 14, y: y3 + 27, "text-anchor": "end", fill: "#059669", "font-size": 13.5, "font-weight": 800 }, svg);
+        t3.textContent = "Số nơ:";
+
+        if (state.hideResult) {
+          el("rect", { x: x0, y: y3, width: totalW, height: barH, rx: 6, fill: "rgba(5,150,105,0.08)", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "7 5" }, svg);
+          const qTxt = el("text", { x: x0 + totalW / 2, y: y3 + 27, "text-anchor": "middle", fill: "#059669", "font-size": 14.5, "font-weight": 800 }, svg);
+          qTxt.textContent = `Xếp được ? chiếc nơ  (So sánh ${n1} ô với mỗi nơ ${n2} ô nhé!)`;
+          return;
+        }
+
+        const totalBlocks = fullGroups + (rem > 0 ? 1 : 0);
+        for (let k = 0; k < fullGroups; k++) {
+          const threshold = k / Math.max(1, totalBlocks);
+          if (stampAlpha < threshold) continue;
+          const bx = x0 + k * n2 * unitLen;
+          const bw = n2 * unitLen;
+          el("rect", {
+            x: bx + 1, y: y3, width: Math.max(2, bw - 2), height: barH, rx: 5,
+            fill: k % 2 === 0 ? "#10b981" : "#059669"
+          }, svg);
+          if (bw >= 30) {
+            const gLbl = el("text", { x: bx + bw / 2, y: y3 + 27, "text-anchor": "middle", fill: "#ffffff", "font-size": 13, "font-weight": 800 }, svg);
+            gLbl.textContent = `Nơ ${k + 1}`;
+          }
+        }
+        if (rem > 0) {
+          const threshold = fullGroups / Math.max(1, totalBlocks);
+          if (stampAlpha >= threshold) {
+            const bx = x0 + fullGroups * n2 * unitLen;
+            const remW = rem * unitLen;
+            const fullW = n2 * unitLen;
+            el("rect", { x: bx + 1, y: y3, width: Math.max(2, fullW - 2), height: barH, rx: 5, fill: "none", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "5 4" }, svg);
+            el("rect", { x: bx + 1, y: y3, width: Math.max(2, remW - 2), height: barH, rx: 4, fill: "url(#rem-hatch)", stroke: "#059669", "stroke-width": 1.6 }, svg);
+            if (remW >= 34) {
+              const remS = simplify(rem, n2);
+              const rLbl = el("text", { x: bx + remW / 2, y: y3 + 27, "text-anchor": "middle", fill: "#047857", "font-size": 12.5, "font-weight": 800 }, svg);
+              rLbl.textContent = `${remS.n}/${remS.d}`;
+            }
+          }
+        }
+
+        const outTxt = el("text", { x: x0 + totalW / 2, y: y3 + barH + 24, "text-anchor": "middle", fill: "#059669", "font-size": 14, "font-weight": 800 }, svg);
+        if (rem === 0) {
+          outTxt.textContent = `Làm được vừa khít ${fullGroups} chiếc nơ (${res.n}${res.d === 1 ? "" : "/" + res.d})`;
+        } else {
+          const remS = simplify(rem, n2);
+          outTxt.textContent = `Làm được ${fullGroups} chiếc nơ trọn vẹn và ${remS.n}/${remS.d} chiếc nơ nữa (= ${res.n}/${res.d})`;
+        }
+      }
+
+      // Direct pointer dragging on SVG handles
+      let activeDrag = null;
+
+      function clientToSvgPoint(clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        return pt.matrixTransform(ctm.inverse());
+      }
+
+      svg.addEventListener("pointerdown", (e) => {
+        const handle = e.target.closest("[data-target]");
+        if (!handle) return;
+        stopAnimation();
+        activeDrag = {
+          target: handle.getAttribute("data-target"),
+          axis: handle.getAttribute("data-axis")
+        };
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (!activeDrag || !currentGeom) return;
+        const pt = clientToSvgPoint(e.clientX, e.clientY);
+        let changed = false;
+
+        if (currentGeom.type === "bars") {
+          const ratio = (pt.x - currentGeom.x0) / currentGeom.wholeW;
+          if (activeDrag.target === "a") {
+            const newA = Math.max(1, Math.min(state.b, Math.round(ratio * state.b)));
+            if (newA !== state.a) { state.a = newA; changed = true; }
+          } else {
+            const newC = Math.max(1, Math.min(state.d, Math.round(ratio * state.d)));
+            if (newC !== state.c) { state.c = newC; changed = true; }
+          }
+        } else if (currentGeom.type === "area") {
+          if (activeDrag.target === "a") {
+            const ratio = (pt.x - currentGeom.x0) / currentGeom.W;
+            const newA = Math.max(1, Math.min(state.b, Math.round(ratio * state.b)));
+            if (newA !== state.a) { state.a = newA; changed = true; }
+          } else {
+            const ratio = (pt.y - currentGeom.y0) / currentGeom.H;
+            const newC = Math.max(1, Math.min(state.d, Math.round(ratio * state.d)));
+            if (newC !== state.c) { state.c = newC; changed = true; }
+          }
+        }
+
+        if (changed) {
+          clearFeedback();
+          renderAll();
+        }
+      });
+
+      svg.addEventListener("pointerup", () => { activeDrag = null; });
+      svg.addEventListener("pointercancel", () => { activeDrag = null; });
+
+      // Smooth simulation animation
+      function stopAnimation() {
+        if (state.animId !== null) {
+          cancelAnimationFrame(state.animId);
+          state.animId = null;
+        }
+      }
+
+      btnAnimate.addEventListener("click", () => {
+        stopAnimation();
+        state.progress = 0;
+        const start = performance.now();
+        const duration = 1800;
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          // easeOutCubic
+          state.progress = Math.round((1 - Math.pow(1 - t, 3)) * 100);
+          simProgress.value = state.progress;
+          simPct.textContent = `${state.progress}%`;
+          renderSVG();
+          if (t < 1) {
+            state.animId = requestAnimationFrame(tick);
+          } else {
+            state.animId = null;
+          }
+        }
+        state.animId = requestAnimationFrame(tick);
+      });
+
+      // Random problem generator (always different denominators!)
+      function pickRandomProblem() {
+        stopAnimation();
+        for (let tries = 0; tries < 60; tries++) {
+          const b = DENOMS[Math.floor(Math.random() * DENOMS.length)];
+          let d = DENOMS[Math.floor(Math.random() * DENOMS.length)];
+          if (d === b) continue;
+          const a = 1 + Math.floor(Math.random() * (b - 1 || 1));
+          const c = 1 + Math.floor(Math.random() * (d - 1 || 1));
+
+          if (state.op === "sub" && a * d <= c * b) continue;
+          if (state.op === "div") {
+            const q = (a * d) / (b * c);
+            if (q > 4 || q < 0.25) continue;
+          }
+          if (a === state.a && b === state.b && c === state.c && d === state.d) continue;
+
+          state.a = a;
+          state.b = b;
+          state.c = c;
+          state.d = d;
+          state.progress = 100;
+          state.hideResult = true;
+          resetInputsForProblem();
+          renderAll();
+          return;
+        }
+      }
+
+      // Event bindings
+      opTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          stopAnimation();
+          opTabs.forEach((t) => {
+            t.classList.remove("active");
+            t.setAttribute("aria-selected", "false");
+          });
+          tab.classList.add("active");
+          tab.setAttribute("aria-selected", "true");
+          state.op = tab.dataset.op;
+          const first = PRESETS[state.op][0];
+          state.a = first.a;
+          state.b = first.b;
+          state.c = first.c;
+          state.d = first.d;
+          state.progress = 100;
+          state.hideResult = true;
+          resetInputsForProblem();
+          renderPresets();
+          renderAll();
+        });
+      });
+
+      btnRandom.addEventListener("click", pickRandomProblem);
+
+      btnSwap.addEventListener("click", () => {
+        stopAnimation();
+        [state.a, state.c] = [state.c, state.a];
+        [state.b, state.d] = [state.d, state.b];
+        resetInputsForProblem();
+        renderAll();
+      });
+
+      simProgress.addEventListener("input", () => {
+        stopAnimation();
+        state.progress = Number(simProgress.value);
+        simPct.textContent = `${state.progress}%`;
+        renderSVG();
+      });
+
+      slA.addEventListener("input", () => {
+        stopAnimation();
+        state.a = Number(slA.value);
+        clearFeedback();
+        renderAll();
+      });
+      slB.addEventListener("input", () => {
+        stopAnimation();
+        state.b = DENOMS[Number(slB.value)];
+        if (state.a > state.b) state.a = state.b;
+        clearFeedback();
+        renderAll();
+      });
+      slC.addEventListener("input", () => {
+        stopAnimation();
+        state.c = Number(slC.value);
+        clearFeedback();
+        renderAll();
+      });
+      slD.addEventListener("input", () => {
+        stopAnimation();
+        state.d = DENOMS[Number(slD.value)];
+        if (state.c > state.d) state.c = state.d;
+        clearFeedback();
+        renderAll();
+      });
+
+      btnToggleResult.addEventListener("click", () => {
+        state.hideResult = !state.hideResult;
+        renderEquationAndSolution();
+        renderSVG();
+      });
+
+      btnCheck.addEventListener("click", () => {
+        const res = computeResult();
+        if (!res.valid) {
+          feedbackBox.className = "feedback show err";
+          feedbackBox.textContent = "Phép trừ này chưa thực hiện được ở lớp 5 vì số bị trừ nhỏ hơn số trừ. Em bấm nút 🔄 Đổi chỗ rồi tính lại nhé!";
+          return;
+        }
+
+        const rawNum = inpNum.value.trim();
+        const rawDen = inpDen.value.trim();
+        if (rawNum === "") {
+          feedbackBox.className = "feedback show err";
+          feedbackBox.textContent = "Em hãy nhập tử số (hoặc kết quả) trước khi bấm Kiểm tra nhé!";
+          inpNum.focus();
+          return;
+        }
+
+        const uNum = Number(rawNum);
+        const uDen = rawDen === "" ? 1 : Number(rawDen);
+
+        if (!Number.isInteger(uNum) || !Number.isInteger(uDen) || uDen <= 0 || uNum < 0) {
+          feedbackBox.className = "feedback show err";
+          feedbackBox.textContent = "Em hãy nhập số tự nhiên cho tử số và số tự nhiên lớn hơn 0 cho mẫu số nhé!";
+          return;
+        }
+
+        // Check equivalence
+        if (uNum * res.d === res.n * uDen) {
+          if (res.n === 0 || gcd(uNum, uDen) === 1) {
+            feedbackBox.className = "feedback show ok";
+            feedbackBox.innerHTML = `🎉 Chính xác tuyệt đối! Đáp số là <strong>${fracHTML(res.n, res.d, "frac-green")}</strong>. Em giỏi lắm!`;
+            const key = currentKey();
+            if (state.solvedCurrentKey !== key) {
+              state.score += 1;
+              state.solvedCurrentKey = key;
+              scorePill.textContent = `⭐ Đúng: ${state.score} câu`;
+            }
+            state.hideResult = false;
+            renderEquationAndSolution();
+            renderSVG();
+          } else {
+            const g = gcd(uNum, uDen);
+            feedbackBox.className = "feedback show partial";
+            feedbackBox.innerHTML = `👍 Giá trị đúng rồi! Tuy nhiên phân số <strong>${uNum}/${uDen}</strong> vẫn rút gọn được nữa. Em chia cả tử và mẫu cho <strong>${g}</strong> để có phân số tối giản nhé!`;
+          }
+          return;
+        }
+
+        // Friendly targeted feedback for common mistakes
+        feedbackBox.className = "feedback show err";
+        if (state.op === "add" && uNum === state.a + state.c && uDen === state.b + state.d) {
+          feedbackBox.innerHTML = `Cẩn thận nhé! Khi cộng hai phân số khác mẫu, em <strong>không được</strong> cộng thẳng tử với tử và mẫu với mẫu. Hãy quy đồng về cùng mẫu số <strong>${res.L}</strong> trước nhé!`;
+        } else if (state.op === "sub" && uNum === Math.abs(state.a - state.c) && uDen === Math.abs(state.b - state.d)) {
+          feedbackBox.innerHTML = `Cẩn thận nhé! Khi trừ hai phân số khác mẫu, em cần quy đồng về cùng mẫu số <strong>${res.L}</strong> rồi mới trừ hai tử số!`;
+        } else if (state.op === "div" && uNum * (state.b * state.d) === (state.a * state.c) * uDen) {
+          feedbackBox.innerHTML = `Ối, em lỡ làm thành phép <strong>nhân</strong> rồi! Với phép chia, em nhớ <strong>đảo ngược</strong> phân số thứ hai (${state.c}/${state.d} → ${state.d}/${state.c}) rồi mới nhân nhé!`;
+        } else {
+          feedbackBox.innerHTML = `Chưa đúng rồi! Em thử kéo thanh <strong>Mức độ mô phỏng</strong> hoặc bấm <strong>💡 Xem gợi ý</strong> để kiểm tra lại từng bước nhé.`;
+        }
+      });
+
+      [inpNum, inpDen].forEach((inp) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") btnCheck.click();
+        });
+      });
+
+      function renderAll() {
+        syncSliders();
+        updateStoryAndLabels();
+        renderEquationAndSolution();
+        renderSVG();
+      }
+
+      renderPresets();
+      renderAll();
+    })();
+  </script>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    window.addEventListener("load", () => {
+      HLTT.initLessonHeader("Khám phá phép tính phân số khác mẫu bằng thanh trượt", "../../index.html");
+      HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+        "<strong>Gợi ý 1 (Đọc kỹ đề và xem thanh phân số):</strong> Em hãy xem hai phân số đã chọn là gì và bài đang yêu cầu phép tính nào (+, −, × hay ÷). Kéo thanh <em>Mức độ mô phỏng</em> sang phải để nhìn hình rõ nhất!",
+        "<strong>Gợi ý 2 (Nhớ đúng quy tắc):</strong><br>• <em>Cộng / Trừ khác mẫu:</em> Quy đồng mẫu số chung trước, rồi cộng/trừ tử số và giữ nguyên mẫu số.<br>• <em>Nhân hai phân số:</em> Lấy tử số nhân tử số, mẫu số nhân mẫu số.<br>• <em>Chia hai phân số:</em> Lấy phân số thứ nhất nhân với phân số đảo ngược của phân số thứ hai.",
+        "<strong>Gợi ý 3 (Kiểm tra và rút gọn):</strong> So sánh kết quả tính nhẩm với các ô màu trên mô hình. Cuối cùng nhớ chia cả tử và mẫu cho số lớn nhất cùng chia hết (nếu có) để được <strong>phân số tối giản</strong> nhé!"
+      ]);
+    });
+  </script>
+</body>
+</html>

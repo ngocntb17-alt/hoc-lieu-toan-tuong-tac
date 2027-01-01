@@ -97,6 +97,16 @@
       "level": "Cơ bản"
     },
     {
+      "id": "08_DS_MP_HamSoBacNhat",
+      "title": "Hàm số bậc nhất y = ax + b",
+      "grade": 8,
+      "topic": "DS",
+      "type": "MP",
+      "description": "Khám phá hàm số bậc nhất y = ax + b: kéo thanh trượt a, b xem hệ số góc, vị trí hai đường thẳng và tự kiểm tra đáp số.",
+      "path": "lessons/lop-08/08_DS_MP_HamSoBacNhat.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
       "id": "09_HH_MP_C10_TH_01",
       "title": "09_C10_TH_01 PRO v3 — Thể tích bể nước inox hình trụ | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,

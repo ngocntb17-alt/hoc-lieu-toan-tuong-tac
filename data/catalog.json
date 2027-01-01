@@ -289,6 +289,16 @@
       "path": "lessons/lop-11/11_HH_MP_C7_VDC_06.html"
     },
     {
+      "id": "11_DS_MP_MoPhongCapSoCongCapSoNhanVaLaiKep",
+      "title": "Mô phỏng cấp số cộng, cấp số nhân và lãi kép",
+      "grade": 11,
+      "topic": "DS",
+      "type": "MP",
+      "description": "Mô phỏng động bài toán gửi tiết kiệm và lãi kép theo cấp số cộng, cấp số nhân với biểu đồ cột trực quan cho Toán 11.",
+      "path": "lessons/lop-11/11_DS_MP_MoPhongCapSoCongCapSoNhanVaLaiKep.html",
+      "level": "Vận dụng"
+    },
+    {
       "id": "12_HH_MP_C1_VD_15",
       "title": "12_C1_VD_15 PRO v3 — Trạm quan trắc trên cánh đồng (GTNN Thời gian) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,

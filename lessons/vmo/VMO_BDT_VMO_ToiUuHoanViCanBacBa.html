@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VMO Câu 1: Tối ưu hoán vị căn bậc ba | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Tối ưu tổng căn bậc ba hoán vị VMO 2026-2027: khám phá k=3, dịch vòng k=54 và bất đẳng thức Jensen." />
+  <meta name="hltt-level" content="Nâng cao HSG" />
+  <style>
+    :root {
+      --bg-body: #f1f5f9; --bg-surface: #ffffff; --bg-subtle: #f8fafc;
+      --text-main: #0f172a; --text-muted: #475569;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #dbeafe;
+      --accent: #7c3aed; --accent-soft: #ede9fe;
+      --ok: #15803d; --ok-bg: #dcfce7;
+      --warn: #b45309; --warn-bg: #fef3c7;
+      --bad: #b91c1c; --bad-bg: #fee2e2;
+      --border-color: #cbd5e1; --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+      --fs: 15.5px;
+    }
+    html[data-theme="dark"] {
+      --bg-body: #0b1120; --bg-surface: #131c31; --bg-subtle: #1b2742;
+      --text-main: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: #1e3a5f;
+      --accent: #c084fc; --accent-soft: #2e1065;
+      --ok: #4ade80; --ok-bg: #052e16;
+      --warn: #fbbf24; --warn-bg: #451a03;
+      --bad: #f87171; --bad-bg: #450a0a;
+      --border-color: #334155;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    html.projector {
+      --bg-body: #ffffff; --bg-surface: #ffffff; --bg-subtle: #f1f5f9;
+      --text-main: #000000; --text-muted: #1e293b;
+      --primary: #0038a8; --primary-hover: #00236b; --primary-soft: #dbeafe;
+      --accent: #5b21b6; --accent-soft: #ede9fe;
+      --border-color: #000000; --shadow: none; --fs: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--fs); line-height: 1.5;
+      background: var(--bg-body); color: var(--text-main);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg-surface); border-bottom: 2px solid var(--border-color);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-group, .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn-home {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.88em;
+    }
+    .btn-home:hover { border-color: var(--primary); color: var(--primary); }
+    .brand-badge {
+      padding: 4px 10px; border-radius: 999px; background: var(--primary-soft);
+      color: var(--primary); font-weight: 700; font-size: 0.82em;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px 14px 40px; }
+    .hero, .card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
+      margin-bottom: 16px;
+    }
+    html.projector .card, html.projector .hero { border-width: 2px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.42em; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 0.94em; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78em; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-muted);
+    }
+    .tag.vmo { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr); gap: 16px; }
+    .card-title {
+      margin: 0 0 12px; font-size: 1.08em; font-weight: 800;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--border-color); background: var(--bg-surface);
+      color: var(--text-main); border-radius: 10px; padding: 7px 12px;
+      font: inherit; font-size: 0.88em; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.82em; }
+    .perm-table { width: 100%; border-collapse: collapse; font-size: 0.9em; margin-top: 8px; }
+    .perm-table th, .perm-table td {
+      border: 1px solid var(--border-color); padding: 7px 8px; text-align: center;
+    }
+    .perm-table th { background: var(--bg-subtle); }
+    .perm-table tr.best-row { background: var(--ok-bg); font-weight: 700; }
+    .perm-table tr.selected-row { outline: 2px solid var(--primary); }
+    .perm-table tbody tr { cursor: pointer; }
+    .svg-wrap {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: 12px; overflow: hidden;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .kpi {
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 10px; text-align: center;
+    }
+    .kpi .val { font-size: 1.25em; font-weight: 800; color: var(--primary); }
+    .kpi .lbl { font-size: 0.78em; color: var(--text-muted); font-weight: 600; }
+    .pill-slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; justify-content: center; }
+    .slot {
+      min-width: 48px; padding: 6px 8px; border-radius: 10px;
+      border: 2px solid var(--border-color); background: var(--bg-surface);
+      text-align: center; cursor: pointer; font-weight: 800;
+    }
+    .slot.picked { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .slot small { display: block; font-size: 0.72em; color: var(--text-muted); font-weight: 600; }
+    .challenge-box {
+      padding: 14px; border-radius: 12px; background: var(--bg-subtle); border: 1px solid var(--border-color);
+    }
+    .answer-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .answer-input {
+      flex: 1 1 200px; padding: 9px 12px; border-radius: 10px;
+      border: 2px solid var(--border-color); background: var(--bg-surface);
+      color: var(--text-main); font: inherit; font-weight: 600;
+    }
+    .feedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-weight: 700; display: none; }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .hint-item {
+      margin-top: 6px; padding: 8px 12px; border-radius: 8px;
+      background: var(--warn-bg); border-left: 4px solid var(--warn); font-size: 0.9em;
+    }
+    .sol-wrap { margin-top: 12px; border: 1px dashed var(--border-color); border-radius: 10px; padding: 12px; background: var(--bg-surface); }
+    .sol-content { display: none; line-height: 1.7; }
+    .sol-content.open { display: block; }
+    .sol-locked { text-align: center; color: var(--text-muted); padding: 10px; font-weight: 600; }
+    .formula-box {
+      background: var(--bg-subtle); border-left: 4px solid var(--accent);
+      padding: 10px 14px; border-radius: 8px; margin: 8px 0;
+      font-family: "Cambria Math", Georgia, serif; font-size: 1.02em;
+    }
+    .hidden-val { filter: blur(6px); user-select: none; }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      font-family: ui-monospace, monospace; font-size: 0.85em;
+    }
+    .note-footer { text-align: center; color: var(--text-muted); font-size: 0.86em; margin-top: 20px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .kpi-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="btn-home" href="../../index.html">← Trang chủ</a>
+        <span class="brand-badge">🎓 Cô Ngọc Toán trường Nguyễn Du</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-theme" class="btn btn-sm" type="button">🌙 Nền tối</button>
+        <button id="btn-projector" class="btn btn-sm" type="button">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
+        <button id="btn-fullscreen" class="btn btn-sm" type="button">⛶ Toàn màn hình (<span class="kbd">F</span>)</button>
+        <button id="btn-lock-sol" class="btn btn-sm" type="button">🔒 Khóa GV (<span class="kbd">G</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Câu 1 (VMO 2026–2027, Ngày 1): Tối ưu hoán vị với căn bậc ba</h1>
+      <p>Cho <em>k</em> là số nguyên dương (<em>k</em> ≥ 2), <em>S<sub>k</sub></em> là tập hợp tất cả các hoán vị của {1; 2; …; <em>k</em>}. Với σ = (<em>x</em><sub>1</sub>; <em>x</em><sub>2</sub>; …; <em>x<sub>k</sub></em>) ∈ <em>S<sub>k</sub></em>, đặt:</p>
+      <div class="formula-box">
+        T(σ) = ∛|x₁ − 1| + ∛|x₂ − 2| + … + ∛|x<sub>k</sub> − k|
+      </div>
+      <p><strong>a)</strong> Khi <em>k</em> = 3, tìm giá trị lớn nhất của <em>T</em>(σ). &nbsp;&nbsp;|&nbsp;&nbsp; <strong>b)</strong> Khi <em>k</em> = 54, tìm giá trị lớn nhất của <em>T</em>(σ).</p>
+      <div class="tags">
+        <span class="tag vmo">HSG QG / VMO 2026–2027</span>
+        <span class="tag">Bất đẳng thức &amp; Tổ hợp</span>
+        <span class="tag">Nâng cao HSG</span>
+        <span class="tag">Đã kiểm chứng SymPy</span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <!-- BÊN TRÁI: TRỰC QUAN HÓA HOÁN VỊ -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔄 Khám phá hoán vị &amp; Bất đẳng thức Jensen</span>
+          <label style="font-size:0.84em;font-weight:700;cursor:pointer;">
+            <input id="chk-hide" type="checkbox" /> Ẩn kết quả
+          </label>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button class="btn btn-sm active" data-k="3" type="button">k = 3 (đủ 6 hoán vị)</button>
+          <button class="btn btn-sm" data-k="4" type="button">k = 4 (chẵn)</button>
+          <button class="btn btn-sm" data-k="6" type="button">k = 6 (chẵn)</button>
+          <button class="btn btn-sm" data-k="54" type="button">k = 54 (đề bài)</button>
+        </div>
+
+        <div id="swap-guide" style="font-size:0.86em;color:var(--text-muted);margin-bottom:6px;">
+          Bấm chọn <strong>2 ô</strong> để hoán đổi vị trí của σ (x<sub>i</sub>), hoặc bấm trực tiếp vào 1 dòng trong bảng bên phải!
+        </div>
+        <div id="perm-slots" class="pill-slots"></div>
+
+        <div class="kpi-row">
+          <div class="kpi">
+            <div class="val" id="kpi-sum">4</div>
+            <div class="lbl">Tổng độ lệch Σ|x<sub>i</sub> − i|</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpi-t">3,2599</div>
+            <div class="lbl">Giá trị T(σ) hiện tại</div>
+          </div>
+          <div class="kpi">
+            <div class="val" id="kpi-bound">3,4200</div>
+            <div class="lbl">Cận Jensen k·∛(S/k)</div>
+          </div>
+        </div>
+
+        <div class="svg-wrap" style="margin-top:12px;">
+          <svg id="shift-svg" viewBox="0 0 600 210" role="img" aria-label="Biểu đồ dịch chuyển các phần tử hoán vị"></svg>
+        </div>
+        <div class="svg-wrap" style="margin-top:10px;">
+          <svg id="jensen-svg" viewBox="0 0 600 245" role="img" aria-label="Đồ thị hàm lõm căn bậc ba minh họa bất đẳng thức Jensen"></svg>
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI: BẢNG HOÁN VỊ k=3 & PHÂN TÍCH k=54 -->
+      <div class="card">
+        <div class="card-title">
+          <span id="right-title">📊 Đủ 6 hoán vị khi k = 3</span>
+          <button id="btn-best-perm" class="btn btn-sm btn-primary" type="button">★ Đưa về tối ưu</button>
+        </div>
+
+        <div id="panel-k3">
+          <table class="perm-table" id="tbl-k3">
+            <thead>
+              <tr><th>Hoán vị σ</th><th>|x<sub>i</sub> − i|</th><th>Tổng S</th><th>T(σ)</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--primary-soft);font-size:0.88em;">
+            <strong>Nhận xét đắt giá:</strong> Khi <em>k</em> = 3, cả 3 hoán vị (2;3;1), (3;1;2) và (3;2;1) đều có tổng độ lệch <em>S</em> = 4 lớn nhất. Nhưng <strong>(2;3;1)</strong> và <strong>(3;1;2)</strong> cho độ lệch <strong>đều hơn</strong> [1, 1, 2] so với [2, 0, 2] ⇒ theo tính lõm của ∛<em>t</em>, giá trị <em>T</em> đạt cực đại tại <strong>2 + ∛2 ≈ 3,2599</strong>!
+          </div>
+        </div>
+
+        <div id="panel-keven" style="display:none;">
+          <div id="even-summary" style="font-size:0.92em;line-height:1.65;"></div>
+          <div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:0.88em;">
+            <strong>Bổ đề chặn tổng độ lệch Σ|x<sub>i</sub> − i|:</strong><br/>
+            Viết |<em>x<sub>i</sub></em> − <em>i</em>| = max(<em>x<sub>i</sub></em>, <em>i</em>) − min(<em>x<sub>i</sub></em>, <em>i</em>).<br/>
+            Trong đa tập {1, 1, 2, 2, …, <em>k</em>, <em>k</em>} (gồm 2<em>k</em> số), lấy <em>k</em> số mang dấu (+) trừ <em>k</em> số mang dấu (−). Khi <em>k</em> = 2<em>m</em> chẵn, chênh lệch lớn nhất là:<br/>
+            <code>2(m+1 + … + 2m) − 2(1 + … + m) = 2m² = k²/2</code>.
+          </div>
+          <div id="shift-formula" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--ok-bg);font-size:0.88em;"></div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="font-size:0.9em;">🎯 Biến thể chống học vẹt (đổi nhanh <em>k</em>):</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            <button class="btn btn-sm" data-var="k3" type="button">k = 3 (gốc a)</button>
+            <button class="btn btn-sm" data-var="k54" type="button">k = 54 (gốc b)</button>
+            <button class="btn btn-sm" data-var="k16" type="button">k = 16 (tự luyện)</button>
+            <button class="btn btn-sm" data-var="k128" type="button">k = 128 (tự luyện)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TỰ KIỂM TRA ĐÁP SỐ + GỢI Ý 3 TẦNG + KHÓA LỜI GIẢI -->
+    <section class="card">
+      <div class="card-title">
+        <span>✍️ Tự kiểm tra đáp số &amp; Lời giải chi tiết</span>
+        <span id="active-var-badge" class="tag vmo">Đang kiểm tra: k = 54 (Câu 1b)</span>
+      </div>
+
+      <div class="challenge-box">
+        <div id="prob-prompt" style="font-weight:700;"></div>
+        <div class="answer-row">
+          <input id="ans-input" class="answer-input" type="text" placeholder="Nhập đáp số (ví dụ: 162 hoặc 2 + cbrt(2))" autocomplete="off" />
+          <button id="btn-check" class="btn btn-primary" type="button">✔ Kiểm tra</button>
+          <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+        </div>
+        <div id="feedback" class="feedback"></div>
+        <div id="hint-box"></div>
+
+        <div class="sol-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong>📘 Lời giải chuẩn (đã kiểm chứng SymPy)</strong>
+            <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+          </div>
+          <div id="sol-locked" class="sol-locked">
+            🔒 Lời giải đang khóa để chống học vẹt. Gửi thử 1 đáp án hoặc nhấn phím <span class="kbd">G</span> (chế độ GV).
+          </div>
+          <div id="sol-content" class="sol-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <p class="note-footer">
+      Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">F</span> Toàn màn hình, <span class="kbd">G</span> Khóa lời giải GV.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const state = {
+        k: 3,
+        perm: [2, 3, 1],
+        pickedIdx: null,
+        hideInfo: false,
+        varKey: "k54",
+        hintStep: 0,
+        attempted: false,
+        solUnlocked: false,
+        teacherMode: false
+      };
+
+      const VARIANTS = {
+        k3: {
+          badge: "k = 3 (Câu 1a — đề gốc)",
+          prompt: "Tìm giá trị lớn nhất của T(σ) = ∛|x₁−1| + ∛|x₂−2| + ∛|x₃−3| với σ ∈ S₃. (Nhập dạng thập phân xấp xỉ 3,26 hoặc 2+cbrt(2))",
+          check: (raw) => {
+            const s = raw.toLowerCase().replace(/\s+/g, "").replace(/,/g, ".").replace(/∛/g, "cbrt");
+            if (s === "2+cbrt(2)" || s === "2+2^(1/3)" || s === "cbrt(2)+2" || s === "2^(1/3)+2") return true;
+            const n = parseFloat(s);
+            return isFinite(n) && Math.abs(n - (2 + Math.cbrt(2))) < 0.01;
+          },
+          hints: [
+            "Tập S₃ chỉ có đúng 3! = 6 hoán vị nên có thể liệt kê trực tiếp để kiểm tra.",
+            "Cần so sánh bộ độ lệch (1; 1; 2) với bộ (2; 0; 2) và (1; 1; 0).",
+            "So sánh 2 + ∛2 ≈ 3,2599 với 2·∛2 ≈ 2,5198 và 2. Kết luận GTLN là 2 + ∛2."
+          ],
+          sol:
+            "• Ta có |S₃| = 6 hoán vị:<br/>" +
+            "&nbsp;&nbsp;– (1;2;3): T = 0.<br/>" +
+            "&nbsp;&nbsp;– (1;3;2), (2;1;3): T = 0 + 1 + 1 = 2.<br/>" +
+            "&nbsp;&nbsp;– (3;2;1): T = ∛2 + 0 + ∛2 = 2∛2 ≈ 2,5198.<br/>" +
+            "&nbsp;&nbsp;– (2;3;1), (3;1;2): T = 1 + 1 + ∛2 = <strong>2 + ∛2 ≈ 3,2599</strong>.<br/>" +
+            "• Vì 2 > ∛2 nên 2 + ∛2 > 2∛2 > 2 > 0. Vậy max T(σ) = <strong>2 + ∛2</strong>, đạt khi σ ∈ {(2;3;1), (3;1;2)}."
+        },
+        k54: {
+          badge: "k = 54 (Câu 1b — đề gốc)",
+          prompt: "Khi k = 54, tìm giá trị lớn nhất của T(σ) = Σ ∛|xᵢ − i| với σ ∈ S₅₄.",
+          check: (raw) => {
+            const n = Number(raw.trim().replace(/,/g, "."));
+            return isFinite(n) && Math.abs(n - 162) < 1e-6;
+          },
+          hints: [
+            "Trước hết tìm giá trị lớn nhất của tổng S = Σ|xᵢ − i| bằng cách viết |xᵢ − i| = max(xᵢ, i) − min(xᵢ, i).",
+            "Với k = 54 = 2·27, S ≤ 2·(28+29+…+54) − 2·(1+2+…+27) = 2·27² = 1458.",
+            "Áp dụng BĐT Jensen cho hàm lõm f(t) = ∛t trên [0; +∞): T ≤ 54·∛(1458/54) = 54·∛27 = 54·3 = 162. Hãy kiểm tra dấu bằng!"
+          ],
+          sol:
+            "• <strong>Bước 1 (Chặn tổng độ lệch):</strong> Với mọi i, |xᵢ − i| = max(xᵢ, i) − min(xᵢ, i). Cộng theo i = 1..54 ta được hiệu của 54 số hạng lấy dấu (+) và 54 số hạng lấy dấu (−) chọn từ đa tập {1,1,2,2,…,54,54}. Do đó:<br/>" +
+            "&nbsp;&nbsp;<code>Σ|xᵢ − i| ≤ 2(28 + 29 + … + 54) − 2(1 + 2 + … + 27) = 2 · 27² = 1458</code>.<br/>" +
+            "• <strong>Bước 2 (Jensen cho hàm lõm):</strong> Xét <code>f(t) = t<sup>1/3</sup></code> trên [0; +∞). Ta có <code>f''(t) = −(2/9)t<sup>−5/3</sup> &lt; 0</code> với mọi t &gt; 0, nên f lõm chặt. Áp dụng bất đẳng thức Jensen:<br/>" +
+            "&nbsp;&nbsp;<code>T(σ) = Σ f(|xᵢ − i|) ≤ 54 · f(1458 / 54) = 54 · ∛27 = 54 · 3 = 162</code>.<br/>" +
+            "• <strong>Bước 3 (Chỉ ra dấu bằng duy nhất):</strong> Dấu bằng đòi hỏi |xᵢ − i| = 27 với mọi i = 1..54. Suy ra <code>xᵢ = i + 27</code> (1 ≤ i ≤ 27) và <code>xᵢ = i − 27</code> (28 ≤ i ≤ 54). Đây là một hoán vị hợp lệ của S₅₄.<br/>" +
+            "• Kết luận: <strong>max T(σ) = 162</strong>."
+        },
+        k16: {
+          badge: "k = 16 (Biến thể tự luyện)",
+          prompt: "Khi k = 16, tìm giá trị lớn nhất của T(σ) = Σ ∛|xᵢ − i| với σ ∈ S₁₆.",
+          check: (raw) => Math.abs(Number(raw.trim()) - 32) < 1e-6,
+          hints: [
+            "Tương tự k = 54: viết k = 2m với m = 8.",
+            "Tổng độ lệch tối đa là S_max = 2m² = 2 · 64 = 128.",
+            "Áp dụng Jensen: T ≤ 16 · ∛(128/16) = 16 · ∛8 = ?"
+          ],
+          sol:
+            "• Với k = 16 = 2·8: <code>Σ|xᵢ − i| ≤ 2·8² = 128</code>.<br/>" +
+            "• Jensen: <code>T(σ) ≤ 16 · ∛(128/16) = 16 · ∛8 = 16 · 2 = 32</code>.<br/>" +
+            "• Dấu bằng đạt duy nhất tại <code>xᵢ = i + 8</code> (i ≤ 8) và <code>xᵢ = i − 8</code> (i ≥ 9). Đáp số: <strong>32</strong>."
+        },
+        k128: {
+          badge: "k = 128 (Biến thể tự luyện)",
+          prompt: "Khi k = 128, tìm giá trị lớn nhất của T(σ) = Σ ∛|xᵢ − i| với σ ∈ S₁₂₈.",
+          check: (raw) => Math.abs(Number(raw.trim()) - 512) < 1e-6,
+          hints: [
+            "Với k chẵn, k = 2m thì m = 64.",
+            "Tính trung bình tối đa S_max / k = m = 64 = 4³.",
+            "Nhân k · ∛64 = 128 · 4 = ?"
+          ],
+          sol:
+            "• Với k = 128 = 2·64: <code>Σ|xᵢ − i| ≤ 2·64² = 8192</code>.<br/>" +
+            "• Jensen: <code>T(σ) ≤ 128 · ∛64 = 128 · 4 = 512</code>.<br/>" +
+            "• Đạt duy nhất khi dịch nửa mảng đi ±64. Đáp số: <strong>512</strong>."
+        }
+      };
+
+      const PERMS_3 = [
+        [1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]
+      ];
+
+      function el(tag, attrs = {}, text = null) {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (text !== null) n.textContent = text;
+        return n;
+      }
+      function fmt(v, d = 4) { return v.toFixed(d).replace(".", ","); }
+
+      function optimalPermForK(k) {
+        if (k === 3) return [2, 3, 1];
+        const m = Math.floor(k / 2);
+        const arr = [];
+        for (let i = 1; i <= k; i++) arr.push(i <= m ? i + m : i - m);
+        return arr;
+      }
+
+      function setK(newK) {
+        state.k = newK;
+        state.pickedIdx = null;
+        state.perm = newK === 3 ? [2, 3, 1] : optimalPermForK(newK);
+        document.querySelectorAll("[data-k]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.k) === newK);
+        });
+        renderAll();
+      }
+
+      function renderSlots() {
+        const box = document.getElementById("perm-slots");
+        const guide = document.getElementById("swap-guide");
+        box.innerHTML = "";
+        if (state.k === 54) {
+          guide.innerHTML = "Với <strong>k = 54</strong>, hiển thị dạng khối rút gọn: nửa trái {1..27} cộng <strong>+27</strong>, nửa phải {28..54} trừ <strong>−27</strong> (mọi hiệu |x<sub>i</sub> − i| đều bằng đúng <strong>27</strong>).";
+          ["1 → 28", "2 → 29", "…", "27 → 54", "28 → 1", "…", "54 → 27"].forEach((txt) => {
+            const s = document.createElement("div");
+            s.className = "slot";
+            s.style.cursor = "default";
+            s.textContent = txt;
+            box.appendChild(s);
+          });
+          return;
+        }
+        guide.innerHTML = "Bấm chọn <strong>2 ô bất kỳ</strong> để hoán đổi vị trí của σ (x<sub>i</sub>) và xem <em>T</em>(σ) thay đổi tức thì!";
+        state.perm.forEach((v, idx) => {
+          const d = document.createElement("div");
+          d.className = "slot" + (state.pickedIdx === idx ? " picked" : "");
+          d.innerHTML = `<small>i=${idx + 1}</small>${v}<small>|Δ|=${Math.abs(v - (idx + 1))}</small>`;
+          d.addEventListener("click", () => {
+            if (state.pickedIdx === null) {
+              state.pickedIdx = idx;
+            } else if (state.pickedIdx === idx) {
+              state.pickedIdx = null;
+            } else {
+              const tmp = state.perm[state.pickedIdx];
+              state.perm[state.pickedIdx] = state.perm[idx];
+              state.perm[idx] = tmp;
+              state.pickedIdx = null;
+            }
+            renderAll();
+          });
+          box.appendChild(d);
+        });
+      }
+
+      function renderShiftSVG() {
+        const svg = document.getElementById("shift-svg");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colPri = cs.getPropertyValue("--primary").trim();
+        const colAcc = cs.getPropertyValue("--accent").trim();
+        const colTxt = cs.getPropertyValue("--text-main").trim();
+        const colMut = cs.getPropertyValue("--text-muted").trim();
+        const colBg = cs.getPropertyValue("--bg-surface").trim();
+
+        svg.appendChild(el("text", { x: 16, y: 24, fill: colTxt, "font-size": 13, "font-weight": "bold" },
+          state.k === 54 ? "Sơ đồ ánh xạ dịch vòng k = 54: i ↔ i ± 27 (mọi cung đều có độ lệch |Δ| = 27)" : `Biểu đồ ánh xạ vị trí i → xᵢ (k = ${state.k})`));
+
+        if (state.k === 54) {
+          // Rút gọn trực quan 2 khối {1..27} và {28..54}
+          svg.appendChild(el("rect", { x: 40, y: 58, width: 230, height: 34, rx: 8, fill: colPri, "fill-opacity": 0.16, stroke: colPri, "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: 155, y: 80, fill: colPri, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, "Vị trí i ∈ {1, 2, …, 27}"));
+          svg.appendChild(el("rect", { x: 330, y: 58, width: 230, height: 34, rx: 8, fill: colAcc, "fill-opacity": 0.16, stroke: colAcc, "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: 445, y: 80, fill: colAcc, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, "Vị trí i ∈ {28, 29, …, 54}"));
+
+          svg.appendChild(el("rect", { x: 40, y: 146, width: 230, height: 34, rx: 8, fill: colAcc, "fill-opacity": 0.16, stroke: colAcc, "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: 155, y: 168, fill: colAcc, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, "xᵢ = i + 27 ∈ {28, …, 54}"));
+          svg.appendChild(el("rect", { x: 330, y: 146, width: 230, height: 34, rx: 8, fill: colPri, "fill-opacity": 0.16, stroke: colPri, "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: 445, y: 168, fill: colPri, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, "xᵢ = i − 27 ∈ {1, …, 27}"));
+
+          // Các mũi tên chéo
+          [80, 155, 230].forEach((sx) => {
+            svg.appendChild(el("line", { x1: sx, y1: 92, x2: sx + 290, y2: 146, stroke: colPri, "stroke-width": 2, "stroke-dasharray": "5 3" }));
+            svg.appendChild(el("line", { x1: sx + 290, y1: 92, x2: sx, y2: 146, stroke: colAcc, "stroke-width": 2, "stroke-dasharray": "5 3" }));
+          });
+          svg.appendChild(el("rect", { x: 230, y: 108, width: 140, height: 24, rx: 12, fill: colBg, stroke: colTxt, "stroke-width": 1 }));
+          svg.appendChild(el("text", { x: 300, y: 125, fill: colTxt, "font-size": 12, "font-weight": "bold", "text-anchor": "middle" }, "|xᵢ − i| = 27 ∀i"));
+          return;
+        }
+
+        const n = state.perm.length;
+        const x0 = 70, x1 = 530;
+        const step = n === 1 ? 0 : (x1 - x0) / (n - 1);
+        for (let i = 0; i < n; i++) {
+          const sx = x0 + i * step;
+          const targetIdx = state.perm[i] - 1;
+          const ex = x0 + targetIdx * step;
+          const col = i < targetIdx ? colPri : (i > targetIdx ? colAcc : colMut);
+          svg.appendChild(el("line", { x1: sx, y1: 72, x2: ex, y2: 148, stroke: col, "stroke-width": 3, opacity: 0.85 }));
+          const mx = (sx + ex) / 2, my = (72 + 148) / 2;
+          svg.appendChild(el("text", { x: mx + 6, y: my - 4, fill: col, "font-size": 11, "font-weight": "bold" }, `|Δ|=${Math.abs(state.perm[i] - (i + 1))}`));
+        }
+        for (let i = 0; i < n; i++) {
+          const sx = x0 + i * step;
+          svg.appendChild(el("circle", { cx: sx, cy: 70, r: 16, fill: colBg, stroke: colPri, "stroke-width": 2.2 }));
+          svg.appendChild(el("text", { x: sx, y: 75, fill: colTxt, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, String(i + 1)));
+          svg.appendChild(el("circle", { cx: sx, cy: 152, r: 16, fill: colBg, stroke: colAcc, "stroke-width": 2.2 }));
+          svg.appendChild(el("text", { x: sx, y: 157, fill: colTxt, "font-size": 13, "font-weight": "bold", "text-anchor": "middle" }, String(i + 1)));
+        }
+        svg.appendChild(el("text", { x: 18, y: 75, fill: colMut, "font-size": 11.5, "font-weight": "bold" }, "i"));
+        svg.appendChild(el("text", { x: 18, y: 157, fill: colMut, "font-size": 11.5, "font-weight": "bold" }, "xᵢ"));
+      }
+
+      function renderJensenSVG() {
+        const svg = document.getElementById("jensen-svg");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colPri = cs.getPropertyValue("--primary").trim();
+        const colAcc = cs.getPropertyValue("--accent").trim();
+        const colOk = cs.getPropertyValue("--ok").trim();
+        const colTxt = cs.getPropertyValue("--text-main").trim();
+        const colMut = cs.getPropertyValue("--text-muted").trim();
+        const colBd = cs.getPropertyValue("--border-color").trim();
+
+        const PL = 50, PR = 26, PT = 34, PB = 34, W = 600, H = 245;
+        const PW = W - PL - PR, PH = H - PT - PB;
+        const maxT = state.k === 54 ? 40 : Math.max(4, state.k);
+        const maxY = Math.cbrt(maxT) * 1.12;
+        const tx = (t) => PL + (t / maxT) * PW;
+        const ty = (y) => PT + (1 - y / maxY) * PH;
+
+        svg.appendChild(el("text", { x: 16, y: 20, fill: colTxt, "font-size": 13, "font-weight": "bold" },
+          "Vì sao các |xᵢ − i| bằng nhau lại cực đại? (Tính lõm của f(t) = ∛t)"));
+
+        svg.appendChild(el("line", { x1: PL, y1: ty(0), x2: W - PR, y2: ty(0), stroke: colMut, "stroke-width": 1.6 }));
+        svg.appendChild(el("line", { x1: PL, y1: PT, x2: PL, y2: ty(0), stroke: colMut, "stroke-width": 1.6 }));
+
+        // Curve
+        let dPath = "";
+        for (let i = 0; i <= 120; i++) {
+          const t = (maxT * i) / 120;
+          const x = tx(t), y = ty(Math.cbrt(t));
+          dPath += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
+        }
+        svg.appendChild(el("path", { d: dPath, fill: "none", stroke: colPri, "stroke-width": 3 }));
+
+        const diffs = state.perm.map((v, i) => Math.abs(v - (i + 1)));
+        const avgD = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+        const avgF = diffs.reduce((a, b) => a + Math.cbrt(b), 0) / diffs.length;
+
+        // Vẽ các điểm (|Δ|, cbrt(|Δ|))
+        diffs.slice(0, 12).forEach((dv) => {
+          svg.appendChild(el("circle", { cx: tx(dv), cy: ty(Math.cbrt(dv)), r: 5, fill: colAcc, opacity: 0.8 }));
+        });
+        // Trung bình thực tế
+        svg.appendChild(el("circle", { cx: tx(avgD), cy: ty(avgF), r: 6, fill: colAcc, stroke: "#fff", "stroke-width": 2 }));
+        // Cận trên Jensen
+        svg.appendChild(el("circle", { cx: tx(avgD), cy: ty(Math.cbrt(avgD)), r: 6, fill: colOk, stroke: "#fff", "stroke-width": 2 }));
+        svg.appendChild(el("line", { x1: tx(avgD), y1: ty(0), x2: tx(avgD), y2: ty(Math.cbrt(avgD)), stroke: colBd, "stroke-dasharray": "4 3" }));
+
+        const lblX = avgD > maxT * 0.65 ? tx(avgD) - 10 : tx(avgD) + 10;
+        const anchor = avgD > maxT * 0.65 ? "end" : "start";
+        svg.appendChild(el("text", { x: lblX, y: ty(Math.cbrt(avgD)) - 8, fill: colOk, "font-size": 11.5, "font-weight": "bold", "text-anchor": anchor },
+          `f(TB) = ∛${fmt(avgD, 2)} = ${fmt(Math.cbrt(avgD), 3)}`));
+        if (Math.abs(Math.cbrt(avgD) - avgF) > 0.04) {
+          svg.appendChild(el("text", { x: lblX, y: ty(avgF) + 16, fill: colAcc, "font-size": 11.5, "font-weight": "bold", "text-anchor": anchor },
+            `TB f = ${fmt(avgF, 3)} (thấp hơn!)`));
+        } else {
+          svg.appendChild(el("text", { x: lblX, y: ty(avgF) + 18, fill: colOk, "font-size": 11.5, "font-weight": "bold", "text-anchor": anchor },
+            "Dấu bằng xảy ra! (các |Δ| bằng nhau)"));
+        }
+
+        svg.appendChild(el("text", { x: tx(avgD), y: H - 10, fill: colTxt, "font-size": 11, "text-anchor": "middle" }, `t̄ = ${fmt(avgD, 2)}`));
+        svg.appendChild(el("text", { x: W - PR - 2, y: ty(0) + 16, fill: colMut, "font-size": 11, "text-anchor": "end" }, "t = |xᵢ−i|"));
+      }
+
+      function renderRightPanel() {
+        const isK3 = state.k === 3;
+        document.getElementById("panel-k3").style.display = isK3 ? "block" : "none";
+        document.getElementById("panel-keven").style.display = isK3 ? "none" : "block";
+        document.getElementById("right-title").textContent = isK3
+          ? "📊 Đủ 6 hoán vị khi k = 3"
+          : `📊 Phân tích tổng quát k = ${state.k} (chẵn)`;
+
+        if (isK3) {
+          const tbody = document.querySelector("#tbl-k3 tbody");
+          tbody.innerHTML = "";
+          const curStr = state.perm.join(",");
+          PERMS_3.forEach((p) => {
+            const ds = p.map((v, i) => Math.abs(v - (i + 1)));
+            const S = ds.reduce((a, b) => a + b, 0);
+            const T = ds.reduce((a, b) => a + Math.cbrt(b), 0);
+            const tr = document.createElement("tr");
+            const isBest = Math.abs(T - (2 + Math.cbrt(2))) < 1e-6;
+            if (isBest) tr.classList.add("best-row");
+            if (p.join(",") === curStr) tr.classList.add("selected-row");
+            tr.innerHTML = `<td>(${p.join("; ")})</td><td>[${ds.join(", ")}]</td><td>${S}</td><td class="${state.hideInfo ? "hidden-val" : ""}">${fmt(T, 4)}</td>`;
+            tr.addEventListener("click", () => { state.perm = p.slice(); state.pickedIdx = null; renderAll(); });
+            tbody.appendChild(tr);
+          });
+        } else {
+          const m = state.k / 2;
+          const sMax = 2 * m * m;
+          const tMax = state.k * Math.cbrt(m);
+          document.getElementById("even-summary").innerHTML =
+            `• Đặt <em>k</em> = 2<em>m</em> ⇒ <strong><em>m</em> = ${m}</strong>.<br/>` +
+            `• Tổng độ lệch lớn nhất: <strong><em>S</em><sub>max</sub> = 2·${m}² = ${sMax}</strong>.<br/>` +
+            `• Trung bình mỗi độ lệch: <strong><em>S</em><sub>max</sub>/<em>k</em> = ${m}</strong>.`;
+          document.getElementById("shift-formula").innerHTML =
+            `<strong>Hoán vị tối ưu duy nhất:</strong><br/>` +
+            `• <em>x<sub>i</sub></em> = <em>i</em> + ${m} với 1 ≤ <em>i</em> ≤ ${m}<br/>` +
+            `• <em>x<sub>i</sub></em> = <em>i</em> − ${m} với ${m + 1} ≤ <em>i</em> ≤ ${state.k}<br/>` +
+            `⇒ Khi đó mọi |<em>x<sub>i</sub></em> − <em>i</em>| = ${m} ⇒ <span class="${state.hideInfo ? "hidden-val" : ""}"><strong>max T = ${state.k}·∛${m} = ${fmt(tMax, 4)}</strong></span>.`;
+        }
+      }
+
+      function renderKPI() {
+        const diffs = state.perm.map((v, i) => Math.abs(v - (i + 1)));
+        const S = diffs.reduce((a, b) => a + b, 0);
+        const T = diffs.reduce((a, b) => a + Math.cbrt(b), 0);
+        const bound = state.k * Math.cbrt(S / state.k);
+        document.getElementById("kpi-sum").textContent = String(S);
+        document.getElementById("kpi-t").textContent = fmt(T, 4);
+        document.getElementById("kpi-bound").textContent = fmt(bound, 4);
+        document.getElementById("kpi-t").classList.toggle("hidden-val", state.hideInfo);
+        document.getElementById("kpi-bound").classList.toggle("hidden-val", state.hideInfo);
+      }
+
+      function renderAll() {
+        renderSlots();
+        renderKPI();
+        renderShiftSVG();
+        renderJensenSVG();
+        renderRightPanel();
+      }
+
+      function selectVariant(key) {
+        state.varKey = key;
+        state.hintStep = 0;
+        state.attempted = false;
+        state.solUnlocked = state.teacherMode;
+        const v = VARIANTS[key];
+        document.getElementById("active-var-badge").textContent = `Đang kiểm tra: ${v.badge}`;
+        document.getElementById("prob-prompt").textContent = v.prompt;
+        document.getElementById("ans-input").value = "";
+        document.getElementById("feedback").className = "feedback";
+        document.getElementById("hint-box").innerHTML = "";
+        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (0/${v.hints.length})`;
+        document.getElementById("sol-content").innerHTML = v.sol;
+        syncSolUI();
+      }
+
+      function syncSolUI() {
+        document.getElementById("sol-locked").style.display = state.solUnlocked ? "none" : "block";
+        document.getElementById("sol-content").classList.toggle("open", state.solUnlocked);
+        document.getElementById("btn-toggle-sol").innerHTML = state.solUnlocked ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        const top = document.getElementById("btn-lock-sol");
+        top.innerHTML = state.teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        top.classList.toggle("active", state.teacherMode);
+      }
+
+      document.querySelectorAll("[data-k]").forEach((b) => {
+        b.addEventListener("click", () => setK(Number(b.dataset.k)));
+      });
+      document.getElementById("btn-best-perm").addEventListener("click", () => {
+        state.perm = optimalPermForK(state.k);
+        state.pickedIdx = null;
+        renderAll();
+      });
+      document.getElementById("chk-hide").addEventListener("change", (e) => {
+        state.hideInfo = e.target.checked;
+        renderAll();
+      });
+      document.querySelectorAll("[data-var]").forEach((b) => {
+        b.addEventListener("click", () => selectVariant(b.dataset.var));
+      });
+      document.getElementById("btn-check").addEventListener("click", () => {
+        const raw = document.getElementById("ans-input").value.trim();
+        const fb = document.getElementById("feedback");
+        if (!raw) {
+          fb.className = "feedback bad"; fb.textContent = "Bạn hãy nhập đáp số trước khi kiểm tra nhé!"; return;
+        }
+        state.attempted = true;
+        const ok = VARIANTS[state.varKey].check(raw);
+        fb.className = "feedback " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "🎉 Chính xác! Lời giải chi tiết đã mở để bạn đối chiếu." : "❌ Chưa đúng. Hãy xem gợi ý từng bước hoặc mở lời giải bên dưới.";
+        state.solUnlocked = true;
+        syncSolUI();
+      });
+      document.getElementById("ans-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("btn-check").click();
+      });
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        const v = VARIANTS[state.varKey];
+        if (state.hintStep >= v.hints.length) return;
+        const d = document.createElement("div");
+        d.className = "hint-item";
+        d.innerHTML = `<strong>Gợi ý ${state.hintStep + 1}/${v.hints.length}:</strong> ${v.hints[state.hintStep]}`;
+        document.getElementById("hint-box").appendChild(d);
+        state.hintStep++;
+        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${state.hintStep}/${v.hints.length})`;
+      });
+      const toggleTeacher = () => {
+        state.teacherMode = !state.teacherMode;
+        state.solUnlocked = state.teacherMode || state.attempted;
+        syncSolUI();
+      };
+      document.getElementById("btn-lock-sol").addEventListener("click", toggleTeacher);
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => {
+        state.solUnlocked = !state.solUnlocked;
+        state.teacherMode = state.solUnlocked;
+        syncSolUI();
+      });
+
+      const btnTheme = document.getElementById("btn-theme");
+      const applyTheme = (t) => {
+        document.documentElement.setAttribute("data-theme", t);
+        btnTheme.textContent = t === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", t); } catch (e) {}
+        renderAll();
+      };
+      btnTheme.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+      const toggleProj = () => {
+        document.documentElement.classList.toggle("projector");
+        document.getElementById("btn-projector").classList.toggle("active", document.documentElement.classList.contains("projector"));
+        renderAll();
+      };
+      document.getElementById("btn-projector").addEventListener("click", toggleProj);
+      document.getElementById("btn-fullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target && e.target.tagName) || "")) return;
+        const k = e.key.toLowerCase();
+        if (k === "p") toggleProj();
+        if (k === "g") toggleTeacher();
+        if (k === "f") document.getElementById("btn-fullscreen").click();
+      });
+
+      try {
+        const s = localStorage.getItem("hltt_theme");
+        if (s === "dark" || s === "light") applyTheme(s);
+      } catch (e) {}
+
+      selectVariant("k54");
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

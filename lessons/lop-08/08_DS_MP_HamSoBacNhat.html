@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hàm số bậc nhất y = ax + b | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Khám phá hàm số bậc nhất y = ax + b: kéo thanh trượt a, b xem hệ số góc, vị trí hai đường thẳng và tự kiểm tra đáp số." />
+  <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --d1: #2563eb;
+      --d2: #e11d48;
+      --inter: #7c3aed;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --grid: #e2e8f0;
+      --axis: #1e293b;
+      --border-color: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+      --font-size-base: 15.5px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1b2742;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a5f;
+      --d1: #60a5fa;
+      --d2: #fb7185;
+      --inter: #c084fc;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --bad: #f87171;
+      --bad-bg: #450a0a;
+      --grid: #253452;
+      --axis: #e2e8f0;
+      --border-color: #334155;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    html.projector {
+      --bg-body: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #000000;
+      --text-muted: #1e293b;
+      --primary: #0038a8;
+      --primary-hover: #00236b;
+      --primary-soft: #dbeafe;
+      --d1: #0040c1;
+      --d2: #b91c1c;
+      --inter: #5b21b6;
+      --grid: #cbd5e1;
+      --axis: #000000;
+      --border-color: #000000;
+      --shadow: none;
+      --font-size-base: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.5;
+      background: var(--bg-body);
+      color: var(--text-main);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-color);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88em;
+    }
+
+    .btn-home:hover { border-color: var(--primary); color: var(--primary); }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82em;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+
+    .hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: 1.45em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94em;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    html.projector .card { border-width: 2px; }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.08em;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .svg-wrap {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.88em;
+      font-weight: 600;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      margin-right: 4px;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .status-banner.parallel { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+    .status-banner.coincident { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .status-banner.intersect { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    .warn-a0 {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bad-bg);
+      color: var(--bad);
+      border: 1px solid var(--bad);
+      font-size: 0.88em;
+      font-weight: 600;
+      display: none;
+    }
+
+    .warn-a0.show { display: block; }
+
+    .line-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+
+    .line-box.d1 { border-left: 5px solid var(--d1); }
+    .line-box.d2 { border-left: 5px solid var(--d2); }
+
+    .line-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .eq-label {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.15em;
+      font-weight: 700;
+    }
+
+    .slider-row {
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child { margin-bottom: 0; }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88em;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 26px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .line-box.d2 input[type="range"] { accent-color: var(--d2); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 0.88em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 0.82em; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      margin-top: 10px;
+      font-size: 0.86em;
+    }
+
+    .toggles-grid label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .props-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88em;
+    }
+
+    .props-table th, .props-table td {
+      border: 1px solid var(--border-color);
+      padding: 7px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .props-table th { background: var(--bg-subtle); font-weight: 700; }
+
+    .hidden-val {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s;
+    }
+
+    .section-gap { margin-top: 16px; }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .challenge-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .challenge-stem {
+      font-weight: 600;
+      margin: 0 0 12px;
+      font-size: 1.02em;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .answer-input {
+      flex: 1 1 210px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font: inherit;
+      font-weight: 600;
+    }
+
+    .answer-input:focus { outline: none; border-color: var(--primary); }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92em;
+      display: none;
+    }
+
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+
+    .hint-box {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--text-main);
+      border-left: 4px solid var(--warn);
+      font-size: 0.9em;
+    }
+
+    .sol-wrap {
+      margin-top: 12px;
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg-surface);
+    }
+
+    .sol-locked {
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 10px 6px;
+    }
+
+    .sol-content {
+      display: none;
+      line-height: 1.65;
+    }
+
+    .sol-content.open { display: block; }
+
+    .tf-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tf-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .tf-text { flex: 1 1 280px; font-weight: 600; font-size: 0.94em; }
+
+    .tf-btns { display: flex; gap: 6px; }
+
+    .tf-item.right { border-color: var(--ok); background: var(--ok-bg); }
+    .tf-item.wrong { border-color: var(--bad); background: var(--bad-bg); }
+
+    .tf-explain {
+      width: 100%;
+      font-size: 0.86em;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: none;
+    }
+    .tf-item.right .tf-explain, .tf-item.wrong .tf-explain { display: block; color: var(--text-main); }
+
+    .note-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.86em;
+      color: var(--text-muted);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-family: ui-monospace, monospace;
+      font-size: 0.85em;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 14px; }
+      .hero h1 { font-size: 1.24em; }
+      .card { padding: 12px; }
+      .toggles-grid { grid-template-columns: 1fr; }
+      .btn { font-size: 0.84em; padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="btn-home" href="../../index.html" title="Quay về trang chủ Học liệu Toán Tương tác">← Trang chủ</a>
+        <span class="brand-badge">🎓 Cô Ngọc Toán trường Nguyễn Du</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-theme" class="btn btn-sm" type="button" title="Chuyển chế độ Sáng / Tối">🌙 Nền tối</button>
+        <button id="btn-projector" class="btn btn-sm" type="button" title="Chế độ Máy chiếu tương phản cao (phím P)">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
+        <button id="btn-lock-sol" class="btn btn-sm" type="button" title="Khóa / Mở khóa lời giải giáo viên (phím G)">🔒 Khóa GV (<span class="kbd">G</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Hàm số bậc nhất <span style="font-family: Georgia, serif; font-style: italic;">y = ax + b</span></h1>
+        <p>Kéo thanh trượt hệ số góc <strong>a</strong> và tung độ gốc <strong>b</strong> để khám phá góc nghiêng, giao điểm với trục tọa độ và vị trí tương đối của hai đường thẳng.</p>
+      </div>
+      <div class="tags">
+        <span class="tag">Toán 8 • GDPT 2018</span>
+        <span class="tag">Đại số</span>
+        <span class="tag">Cơ bản - Vận dụng</span>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <!-- CỘT TRÁI: ĐỒ THỊ SVG ĐỘNG -->
+      <div class="card">
+        <div class="card-title">
+          <span>📐 Mặt phẳng tọa độ Oxy</span>
+          <label style="font-size:0.84em;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="chk-hide-info" type="checkbox" /> Ẩn kết quả để tự đoán
+          </label>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="oxy-svg" viewBox="0 0 640 500" role="img" aria-label="Đồ thị hai đường thẳng y = a1 x + b1 và y = a2 x + b2"></svg>
+        </div>
+
+        <div class="legend-bar">
+          <span><span class="dot" style="background:var(--d1)"></span><span id="leg-d1">d₁: y = 2x − 1</span></span>
+          <span id="leg-d2-wrap"><span class="dot" style="background:var(--d2)"></span><span id="leg-d2">d₂: y = −x + 5</span></span>
+          <span id="leg-i-wrap"><span class="dot" style="background:var(--inter)"></span>Giao điểm I</span>
+        </div>
+
+        <div id="warn-a0" class="warn-a0"></div>
+
+        <div id="status-banner" class="status-banner intersect">
+          <span id="status-text">Hai đường thẳng cắt nhau</span>
+          <span id="status-detail" style="font-size:0.9em;">a₁ ≠ a₂</span>
+        </div>
+
+        <table class="props-table">
+          <thead>
+            <tr>
+              <th>Đại lượng</th>
+              <th style="color:var(--d1)">d₁</th>
+              <th style="color:var(--d2)">d₂</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hệ số góc (a) &amp; Góc α với tia Ox</strong></td>
+              <td id="info-slope-1">a₁ = 2 | α ≈ 63,4° (nhọn)</td>
+              <td id="info-slope-2">a₂ = −1 | α = 135° (tù)</td>
+            </tr>
+            <tr>
+              <td><strong>Giao trục tung Oy (0; b)</strong></td>
+              <td id="info-oy-1">B₁(0; −1)</td>
+              <td id="info-oy-2">B₂(0; 5)</td>
+            </tr>
+            <tr>
+              <td><strong>Giao trục hoành Ox (−b/a; 0)</strong></td>
+              <td id="info-ox-1">A₁(0,5; 0)</td>
+              <td id="info-ox-2">A₂(5; 0)</td>
+            </tr>
+            <tr>
+              <td><strong>Tính chất / Giao điểm I</strong></td>
+              <td colspan="2" id="info-inter">I(2; 3)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- CỘT PHẢI: THANH TRƯỢT ĐIỀU KHIỂN -->
+      <div class="card">
+        <h2 class="card-title">🎛️ Bảng điều khiển hệ số</h2>
+
+        <div class="line-box d1">
+          <div class="line-head">
+            <span class="eq-label" style="color:var(--d1)" id="lbl-eq1">d₁: y = 2x − 1</span>
+            <span class="tag" id="tag-mono1">Đồng biến</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Hệ số góc a₁</span>
+              <span id="val-a1">2</span>
+            </div>
+            <input id="sl-a1" type="range" min="-4" max="4" step="0.5" value="2" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Tung độ gốc b₁</span>
+              <span id="val-b1">−1</span>
+            </div>
+            <input id="sl-b1" type="range" min="-5" max="5" step="0.5" value="-1" />
+          </div>
+        </div>
+
+        <div class="line-box d2">
+          <div class="line-head">
+            <span class="eq-label" style="color:var(--d2)" id="lbl-eq2">d₂: y = −x + 5</span>
+            <label style="font-size:0.84em;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;">
+              <input id="chk-show-d2" type="checkbox" checked /> Hiện d₂
+            </label>
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Hệ số góc a₂</span>
+              <span id="val-a2">−1</span>
+            </div>
+            <input id="sl-a2" type="range" min="-4" max="4" step="0.5" value="-1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>Tung độ gốc b₂</span>
+              <span id="val-b2">5</span>
+            </div>
+            <input id="sl-b2" type="range" min="-5" max="5" step="0.5" value="5" />
+          </div>
+        </div>
+
+        <div style="font-size:0.86em;font-weight:700;color:var(--text-muted);margin-top:6px;">Trường hợp vị trí nhanh:</div>
+        <div class="btn-row">
+          <button class="btn btn-sm" type="button" data-preset="intersect">Cắt nhau</button>
+          <button class="btn btn-sm" type="button" data-preset="parallel">Song song</button>
+          <button class="btn btn-sm" type="button" data-preset="coincident">Trùng nhau</button>
+          <button class="btn btn-sm" type="button" data-preset="perp">Vuông góc*</button>
+          <button class="btn btn-sm btn-primary" type="button" id="btn-random">🎲 Đổi số ngẫu nhiên</button>
+        </div>
+        <div style="font-size:0.78em;color:var(--text-muted);margin-top:6px;">*Mở rộng: khi a₁ · a₂ = −1 thì hai đường thẳng vuông góc với nhau.</div>
+
+        <div class="toggles-grid">
+          <label><input id="chk-slope-tri" type="checkbox" checked /> Tam giác hệ số góc (d₁)</label>
+          <label><input id="chk-angle" type="checkbox" checked /> Cung góc α (d₁ với Ox)</label>
+          <label><input id="chk-intercepts" type="checkbox" checked /> Điểm cắt Ox, Oy</label>
+          <label><input id="chk-grid" type="checkbox" checked /> Lưới tọa độ</label>
+        </div>
+
+        <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--primary-soft);font-size:0.87em;">
+          <strong>Ghi nhớ nhanh (GDPT 2018):</strong><br/>
+          Cho d₁: y = a₁x + b₁ và d₂: y = a₂x + b₂ (a₁, a₂ ≠ 0):<br/>
+          • <strong>Cắt nhau</strong> ⇔ a₁ ≠ a₂.<br/>
+          • <strong>Song song</strong> ⇔ a₁ = a₂ và b₁ ≠ b₂.<br/>
+          • <strong>Trùng nhau</strong> ⇔ a₁ = a₂ và b₁ = b₂.
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 2: THỬ THÁCH TỰ KIỂM TRA + GỢI Ý 3 TẦNG + KHÓA LỜI GIẢI -->
+    <section class="card section-gap">
+      <div class="card-title">
+        <span>✍️ Luyện tập &amp; Tự kiểm tra đáp số</span>
+        <button id="btn-apply-graph" class="btn btn-sm" type="button">📊 Đưa bài này lên đồ thị</button>
+      </div>
+
+      <div id="prob-tabs" class="tabs-bar"></div>
+
+      <div class="challenge-box">
+        <p id="prob-stem" class="challenge-stem"></p>
+
+        <div class="answer-row">
+          <input id="ans-input" class="answer-input" type="text" placeholder="Nhập đáp số (ví dụ: 2 hoặc 3/2 hoặc (2; 3))" autocomplete="off" />
+          <button id="btn-check" class="btn btn-primary" type="button">✔ Kiểm tra</button>
+          <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+          <button id="btn-new-rand" class="btn" type="button">🔄 Sinh câu mới</button>
+        </div>
+
+        <div id="feedback" class="feedback"></div>
+        <div id="hint-box" class="hint-box"></div>
+
+        <div class="sol-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="font-size:0.92em;">📘 Lời giải chi tiết</strong>
+            <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+          </div>
+          <div id="sol-locked" class="sol-locked">
+            🔒 Lời giải đang khóa để chống học vẹt. Hãy thử <strong>gửi 1 đáp án</strong> ở trên hoặc nhấn phím <span class="kbd">G</span> (chế độ GV) để mở.
+          </div>
+          <div id="sol-content" class="sol-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 3: KIỂM TRA NHANH ĐÚNG / SAI THEO ĐỒ THỊ HIỆN TẠI -->
+    <section class="card section-gap">
+      <div class="card-title">
+        <span>✅ Thử thách Đúng / Sai theo đúng đồ thị đang mở</span>
+        <button id="btn-tf-reset" class="btn btn-sm" type="button">↻ Làm lại 4 ý</button>
+      </div>
+      <div style="font-size:0.9em;color:var(--text-muted);margin-bottom:8px;">
+        Quan sát hai đường thẳng <strong id="tf-eq-summary">d₁: y = 2x − 1 và d₂: y = −x + 5</strong> rồi chọn <strong>Đúng</strong> hoặc <strong>Sai</strong> cho từng mệnh đề:
+      </div>
+      <div id="tf-list" class="tf-list"></div>
+      <div id="tf-score" style="margin-top:10px;font-weight:800;font-size:0.94em;"></div>
+    </section>
+
+    <p class="note-footer">
+      Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">G</span> Mở/Khóa lời giải GV.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const X_MIN = -6, X_MAX = 6, Y_MIN = -5, Y_MAX = 6;
+      const PAD_L = 42, PAD_R = 28, PAD_T = 28, PAD_B = 38;
+      const W = 640, H = 500;
+      const PLOT_W = W - PAD_L - PAD_R;
+      const PLOT_H = H - PAD_T - PAD_B;
+
+      const state = {
+        a1: 2, b1: -1,
+        a2: -1, b2: 5,
+        showD2: true,
+        hideInfo: false,
+        showSlopeTri: true,
+        showAngle: true,
+        showIntercepts: true,
+        showGrid: true,
+        solUnlocked: false,
+        teacherMode: false,
+        probIndex: 0,
+        hintStep: 0,
+        attempted: false,
+        tfAnswers: {}
+      };
+
+      // Danh sách 6 bài tập chuẩn đã kiểm chứng bằng SymPy
+      const BASE_PROBLEMS = [
+        {
+          id: 1,
+          label: "Bài 1: Giao điểm",
+          stem: "Tìm tọa độ giao điểm I của hai đường thẳng d₁: y = 2x − 1 và d₂: y = −x + 5. (Nhập theo dạng x; y)",
+          type: "pair",
+          expectedPair: [2, 3],
+          apply: { a1: 2, b1: -1, a2: -1, b2: 5, showD2: true },
+          hints: [
+            "Giao điểm I(x; y) thuộc cả d₁ và d₂ nên hoành độ x là nghiệm của phương trình hoành độ giao điểm.",
+            "Lập phương trình: 2x − 1 = −x + 5 ⇔ 3x = 6.",
+            "Tìm được x = 2, thay vào d₁: y = 2 · 2 − 1 = 3. Vậy nhập: 2; 3"
+          ],
+          solutionHtml:
+            "• Phương trình hoành độ giao điểm: <code>2x − 1 = −x + 5</code><br/>" +
+            "• Chuyển vế: <code>2x + x = 5 + 1 ⇔ 3x = 6 ⇔ x = 2</code>.<br/>" +
+            "• Thay <code>x = 2</code> vào <code>d₁</code>: <code>y = 2·2 − 1 = 3</code> (kiểm tra với <code>d₂</code>: <code>−2 + 5 = 3</code>, khớp).<br/>" +
+            "• Kết luận: <strong>I(2; 3)</strong>."
+        },
+        {
+          id: 2,
+          label: "Bài 2: Cắt Ox",
+          stem: "Đường thẳng d₁: y = −2x + 3 cắt trục hoành Ox tại điểm có hoành độ bằng bao nhiêu? (Nhập phân số hoặc số thập phân)",
+          type: "number",
+          expectedNum: 1.5,
+          apply: { a1: -2, b1: 3, a2: 1, b2: 0, showD2: false },
+          hints: [
+            "Mọi điểm nằm trên trục hoành Ox đều có tung độ y = 0.",
+            "Thay y = 0 vào hàm số: 0 = −2x + 3.",
+            "Giải được 2x = 3 ⇒ x = 3/2 = 1,5."
+          ],
+          solutionHtml:
+            "• Giao điểm với trục hoành <code>Ox</code> có <code>y = 0</code>.<br/>" +
+            "• Ta có: <code>−2x + 3 = 0 ⇔ 2x = 3 ⇔ x = 3/2 = 1,5</code>.<br/>" +
+            "• Kết luận: hoành độ giao điểm là <strong>3/2</strong> (hay <strong>1,5</strong>), tức điểm <strong>A(1,5; 0)</strong>."
+        },
+        {
+          id: 3,
+          label: "Bài 3: Song song",
+          stem: "Tìm tham số m để hai đường thẳng d₁: y = (2m − 1)x + 3 và d₂: y = 3x − 2 song song với nhau.",
+          type: "number",
+          expectedNum: 2,
+          apply: { a1: 3, b1: 3, a2: 3, b2: -2, showD2: true },
+          hints: [
+            "Hai đường thẳng y = a₁x + b₁ và y = a₂x + b₂ song song khi a₁ = a₂ và b₁ ≠ b₂.",
+            "Kiểm tra tung độ gốc: b₁ = 3 ≠ −2 = b₂ (đã thỏa mãn!).",
+            "Giải phương trình hệ số góc bằng nhau: 2m − 1 = 3 ⇒ 2m = 4 ⇒ m = ?"
+          ],
+          solutionHtml:
+            "• Điều kiện hàm bậc nhất cho <code>d₁</code>: <code>2m − 1 ≠ 0 ⇔ m ≠ 1/2</code>.<br/>" +
+            "• Để <code>d₁ // d₂</code> cần: <code>2m − 1 = 3</code> và <code>3 ≠ −2</code> (luôn đúng).<br/>" +
+            "• Giải: <code>2m = 4 ⇔ m = 2</code> (thỏa mãn <code>m ≠ 1/2</code>).<br/>" +
+            "• Kết luận: <strong>m = 2</strong>."
+        },
+        {
+          id: 4,
+          label: "Bài 4: Trùng nhau",
+          stem: "Tìm tham số m để hai đường thẳng d₁: y = 0,5x + (m − 2) và d₂: y = 0,5x + 1 trùng nhau.",
+          type: "number",
+          expectedNum: 3,
+          apply: { a1: 0.5, b1: 1, a2: 0.5, b2: 1, showD2: true },
+          hints: [
+            "Hai đường thẳng trùng nhau khi có cùng cả hệ số góc lẫn tung độ gốc: a₁ = a₂ và b₁ = b₂.",
+            "Hệ số góc đã bằng nhau (0,5 = 0,5 ≠ 0).",
+            "Chỉ cần giải b₁ = b₂ tức là m − 2 = 1."
+          ],
+          solutionHtml:
+            "• Hai đường thẳng có <code>a₁ = a₂ = 0,5 ≠ 0</code>.<br/>" +
+            "• Để <code>d₁ ≡ d₂</code> thì <code>b₁ = b₂ ⇔ m − 2 = 1 ⇔ m = 3</code>.<br/>" +
+            "• Kết luận: <strong>m = 3</strong>."
+        },
+        {
+          id: 5,
+          label: "Bài 5: Cắt trên Oy",
+          stem: "Tìm tham số m để hai đường thẳng d₁: y = 2x + (m + 1) và d₂: y = −x + 4 cắt nhau tại một điểm nằm trên trục tung Oy.",
+          type: "number",
+          expectedNum: 3,
+          apply: { a1: 2, b1: 4, a2: -1, b2: 4, showD2: true },
+          hints: [
+            "Hai đường thẳng cắt nhau tại một điểm trên trục Oy khi a₁ ≠ a₂ và b₁ = b₂.",
+            "Đã có a₁ = 2 ≠ −1 = a₂ nên hai đường thẳng luôn cắt nhau.",
+            "Giải m + 1 = 4 để tìm m (giao điểm khi đó là (0; 4))."
+          ],
+          solutionHtml:
+            "• Ta có <code>a₁ = 2 ≠ −1 = a₂</code> nên <code>d₁</code> luôn cắt <code>d₂</code>.<br/>" +
+            "• Giao điểm thuộc trục tung <code>Oy</code> (<code>x = 0</code>) ⇔ <code>b₁ = b₂ ⇔ m + 1 = 4 ⇔ m = 3</code>.<br/>" +
+            "• Kết luận: <strong>m = 3</strong> (giao điểm tại <strong>(0; 4)</strong>)."
+        },
+        {
+          id: 6,
+          label: "Bài 6: Diện tích Δ",
+          stem: "Hai đường thẳng d₁: y = x + 2 và d₂: y = −x + 4 cắt nhau tại I, và lần lượt cắt trục Ox tại A₁, A₂. Tính diện tích tam giác IA₁A₂.",
+          type: "number",
+          expectedNum: 9,
+          apply: { a1: 1, b1: 2, a2: -1, b2: 4, showD2: true },
+          hints: [
+            "Tìm giao điểm A₁ của d₁ với Ox (cho y = 0) và A₂ của d₂ với Ox (cho y = 0) để tính cạnh đáy A₁A₂.",
+            "Giải x + 2 = −x + 4 tìm tung độ giao điểm I — chính là chiều cao |y_I| hạ từ I xuống Ox.",
+            "A₁(−2; 0), A₂(4; 0) ⇒ đáy = 6; I(1; 3) ⇒ cao = 3. Tính S = 1/2 · đáy · cao."
+          ],
+          solutionHtml:
+            "• Giao với <code>Ox</code>: <code>A₁(−2; 0)</code> và <code>A₂(4; 0)</code> ⇒ độ dài đáy <code>A₁A₂ = |4 − (−2)| = 6</code>.<br/>" +
+            "• Giao điểm <code>I</code>: <code>x + 2 = −x + 4 ⇔ 2x = 2 ⇔ x = 1 ⇒ y = 3</code>, tức <code>I(1; 3)</code>.<br/>" +
+            "• Chiều cao hạ từ <code>I</code> xuống <code>Ox</code> là <code>|y_I| = 3</code>.<br/>" +
+            "• Diện tích: <code>S = ½ · 6 · 3 = 9</code> (đvdt)."
+        }
+      ];
+
+      let problems = BASE_PROBLEMS.slice();
+
+      // Hỗ trợ định dạng số Việt Nam
+      function fmtNum(v, decimals = 2) {
+        if (!isFinite(v)) return "—";
+        const r = Math.abs(v) < 1e-9 ? 0 : Number(v.toFixed(decimals));
+        return String(r).replace("-", "−").replace(".", ",");
+      }
+
+      function fmtEq(a, b, name) {
+        const prefix = name ? `${name}: y = ` : "y = ";
+        if (Math.abs(a) < 1e-9) return prefix + fmtNum(b);
+        let aPart = "";
+        if (Math.abs(a - 1) < 1e-9) aPart = "x";
+        else if (Math.abs(a + 1) < 1e-9) aPart = "−x";
+        else aPart = `${fmtNum(a)}x`;
+
+        if (Math.abs(b) < 1e-9) return prefix + aPart;
+        const sign = b > 0 ? " + " : " − ";
+        return prefix + aPart + sign + fmtNum(Math.abs(b));
+      }
+
+      function toSvgX(x) { return PAD_L + ((x - X_MIN) / (X_MAX - X_MIN)) * PLOT_W; }
+      function toSvgY(y) { return PAD_T + ((Y_MAX - y) / (Y_MAX - Y_MIN)) * PLOT_H; }
+
+      function el(tag, attrs = {}, text = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (text !== null) node.textContent = text;
+        return node;
+      }
+
+      // Cắt đoạn thẳng vào trong khung [X_MIN, X_MAX] x [Y_MIN, Y_MAX]
+      function clipLine(a, b) {
+        const pts = [];
+        const addIfIn = (x, y) => {
+          if (x >= X_MIN - 1e-6 && x <= X_MAX + 1e-6 && y >= Y_MIN - 1e-6 && y <= Y_MAX + 1e-6) {
+            if (!pts.some((p) => Math.hypot(p.x - x, p.y - y) < 1e-4)) pts.push({ x, y });
+          }
+        };
+        addIfIn(X_MIN, a * X_MIN + b);
+        addIfIn(X_MAX, a * X_MAX + b);
+        if (Math.abs(a) > 1e-9) {
+          addIfIn((Y_MIN - b) / a, Y_MIN);
+          addIfIn((Y_MAX - b) / a, Y_MAX);
+        }
+        return pts.length >= 2 ? [pts[0], pts[pts.length - 1]] : null;
+      }
+
+      function renderGraph() {
+        const svg = document.getElementById("oxy-svg");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colGrid = cs.getPropertyValue("--grid").trim();
+        const colAxis = cs.getPropertyValue("--axis").trim();
+        const colD1 = cs.getPropertyValue("--d1").trim();
+        const colD2 = cs.getPropertyValue("--d2").trim();
+        const colInter = cs.getPropertyValue("--inter").trim();
+        const colMuted = cs.getPropertyValue("--text-muted").trim();
+        const colBg = cs.getPropertyValue("--bg-surface").trim();
+
+        const defs = el("defs");
+        const mkArrow = (id) => {
+          const m = el("marker", { id, markerWidth: 8, markerHeight: 8, refX: 6, refY: 4, orient: "auto" });
+          m.appendChild(el("path", { d: "M0,1 L7,4 L0,7 Z", fill: colAxis }));
+          return m;
+        };
+        defs.appendChild(mkArrow("arr-axis"));
+        svg.appendChild(defs);
+
+        // Nền vùng vẽ
+        svg.appendChild(el("rect", {
+          x: PAD_L, y: PAD_T, width: PLOT_W, height: PLOT_H,
+          fill: colBg, stroke: colGrid, "stroke-width": 1
+        }));
+
+        // Lưới
+        if (state.showGrid) {
+          for (let x = X_MIN; x <= X_MAX; x++) {
+            const sx = toSvgX(x);
+            svg.appendChild(el("line", { x1: sx, y1: PAD_T, x2: sx, y2: PAD_T + PLOT_H, stroke: colGrid, "stroke-width": 1 }));
+          }
+          for (let y = Y_MIN; y <= Y_MAX; y++) {
+            const sy = toSvgY(y);
+            svg.appendChild(el("line", { x1: PAD_L, y1: sy, x2: PAD_L + PLOT_W, y2: sy, stroke: colGrid, "stroke-width": 1 }));
+          }
+        }
+
+        // Trục Ox, Oy
+        const oxY = toSvgY(0), oyX = toSvgX(0);
+        svg.appendChild(el("line", { x1: PAD_L - 8, y1: oxY, x2: PAD_L + PLOT_W + 14, y2: oxY, stroke: colAxis, "stroke-width": 2, "marker-end": "url(#arr-axis)" }));
+        svg.appendChild(el("line", { x1: oyX, y1: PAD_T + PLOT_H + 8, x2: oyX, y2: PAD_T - 14, stroke: colAxis, "stroke-width": 2, "marker-end": "url(#arr-axis)" }));
+
+        svg.appendChild(el("text", { x: PAD_L + PLOT_W + 16, y: oxY + 5, fill: colAxis, "font-size": 15, "font-weight": "bold", "font-style": "italic" }, "x"));
+        svg.appendChild(el("text", { x: oyX + 10, y: PAD_T - 10, fill: colAxis, "font-size": 15, "font-weight": "bold", "font-style": "italic" }, "y"));
+        svg.appendChild(el("text", { x: oyX - 16, y: oxY + 17, fill: colAxis, "font-size": 13, "font-weight": "bold" }, "O"));
+
+        // Nhãn số trên trục
+        for (let x = X_MIN; x <= X_MAX; x++) {
+          if (x === 0) continue;
+          const sx = toSvgX(x);
+          svg.appendChild(el("line", { x1: sx, y1: oxY - 3, x2: sx, y2: oxY + 3, stroke: colAxis, "stroke-width": 1.3 }));
+          svg.appendChild(el("text", { x: sx, y: oxY + 17, fill: colMuted, "font-size": 11.5, "text-anchor": "middle" }, String(x).replace("-", "−")));
+        }
+        for (let y = Y_MIN; y <= Y_MAX; y++) {
+          if (y === 0) continue;
+          const sy = toSvgY(y);
+          svg.appendChild(el("line", { x1: oyX - 3, y1: sy, x2: oyX + 3, y2: sy, stroke: colAxis, "stroke-width": 1.3 }));
+          svg.appendChild(el("text", { x: oyX - 8, y: sy + 4, fill: colMuted, "font-size": 11.5, "text-anchor": "end" }, String(y).replace("-", "−")));
+        }
+
+        // Cung góc α của d1 với tia Ox (nếu a1 != 0)
+        if (state.showAngle && !state.hideInfo && Math.abs(state.a1) > 1e-9) {
+          const xOx = -state.b1 / state.a1;
+          if (xOx >= X_MIN + 0.3 && xOx <= X_MAX - 0.8) {
+            const cx = toSvgX(xOx), cy = toSvgY(0);
+            const unitPx = PLOT_W / (X_MAX - X_MIN);
+            const r = Math.min(34, unitPx * 0.78);
+            const angleRad = Math.atan(state.a1);
+            const deg = angleRad >= 0 ? angleRad : Math.PI + angleRad;
+            const ex = cx + r * Math.cos(deg);
+            const ey = cy - r * Math.sin(deg);
+            const pathD = `M ${cx + r} ${cy} A ${r} ${r} 0 0 0 ${ex} ${ey}`;
+            svg.appendChild(el("path", { d: pathD, fill: "none", stroke: colD1, "stroke-width": 2.2, "stroke-dasharray": "4 2" }));
+            const mid = deg / 2;
+            const lx = cx + (r + 14) * Math.cos(mid);
+            const ly = cy - (r + 12) * Math.sin(mid);
+            svg.appendChild(el("text", { x: lx, y: ly + 4, fill: colD1, "font-size": 12.5, "font-weight": "bold", "text-anchor": "middle" }, "α"));
+          }
+        }
+
+        // Tam giác hệ số góc cho d1 (đi từ x0 = 0 sang phải 1 đơn vị, lên/xuống a1 đơn vị)
+        if (state.showSlopeTri && !state.hideInfo && Math.abs(state.a1) > 1e-9) {
+          const x0 = 0, y0 = state.b1;
+          const x1 = 1, y1 = state.b1 + state.a1;
+          if (y0 >= Y_MIN && y0 <= Y_MAX && y1 >= Y_MIN && y1 <= Y_MAX) {
+            const sx0 = toSvgX(x0), sy0 = toSvgY(y0);
+            const sx1 = toSvgX(x1), sy1 = toSvgY(y1);
+            svg.appendChild(el("polygon", {
+              points: `${sx0},${sy0} ${sx1},${sy0} ${sx1},${sy1}`,
+              fill: colD1, "fill-opacity": 0.14, stroke: colD1, "stroke-width": 1.3, "stroke-dasharray": "4 3"
+            }));
+            svg.appendChild(el("text", { x: (sx0 + sx1) / 2, y: sy0 + (state.a1 > 0 ? 15 : -6), fill: colD1, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle" }, "+1"));
+            svg.appendChild(el("text", { x: sx1 + 6, y: (sy0 + sy1) / 2 + 4, fill: colD1, "font-size": 11.5, "font-weight": "bold" }, (state.a1 > 0 ? "+" : "") + fmtNum(state.a1)));
+          }
+        }
+
+        // Vẽ d2 trước (để d1 trùng nét đứt rõ ràng khi trùng nhau)
+        if (state.showD2) {
+          const seg2 = clipLine(state.a2, state.b2);
+          if (seg2) {
+            svg.appendChild(el("line", {
+              x1: toSvgX(seg2[0].x), y1: toSvgY(seg2[0].y),
+              x2: toSvgX(seg2[1].x), y2: toSvgY(seg2[1].y),
+              stroke: colD2, "stroke-width": 3.5, "stroke-linecap": "round"
+            }));
+          }
+        }
+
+        // Vẽ d1
+        const isCoinc = state.showD2 && Math.abs(state.a1 - state.a2) < 1e-9 && Math.abs(state.b1 - state.b2) < 1e-9;
+        const seg1 = clipLine(state.a1, state.b1);
+        if (seg1) {
+          const attrs = {
+            x1: toSvgX(seg1[0].x), y1: toSvgY(seg1[0].y),
+            x2: toSvgX(seg1[1].x), y2: toSvgY(seg1[1].y),
+            stroke: colD1, "stroke-width": 3.5, "stroke-linecap": "round"
+          };
+          if (isCoinc) attrs["stroke-dasharray"] = "10 8";
+          svg.appendChild(el("line", attrs));
+        }
+
+        // Điểm cắt Ox, Oy
+        const drawDot = (x, y, color, label, dx = 8, dy = -8) => {
+          if (x < X_MIN - 0.01 || x > X_MAX + 0.01 || y < Y_MIN - 0.01 || y > Y_MAX + 0.01) return;
+          const sx = toSvgX(x), sy = toSvgY(y);
+          svg.appendChild(el("circle", { cx: sx, cy: sy, r: 5.5, fill: color, stroke: colBg, "stroke-width": 2 }));
+          if (label && !state.hideInfo) {
+            svg.appendChild(el("text", { x: sx + dx, y: sy + dy, fill: color, "font-size": 12, "font-weight": "bold" }, label));
+          }
+        };
+
+        if (state.showIntercepts) {
+          drawDot(0, state.b1, colD1, `B₁(0; ${fmtNum(state.b1)})`, 8, -7);
+          if (Math.abs(state.a1) > 1e-9) drawDot(-state.b1 / state.a1, 0, colD1, "A₁", -16, -9);
+          if (state.showD2) {
+            drawDot(0, state.b2, colD2, `B₂(0; ${fmtNum(state.b2)})`, 8, 16);
+            if (Math.abs(state.a2) > 1e-9) drawDot(-state.b2 / state.a2, 0, colD2, "A₂", 7, 16);
+          }
+        }
+
+        // Giao điểm I
+        if (state.showD2 && Math.abs(state.a1 - state.a2) > 1e-9) {
+          const xi = (state.b2 - state.b1) / (state.a1 - state.a2);
+          const yi = state.a1 * xi + state.b1;
+          if (xi >= X_MIN && xi <= X_MAX && yi >= Y_MIN && yi <= Y_MAX) {
+            const sxi = toSvgX(xi), syi = toSvgY(yi);
+            svg.appendChild(el("line", { x1: sxi, y1: syi, x2: sxi, y2: oxY, stroke: colInter, "stroke-width": 1.3, "stroke-dasharray": "4 4" }));
+            svg.appendChild(el("line", { x1: sxi, y1: syi, x2: oyX, y2: syi, stroke: colInter, "stroke-width": 1.3, "stroke-dasharray": "4 4" }));
+            svg.appendChild(el("circle", { cx: sxi, cy: syi, r: 7, fill: colInter, stroke: colBg, "stroke-width": 2.2 }));
+            if (!state.hideInfo) {
+              const lx = xi > 3 ? sxi - 76 : sxi + 10;
+              const ly = yi > 4.5 ? syi + 20 : syi - 10;
+              svg.appendChild(el("text", { x: lx, y: ly, fill: colInter, "font-size": 12.5, "font-weight": "bold" }, `I(${fmtNum(xi)}; ${fmtNum(yi)})`));
+            }
+          }
+        }
+      }
+
+      function angleText(a) {
+        if (Math.abs(a) < 1e-9) return "Không là hàm bậc nhất (đường ngang 0°)";
+        let deg = (Math.atan(a) * 180) / Math.PI;
+        if (deg < 0) deg += 180;
+        const kind = a > 0 ? "nhọn" : "tù";
+        return `a = ${fmtNum(a)} | α ≈ ${fmtNum(deg, 1)}° (${kind})`;
+      }
+
+      function updateUI() {
+        const eq1 = fmtEq(state.a1, state.b1, "d₁");
+        const eq2 = fmtEq(state.a2, state.b2, "d₂");
+
+        document.getElementById("lbl-eq1").textContent = eq1;
+        document.getElementById("lbl-eq2").textContent = eq2;
+        document.getElementById("leg-d1").textContent = eq1;
+        document.getElementById("leg-d2").textContent = eq2;
+        document.getElementById("val-a1").textContent = fmtNum(state.a1);
+        document.getElementById("val-b1").textContent = fmtNum(state.b1);
+        document.getElementById("val-a2").textContent = fmtNum(state.a2);
+        document.getElementById("val-b2").textContent = fmtNum(state.b2);
+
+        document.getElementById("leg-d2-wrap").style.display = state.showD2 ? "inline" : "none";
+        document.getElementById("leg-i-wrap").style.display = state.showD2 ? "inline" : "none";
+
+        const mono = Math.abs(state.a1) < 1e-9 ? "Hàm hằng" : state.a1 > 0 ? "Đồng biến" : "Nghịch biến";
+        document.getElementById("tag-mono1").textContent = mono;
+
+        // Cảnh báo a = 0
+        const warnBox = document.getElementById("warn-a0");
+        const msgs = [];
+        if (Math.abs(state.a1) < 1e-9) msgs.push("a₁ = 0");
+        if (state.showD2 && Math.abs(state.a2) < 1e-9) msgs.push("a₂ = 0");
+        if (msgs.length) {
+          warnBox.textContent = `Lưu ý định nghĩa: Đang có ${msgs.join(" và ")}, lúc này đường thẳng nằm ngang y = b (không phải hàm số bậc nhất y = ax + b với a ≠ 0).`;
+          warnBox.classList.add("show");
+        } else {
+          warnBox.classList.remove("show");
+        }
+
+        // Bảng thông số (có chế độ Ẩn kết quả)
+        const idsToBlur = ["info-slope-1", "info-slope-2", "info-oy-1", "info-oy-2", "info-ox-1", "info-ox-2", "info-inter", "status-banner"];
+        idsToBlur.forEach((id) => {
+          document.getElementById(id).classList.toggle("hidden-val", state.hideInfo);
+        });
+
+        document.getElementById("info-slope-1").textContent = angleText(state.a1);
+        document.getElementById("info-slope-2").textContent = state.showD2 ? angleText(state.a2) : "Đang ẩn d₂";
+        document.getElementById("info-oy-1").textContent = `B₁(0; ${fmtNum(state.b1)})`;
+        document.getElementById("info-oy-2").textContent = state.showD2 ? `B₂(0; ${fmtNum(state.b2)})` : "—";
+        document.getElementById("info-ox-1").textContent = Math.abs(state.a1) > 1e-9 ? `A₁(${fmtNum(-state.b1 / state.a1)}; 0)` : (Math.abs(state.b1) < 1e-9 ? "Trùng Ox" : "Không cắt Ox");
+        document.getElementById("info-ox-2").textContent = !state.showD2 ? "—" : (Math.abs(state.a2) > 1e-9 ? `A₂(${fmtNum(-state.b2 / state.a2)}; 0)` : (Math.abs(state.b2) < 1e-9 ? "Trùng Ox" : "Không cắt Ox"));
+
+        const banner = document.getElementById("status-banner");
+        const stText = document.getElementById("status-text");
+        const stDetail = document.getElementById("status-detail");
+        banner.className = "status-banner";
+        if (state.hideInfo) banner.classList.add("hidden-val");
+
+        if (!state.showD2) {
+          banner.classList.add("intersect");
+          stText.textContent = "Đang khám phá đơn lẻ đường thẳng d₁";
+          stDetail.textContent = mono;
+          document.getElementById("info-inter").textContent = `Bật "Hiện d₂" để so sánh vị trí hai đường thẳng.`;
+        } else if (Math.abs(state.a1 - state.a2) < 1e-9 && Math.abs(state.b1 - state.b2) < 1e-9) {
+          banner.classList.add("coincident");
+          stText.textContent = "Hai đường thẳng TRÙNG NHAU (d₁ ≡ d₂)";
+          stDetail.textContent = "a₁ = a₂ và b₁ = b₂";
+          document.getElementById("info-inter").textContent = "Vô số điểm chung (mọi điểm trên d₁ đều thuộc d₂).";
+        } else if (Math.abs(state.a1 - state.a2) < 1e-9) {
+          banner.classList.add("parallel");
+          stText.textContent = "Hai đường thẳng SONG SONG (d₁ // d₂)";
+          stDetail.textContent = "a₁ = a₂ và b₁ ≠ b₂";
+          document.getElementById("info-inter").textContent = "Không có điểm chung.";
+        } else {
+          banner.classList.add("intersect");
+          const xi = (state.b2 - state.b1) / (state.a1 - state.a2);
+          const yi = state.a1 * xi + state.b1;
+          const isPerp = Math.abs(state.a1 * state.a2 + 1) < 1e-9;
+          stText.textContent = isPerp ? "Hai đường thẳng CẮT & VUÔNG GÓC (mở rộng)" : "Hai đường thẳng CẮT NHAU";
+          stDetail.textContent = isPerp ? "a₁ · a₂ = −1" : "a₁ ≠ a₂";
+          document.getElementById("info-inter").textContent = `Giao điểm I(${fmtNum(xi)}; ${fmtNum(yi)})` + (Math.abs(xi) < 1e-9 ? " — nằm trên trục tung Oy!" : "");
+        }
+
+        document.getElementById("tf-eq-summary").textContent = state.showD2 ? `${eq1} và ${eq2}` : eq1;
+
+        renderGraph();
+        renderTF();
+      }
+
+      // Sinh ngẫu nhiên đề bài giao điểm có nghiệm nguyên đẹp
+      function generateRandomProblem() {
+        const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+        const slopeChoices = [-3, -2, -1, 1, 2, 3];
+        let xi = 1, yi = 2, a1 = 2, a2 = -1, b1 = 0, b2 = 3;
+        for (let tries = 0; tries < 200; tries++) {
+          const cx = randInt(-3, 3);
+          const cy = randInt(-3, 4);
+          const ca1 = slopeChoices[randInt(0, slopeChoices.length - 1)];
+          const ca2 = slopeChoices[randInt(0, slopeChoices.length - 1)];
+          if (ca1 === ca2) continue;
+          const cb1 = cy - ca1 * cx;
+          const cb2 = cy - ca2 * cx;
+          if (cb1 >= -5 && cb1 <= 5 && cb2 >= -5 && cb2 <= 5) {
+            xi = cx; yi = cy; a1 = ca1; a2 = ca2; b1 = cb1; b2 = cb2;
+            break;
+          }
+        }
+
+        const eq1 = fmtEq(a1, b1, "d₁");
+        const eq2 = fmtEq(a2, b2, "d₂");
+        const customProb = {
+          id: Date.now(),
+          label: "🎲 Câu ngẫu nhiên",
+          stem: `Tìm tọa độ giao điểm I của ${eq1} và ${eq2}. (Nhập theo dạng x; y)`,
+          type: "pair",
+          expectedPair: [xi, yi],
+          apply: { a1, b1, a2, b2, showD2: true },
+          hints: [
+            "Lập phương trình hoành độ giao điểm bằng cách cho hai vế phải bằng nhau.",
+            `Phương trình: ${fmtEq(a1, b1).replace("y = ", "")} = ${fmtEq(a2, b2).replace("y = ", "")}.`,
+            `Giải được x = ${fmtNum(xi)}, thay lại vào d₁ để tìm y. Nhập dạng: ${xi}; ${yi}`
+          ],
+          solutionHtml:
+            `• Phương trình hoành độ giao điểm: <code>${fmtEq(a1, b1).replace("y = ", "")} = ${fmtEq(a2, b2).replace("y = ", "")}</code>.<br/>` +
+            `• Suy ra <code>${fmtNum(a1 - a2)}x = ${fmtNum(b2 - b1)} ⇔ x = ${fmtNum(xi)}</code>.<br/>` +
+            `• Thay <code>x = ${fmtNum(xi)}</code> vào <code>d₁</code>: <code>y = ${fmtNum(a1)}·(${fmtNum(xi)}) ${b1 >= 0 ? "+ " + fmtNum(b1) : "− " + fmtNum(Math.abs(b1))} = ${fmtNum(yi)}</code>.<br/>` +
+            `• Kết luận: <strong>I(${fmtNum(xi)}; ${fmtNum(yi)})</strong>.`
+        };
+
+        // Thay thế hoặc thêm tab ngẫu nhiên ở cuối
+        if (problems.length > BASE_PROBLEMS.length) problems[problems.length - 1] = customProb;
+        else problems.push(customProb);
+        selectProblem(problems.length - 1);
+      }
+
+      function renderTabs() {
+        const bar = document.getElementById("prob-tabs");
+        bar.innerHTML = "";
+        problems.forEach((p, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn btn-sm" + (idx === state.probIndex ? " active" : "");
+          b.textContent = p.label;
+          b.addEventListener("click", () => selectProblem(idx));
+          bar.appendChild(b);
+        });
+      }
+
+      function selectProblem(idx) {
+        state.probIndex = idx;
+        state.hintStep = 0;
+        state.attempted = false;
+        state.solUnlocked = state.teacherMode;
+        const p = problems[idx];
+        document.getElementById("prob-stem").textContent = p.stem;
+        document.getElementById("ans-input").value = "";
+        document.getElementById("ans-input").placeholder = p.type === "pair"
+          ? "Nhập tọa độ dạng: 2; 3 hoặc (2, 3)"
+          : "Nhập số (ví dụ: 2 hoặc 3/2 hoặc 1,5)";
+        const fb = document.getElementById("feedback");
+        fb.className = "feedback";
+        fb.textContent = "";
+        document.getElementById("hint-box").innerHTML = "";
+        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (0/${p.hints.length})`;
+        document.getElementById("sol-content").innerHTML = p.solutionHtml;
+        syncSolutionLockUI();
+        renderTabs();
+      }
+
+      function syncSolutionLockUI() {
+        const locked = document.getElementById("sol-locked");
+        const content = document.getElementById("sol-content");
+        const btn = document.getElementById("btn-toggle-sol");
+        const lockTop = document.getElementById("btn-lock-sol");
+
+        if (state.solUnlocked) {
+          locked.style.display = "none";
+          content.classList.add("open");
+          btn.innerHTML = '🔒 Ẩn lời giải (<span class="kbd">G</span>)';
+        } else {
+          locked.style.display = "block";
+          content.classList.remove("open");
+          btn.innerHTML = '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        }
+
+        lockTop.innerHTML = state.teacherMode
+          ? '🔓 Đang mở GV (<span class="kbd">G</span>)'
+          : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        lockTop.classList.toggle("active", state.teacherMode);
+      }
+
+      function parseNum(raw) {
+        let s = String(raw || "").trim().replace(/−/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
+        if (!s) return NaN;
+        if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(s)) {
+          const [num, den] = s.split("/").map(Number);
+          return den === 0 ? NaN : num / den;
+        }
+        if (/^[+-]?\d+(\.\d+)?$/.test(s)) return Number(s);
+        return NaN;
+      }
+
+      function checkAnswer() {
+        const p = problems[state.probIndex];
+        const raw = document.getElementById("ans-input").value.trim();
+        const fb = document.getElementById("feedback");
+        if (!raw) {
+          fb.className = "feedback bad";
+          fb.textContent = "Bạn hãy nhập đáp số trước khi bấm kiểm tra nhé!";
+          return;
+        }
+
+        state.attempted = true;
+        let ok = false;
+
+        if (p.type === "pair") {
+          const cleaned = raw.replace(/[()]/g, "").trim();
+          const sep = cleaned.includes(";") ? ";" : ",";
+          const parts = cleaned.split(sep).map((s) => parseNum(s));
+          if (parts.length === 2 && isFinite(parts[0]) && isFinite(parts[1])) {
+            ok = Math.abs(parts[0] - p.expectedPair[0]) < 1e-2 && Math.abs(parts[1] - p.expectedPair[1]) < 1e-2;
+          }
+        } else {
+          const val = parseNum(raw);
+          if (isFinite(val)) ok = Math.abs(val - p.expectedNum) < 1e-2;
+        }
+
+        if (ok) {
+          fb.className = "feedback ok";
+          fb.textContent = "🎉 Chính xác! Bạn đã làm rất tốt. Lời giải chi tiết đã được mở để bạn đối chiếu.";
+          state.solUnlocked = true;
+        } else {
+          fb.className = "feedback bad";
+          fb.textContent = "❌ Chưa đúng rồi! Hãy bấm 'Xem gợi ý' để soát từng bước, hoặc xem lời giải bên dưới.";
+          state.solUnlocked = true; // Đã thử trả lời -> cho phép mở đối chiếu
+        }
+        syncSolutionLockUI();
+      }
+
+      function showNextHint() {
+        const p = problems[state.probIndex];
+        if (state.hintStep >= p.hints.length) return;
+        const box = document.getElementById("hint-box");
+        const item = document.createElement("div");
+        item.className = "hint-item";
+        item.innerHTML = `<strong>Gợi ý ${state.hintStep + 1}/${p.hints.length}:</strong> ${p.hints[state.hintStep]}`;
+        box.appendChild(item);
+        state.hintStep++;
+        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${state.hintStep}/${p.hints.length})`;
+      }
+
+      // 4 ý Đúng / Sai động bám theo thanh trượt hiện tại
+      function buildTFStatements() {
+        const a1 = state.a1, b1 = state.b1, a2 = state.a2, b2 = state.b2;
+        const isD1Linear = Math.abs(a1) > 1e-9;
+        const isInc = a1 > 0;
+        const isParallel = state.showD2 && Math.abs(a1 - a2) < 1e-9 && Math.abs(b1 - b2) > 1e-9;
+        const isCut = state.showD2 && Math.abs(a1 - a2) > 1e-9;
+        const isAcute = a1 > 0;
+        const b1Pos = b1 >= 0;
+
+        return [
+          {
+            id: "a",
+            text: `a) Đường thẳng d₁ biểu diễn một hàm số bậc nhất đồng biến trên ℝ.`,
+            truth: isD1Linear && isInc,
+            explain: !isD1Linear
+              ? "Vì a₁ = 0 nên đây không phải hàm số bậc nhất đồng biến."
+              : (isInc ? `Đúng vì a₁ = ${fmtNum(a1)} > 0.` : `Sai vì a₁ = ${fmtNum(a1)} < 0 nên hàm số nghịch biến.`)
+          },
+          {
+            id: "b",
+            text: `b) Góc tạo bởi d₁ và tia Ox là góc nhọn.`,
+            truth: isD1Linear && isAcute,
+            explain: !isD1Linear
+              ? "Khi a₁ = 0, d₁ song song hoặc trùng Ox (không phải góc nhọn)."
+              : (isAcute ? `Đúng vì hệ số góc a₁ = ${fmtNum(a1)} > 0.` : `Sai vì a₁ = ${fmtNum(a1)} < 0 nên góc với tia Ox là góc tù.`)
+          },
+          {
+            id: "c",
+            text: `c) Điểm cắt trục tung Oy của d₁ có tung độ không âm (y ≥ 0).`,
+            truth: b1Pos,
+            explain: `Tung độ gốc là b₁ = ${fmtNum(b1)}, nên B₁(0; ${fmtNum(b1)}) có tung độ ${b1Pos ? "không âm" : "âm"}.`
+          },
+          {
+            id: "d",
+            text: state.showD2
+              ? `d) Hai đường thẳng d₁ và d₂ cắt nhau tại đúng một điểm duy nhất.`
+              : `d) Hiện tại điểm B₁(0; ${fmtNum(b1)}) luôn thuộc đồ thị d₁.`,
+            truth: state.showD2 ? isCut : true,
+            explain: state.showD2
+              ? (isCut
+                ? `Đúng vì a₁ = ${fmtNum(a1)} ≠ ${fmtNum(a2)} = a₂.`
+                : (isParallel ? "Sai vì a₁ = a₂ và b₁ ≠ b₂ nên hai đường thẳng song song." : "Sai vì a₁ = a₂ và b₁ = b₂ nên hai đường thẳng trùng nhau (vô số điểm chung)."))
+              : `Thay x = 0 vào d₁ được y = ${fmtNum(b1)}, nên B₁ luôn nằm trên d₁.`
+          }
+        ];
+      }
+
+      function renderTF() {
+        const list = document.getElementById("tf-list");
+        const stmts = buildTFStatements();
+        list.innerHTML = "";
+        let answered = 0, correct = 0;
+
+        stmts.forEach((st) => {
+          const picked = state.tfAnswers[st.id];
+          const row = document.createElement("div");
+          row.className = "tf-item";
+          if (picked !== undefined) {
+            answered++;
+            const isOk = picked === st.truth;
+            if (isOk) correct++;
+            row.classList.add(isOk ? "right" : "wrong");
+          }
+
+          const t = document.createElement("div");
+          t.className = "tf-text";
+          t.textContent = st.text;
+
+          const btns = document.createElement("div");
+          btns.className = "tf-btns";
+          [
+            { label: "Đúng", val: true },
+            { label: "Sai", val: false }
+          ].forEach((opt) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-sm" + (picked === opt.val ? " active" : "");
+            b.textContent = opt.label;
+            b.addEventListener("click", () => {
+              state.tfAnswers[st.id] = opt.val;
+              renderTF();
+            });
+            btns.appendChild(b);
+          });
+
+          const exp = document.createElement("div");
+          exp.className = "tf-explain";
+          exp.textContent = picked !== undefined
+            ? `${picked === st.truth ? "✔ Chính xác:" : "✘ Chưa đúng:"} ${st.explain}`
+            : "";
+
+          row.appendChild(t);
+          row.appendChild(btns);
+          row.appendChild(exp);
+          list.appendChild(row);
+        });
+
+        document.getElementById("tf-score").textContent = answered > 0
+          ? `Kết quả nhanh: đúng ${correct}/${answered} ý (đã trả lời ${answered}/4).`
+          : "";
+      }
+
+      // Gắn sự kiện thanh trượt & nút
+      const bindSlider = (id, key, resetTF = true) => {
+        const elSlider = document.getElementById(id);
+        elSlider.addEventListener("input", () => {
+          state[key] = parseFloat(elSlider.value);
+          if (resetTF) state.tfAnswers = {};
+          updateUI();
+        });
+      };
+      bindSlider("sl-a1", "a1");
+      bindSlider("sl-b1", "b1");
+      bindSlider("sl-a2", "a2");
+      bindSlider("sl-b2", "b2");
+
+      function syncSlidersFromState() {
+        document.getElementById("sl-a1").value = state.a1;
+        document.getElementById("sl-b1").value = state.b1;
+        document.getElementById("sl-a2").value = state.a2;
+        document.getElementById("sl-b2").value = state.b2;
+        document.getElementById("chk-show-d2").checked = state.showD2;
+      }
+
+      document.getElementById("chk-show-d2").addEventListener("change", (e) => {
+        state.showD2 = e.target.checked;
+        state.tfAnswers = {};
+        updateUI();
+      });
+      document.getElementById("chk-hide-info").addEventListener("change", (e) => {
+        state.hideInfo = e.target.checked;
+        updateUI();
+      });
+      document.getElementById("chk-slope-tri").addEventListener("change", (e) => {
+        state.showSlopeTri = e.target.checked;
+        renderGraph();
+      });
+      document.getElementById("chk-angle").addEventListener("change", (e) => {
+        state.showAngle = e.target.checked;
+        renderGraph();
+      });
+      document.getElementById("chk-intercepts").addEventListener("change", (e) => {
+        state.showIntercepts = e.target.checked;
+        renderGraph();
+      });
+      document.getElementById("chk-grid").addEventListener("change", (e) => {
+        state.showGrid = e.target.checked;
+        renderGraph();
+      });
+
+      const presets = {
+        intersect: { a1: 2, b1: -1, a2: -1, b2: 5, showD2: true },
+        parallel: { a1: 1.5, b1: 2, a2: 1.5, b2: -2, showD2: true },
+        coincident: { a1: -1, b1: 2, a2: -1, b2: 2, showD2: true },
+        perp: { a1: 2, b1: 0, a2: -0.5, b2: 2.5, showD2: true }
+      };
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          Object.assign(state, presets[btn.dataset.preset]);
+          state.tfAnswers = {};
+          syncSlidersFromState();
+          updateUI();
+        });
+      });
+
+      document.getElementById("btn-random").addEventListener("click", () => {
+        const vals = [-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3];
+        const bVals = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        state.a1 = pick(vals);
+        state.b1 = pick(bVals);
+        state.a2 = pick(vals);
+        state.b2 = pick(bVals);
+        state.showD2 = true;
+        state.tfAnswers = {};
+        syncSlidersFromState();
+        updateUI();
+      });
+
+      document.getElementById("btn-apply-graph").addEventListener("click", () => {
+        const p = problems[state.probIndex];
+        Object.assign(state, p.apply);
+        state.tfAnswers = {};
+        syncSlidersFromState();
+        updateUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("btn-check").addEventListener("click", checkAnswer);
+      document.getElementById("ans-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+      document.getElementById("btn-hint").addEventListener("click", showNextHint);
+      document.getElementById("btn-new-rand").addEventListener("click", generateRandomProblem);
+      document.getElementById("btn-tf-reset").addEventListener("click", () => {
+        state.tfAnswers = {};
+        renderTF();
+      });
+
+      const toggleSolution = () => {
+        state.teacherMode = !state.teacherMode;
+        state.solUnlocked = state.teacherMode || state.attempted;
+        syncSolutionLockUI();
+      };
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => {
+        state.solUnlocked = !state.solUnlocked;
+        if (state.solUnlocked) state.teacherMode = true;
+        else state.teacherMode = false;
+        syncSolutionLockUI();
+      });
+      document.getElementById("btn-lock-sol").addEventListener("click", toggleSolution);
+
+      // Chế độ Sáng / Tối & Máy chiếu
+      const btnTheme = document.getElementById("btn-theme");
+      const applyTheme = (theme) => {
+        document.documentElement.setAttribute("data-theme", theme);
+        btnTheme.textContent = theme === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", theme); } catch (e) {}
+        renderGraph();
+      };
+      btnTheme.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        applyTheme(cur);
+      });
+
+      const btnProj = document.getElementById("btn-projector");
+      const toggleProjector = () => {
+        document.documentElement.classList.toggle("projector");
+        btnProj.classList.toggle("active", document.documentElement.classList.contains("projector"));
+        renderGraph();
+      };
+      btnProj.addEventListener("click", toggleProjector);
+
+      // Phím tắt P (Máy chiếu), G (Khóa GV) — bỏ qua khi đang gõ vào ô nhập
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        const k = e.key.toLowerCase();
+        if (k === "p") toggleProjector();
+        if (k === "g") toggleSolution();
+      });
+
+      try {
+        const saved = localStorage.getItem("hltt_theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (e) {}
+
+      // Khởi tạo
+      selectProblem(0);
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

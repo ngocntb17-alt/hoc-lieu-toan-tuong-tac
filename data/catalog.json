@@ -416,6 +416,15 @@
       "path": "lessons/lop-12/12_HH_MP_C5_VD_06.html"
     },
     {
+      "id": "12_HH_MP_C5_VDC_07",
+      "title": "12_C5_VDC_07 PRO v3 — Mặt cầu ngoại tiếp hình chóp S.ABCD (Oxyz Toán 12 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 12,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-12/12_HH_MP_C5_VDC_07.html"
+    },
+    {
       "id": "12_HH_MP_C5_VDC_20",
       "title": "12_C5_VDC_20 PRO v3 — Trạm phát sóng Oxyz phủ 3 điểm thu (HSG QG 2026) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,
@@ -423,6 +432,16 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-12/12_HH_MP_C5_VDC_20.html"
+    },
+    {
+      "id": "12_GT_MP_MoPhongKhaoSatHamSoBacBaVaThamSoM",
+      "title": "Mô phỏng khảo sát hàm số bậc ba và tham số m",
+      "grade": 12,
+      "topic": "GT",
+      "type": "MP",
+      "description": "Khám phá trực quan cực trị, tính đơn điệu hàm bậc ba và tìm tham số m trên đồ thị SVG động chuẩn GDPT 2018.",
+      "path": "lessons/lop-12/12_GT_MP_MoPhongKhaoSatHamSoBacBaVaThamSoM.html",
+      "level": "Cơ bản - Vận dụng"
     },
     {
       "id": "12_XS_MP_SoDoCayBayes",

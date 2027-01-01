@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hệ hai phương trình bậc nhất hai ẩn | Học liệu Toán Tương tác</title>
+    <meta name="description" content="Khám phá mối liên hệ giữa hình học và đại số trong hệ phương trình bậc nhất hai ẩn qua đồ thị tương tác." />
+    <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+    <link rel="stylesheet" href="../../shared/core.css" />
+    <style>
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media (max-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .control-row input[type="range"] {
+            flex-grow: 1;
+        }
+        .value-badge {
+            min-width: 45px;
+            text-align: center;
+            padding: 3px 8px;
+            background: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .eq-display {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+            padding: 10px;
+            background: var(--bg-body);
+            border-left: 4px solid var(--primary);
+            margin-bottom: 15px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            color: var(--text-main);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-top: 10px;
+        }
+        .status-cut { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-parallel { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .status-same { background-color: #cce5ff; color: #004085; border: 1px solid #b8daff; }
+
+        svg {
+            width: 100%;
+            height: 320px;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+        }
+        .hint-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg-surface);
+            border: 1px dashed var(--primary);
+            border-radius: var(--radius);
+            display: none;
+            color: var(--text-main);
+        }
+        .quiz-section {
+            margin-top: 20px;
+        }
+        .quiz-box {
+            background: var(--bg-body);
+            padding: 15px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .feedback {
+            margin-top: 8px;
+            font-weight: bold;
+        }
+        .correct { color: #28a745; }
+        .incorrect { color: #dc3545; }
+        
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header id="lesson-header"></header>
+
+        <section class="card">
+            <h2>Mục tiêu bài học</h2>
+            <p>Khảo sát hình học tập nghiệm của hệ hai phương trình bậc nhất hai ẩn thông qua vị trí tương đối của hai đường thẳng trên mặt phẳng tọa độ (Cắt nhau, Song song, Trùng nhau).</p>
+        </section>
+
+        <div class="grid-layout">
+            <!-- Cột trái: Điều khiển hệ số và Đồ thị -->
+            <div class="card">
+                <h3>1. Trực quan hóa Hệ phương trình</h3>
+                <div class="eq-display" id="system-display">
+                    (D₁): $a_1x + b_1y = c_1$<br>
+                    (D₂): $a_2x + b_2y = c_2$
+                </div>
+
+                <div class="control-group">
+                    <label>Phương trình (1): <span id="eq1-text">1x + 1y = 4</span></label>
+                    <div class="control-row">
+                        <span>$a_1$:</span> <input type="range" id="a1" min="-5" max="5" step="1" value="1"> <span class="value-badge" id="val-a1">1</span>
+                        <span>$b_1$:</span> <input type="range" id="b1" min="-5" max="5" step="1" value="1"> <span class="value-badge" id="val-b1">1</span>
+                        <span>$c_1$:</span> <input type="range" id="c1" min="-10" max="10" step="1" value="4"> <span class="value-badge" id="val-c1">4</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>Phương trình (2): <span id="eq2-text">1x - 1y = 0</span></label>
+                    <div class="control-row">
+                        <span>$a_2$:</span> <input type="range" id="a2" min="-5" max="5" step="1" value="1"> <span class="value-badge" id="val-a2">1</span>
+                        <span>$b_2$:</span> <input type="range" id="b2" min="-5" max="5" step="1" value="-1"> <span class="value-badge" id="val-b2">-1</span>
+                        <span>$c_2$:</span> <input type="range" id="c2" min="-10" max="10" step="1" value="0"> <span class="value-badge" id="val-c2">0</span>
+                    </div>
+                </div>
+
+                <div style="text-align: center;">
+                    <div id="position-status" class="status-badge status-cut">Hai đường thẳng cắt nhau</div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Đồ thị minh họa -->
+            <div class="card">
+                <h3>2. Mặt phẳng tọa độ Oxy</h3>
+                <svg id="coord-plane" viewBox="-10 -10 20 20">
+                    <!-- Trục tọa độ và lưới sẽ được vẽ bằng JS -->
+                </svg>
+                <div style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted); text-align: center;">
+                    <span style="color: #e74c3c; font-weight: bold;">■</span> Đường (D₁) &nbsp;&nbsp;&nbsp;
+                    <span style="color: #3498db; font-weight: bold;">■</span> Đường (D₂) &nbsp;&nbsp;&nbsp;
+                    <span style="color: #27ae60; font-weight: bold;">●</span> Nghiệm hệ (nếu có)
+                </div>
+            </div>
+        </div>
+
+        <!-- Phần Luyện tập Tự kiểm tra -->
+        <section class="card quiz-section">
+            <h3>3. Luyện tập & Tự kiểm tra</h3>
+            <p>Cho hệ phương trình sau, hãy giải và điền nghiệm $(x; y)$ hoặc nhận định số nghiệm:</p>
+            
+            <div class="quiz-box">
+                <div class="eq-display" id="quiz-eq">
+                    $\begin{cases} 2x + y = 5 \\ x - y = 1 \end{cases}$
+                </div>
+                <div class="flex-row" style="flex-wrap: wrap;">
+                    <div>
+                        <label for="ans-x">Nhập $x$:</label>
+                        <input type="number" id="ans-x" class="btn" style="width: 80px; background: var(--bg-surface); color: var(--text-main);" placeholder="x">
+                    </div>
+                    <div>
+                        <label for="ans-y">Nhập $y$:</label>
+                        <input type="number" id="ans-y" class="btn" style="width: 80px; background: var(--bg-surface); color: var(--text-main);" placeholder="y">
+                    </div>
+                    <div style="align-self: flex-end;">
+                        <button class="btn btn-primary" id="btn-check-quiz">Kiểm tra kết quả</button>
+                        <button class="btn" id="btn-new-quiz">Đổi bài khác</button>
+                    </div>
+                </div>
+                <div id="quiz-feedback" class="feedback"></div>
+            </div>
+        </section>
+
+        <!-- Gợi ý 3 tầng -->
+        <section class="card">
+            <h3>Hỗ trợ giải toán</h3>
+            <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+            <div id="hint-box" class="hint-box"></div>
+        </section>
+    </div>
+
+    <script src="../../shared/core.js"></script>
+    <script>
+        window.addEventListener("load", () => { 
+            HLTT.initLessonHeader("Hệ hai phương trình bậc nhất hai ẩn", "../../index.html"); 
+        });
+
+        // 3 tầng gợi ý theo chuẩn GDPT 2018
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+            "Tầng 1: Quan sát vị trí tương đối của hai đường thẳng (D₁) và (D₂): Cắt nhau (1 nghiệm duy nhất), Song song (vô nghiệm), Trùng nhau (vô số nghiệm).",
+            "Tầng 2: Để tìm nghiệm bằng đại số, có thể dùng phương pháp cộng đại số (cộng/trừ vế với vế) hoặc phương pháp thế (rút ẩn này theo ẩn kia).",
+            "Tầng 3: Kiểm tra các hệ số: Nếu $a_1/a_2 \neq b_1/b_2$ thì cắt nhau. Nếu $a_1/a_2 = b_1/b_2 \neq c_1/c_2$ thì song song. Nếu các tỉ số bằng nhau thì trùng nhau."
+        ]);
+
+        // Logic tương tác đồ thị và hệ phương trình
+        const a1Input = document.getElementById('a1');
+        const b1Input = document.getElementById('b1');
+        const c1Input = document.getElementById('c1');
+        const a2Input = document.getElementById('a2');
+        const b2Input = document.getElementById('b2');
+        const c2Input = document.getElementById('c2');
+
+        function updateAll() {
+            let a1 = parseFloat(a1Input.value);
+            let b1 = parseFloat(b1Input.value);
+            let c1 = parseFloat(c1Input.value);
+            let a2 = parseFloat(a2Input.value);
+            let b2 = parseFloat(b2Input.value);
+            let c2 = parseFloat(c2Input.value);
+
+            // Cập nhật giá trị hiển thị badge
+            document.getElementById('val-a1').innerText = a1;
+            document.getElementById('val-b1').innerText = b1;
+            document.getElementById('val-c1').innerText = c1;
+            document.getElementById('val-a2').innerText = a2;
+            document.getElementById('val-b2').innerText = b2;
+            document.getElementById('val-c2').innerText = c2;
+
+            // Hiển thị phương trình
+            document.getElementById('eq1-text').innerText = `${a1}x + (${b1})y = ${c1}`;
+            document.getElementById('eq2-text').innerText = `${a2}x + (${b2})y = ${c2}`;
+
+            document.getElementById('system-display').innerHTML = `
+                (D₁): ${a1}x ${b1 >= 0 ? '+' : ''} ${b1}y = ${c1}<br>
+                (D₂): ${a2}x ${b2 >= 0 ? '+' : ''} ${b2}y = ${c2}
+            `;
+
+            // Xác định vị trí tương đối
+            // Tính định thức D = a1*b2 - a2*b1
+            // Dx = c1*b2 - c2*b1, Dy = a1*c2 - a2*c1
+            let D = a1 * b2 - a2 * b1;
+            let Dx = c1 * b2 - c2 * b1;
+            let Dy = a1 * c2 - a2 * c1;
+
+            const statusEl = document.getElementById('position-status');
+            if (a1 === 0 && b1 === 0) {
+                statusEl.className = "status-badge status-parallel";
+                statusEl.innerText = "Phương trình (1) không hợp lệ (a=0, b=0)";
+            } else if (a2 === 0 && b2 === 0) {
+                statusEl.className = "status-badge status-parallel";
+                statusEl.innerText = "Phương trình (2) không hợp lệ (a=0, b=0)";
+            } else if (D !== 0) {
+                statusEl.className = "status-badge status-cut";
+                let x = (Dx / D).toFixed(2);
+                let y = (Dy / D).toFixed(2);
+                statusEl.innerText = `Hai đường thẳng cắt nhau tại nghiệm duy nhất (${x}; ${y})`;
+            } else {
+                if (Dx === 0 && Dy === 0) {
+                    statusEl.className = "status-badge status-same";
+                    statusEl.innerText = "Hai đường thẳng trùng nhau (Hệ có vô số nghiệm)";
+                } else {
+                    statusEl.className = "status-badge status-parallel";
+                    statusEl.innerText = "Hai đường thẳng song song (Hệ vô nghiệm)";
+                }
+            }
+
+            drawGraph(a1, b1, c1, a2, b2, c2, D, Dx, Dy);
+        }
+
+        function drawGraph(a1, b1, c1, a2, b2, c2, D, Dx, Dy) {
+            const svg = document.getElementById('coord-plane');
+            let svgContent = `
+                <!-- Lưới tọa độ -->
+                <g stroke="var(--border-color)" stroke-width="0.1">
+            `;
+            for(let i = -10; i <= 10; i++) {
+                svgContent += `<line x1="${i}" y1="-10" x2="${i}" y2="10"/>`;
+                svgContent += `<line x1="-10" y1="${i}" x2="10" y2="${i}"/>`;
+            }
+            svgContent += `
+                </g>
+                <!-- Trục tọa độ -->
+                <line x1="-10" y1="0" x2="10" y2="0" stroke="var(--text-muted)" stroke-width="0.3" marker-end="url(#arrow)"/>
+                <line x1="0" y1="-10" x2="0" y2="10" stroke="var(--text-muted)" stroke-width="0.3" marker-end="url(#arrow)"/>
+            `;
+
+            // Vẽ đường thẳng (D1): a1*x + b1*y = c1 => y = (c1 - a1*x)/b1 hoặc x = c1/a1
+            svgContent += getLineSvg(a1, b1, c1, "#e74c3c");
+            svgContent += getLineSvg(a2, b2, c2, "#3498db");
+
+            // Vẽ điểm giao nếu có nghiệm duy nhất
+            if (D !== 0) {
+                let xVal = Dx / D;
+                let yVal = Dy / D;
+                if (xVal >= -10 && xVal <= 10 && yVal >= -10 && yVal <= 10) {
+                    // Chuyển hệ tọa độ Toán (lật trục y vì SVG tính y từ trên xuống)
+                    svgContent += `<circle cx="${xVal}" cy="${-yVal}" r="0.4" fill="#27ae60"/>`;
+                }
+            }
+
+            svg.innerHTML = svgContent;
+        }
+
+        function getLineSvg(a, b, c, color) {
+            // Tìm 2 điểm để vẽ đường thẳng trong khoảng [-10, 10]
+            let points = [];
+            if (b !== 0) {
+                let x1 = -10;
+                let y1 = (c - a * x1) / b;
+                points.push({x: x1, y: y1});
+                let x2 = 10;
+                let y2 = (c - a * x2) / b;
+                points.push({x: x2, y: y2});
+            } else if (a !== 0) {
+                let x1 = c / a;
+                points.push({x: x1, y: -10});
+                points.push({x: x1, y: 10});
+            } else {
+                return "";
+            }
+            // SVG lật trục y: y_svg = -y_toan
+            return `<line x1="${points[0].x}" y1="${-points[0].y}" x2="${points[1].x}" y2="${-points[1].y}" stroke="${color}" stroke-width="0.4" />`;
+        }
+
+        [a1Input, b1Input, c1Input, a2Input, b2Input, c2Input].forEach(input => {
+            input.addEventListener('input', updateAll);
+        });
+
+        // Khởi chạy lần đầu
+        updateAll();
+
+        // --- Logic phần Luyện tập ---
+        const quizList = [
+            { a1: 1, b1: 1, c1: 3, a2: 1, b2: -1, c2: 1, ansX: 2, ansY: 1, text: "\\begin{cases} x + y = 3 \\\\ x - y = 1 \\end{cases}" },
+            { a1: 2, b1: 1, c1: 5, a2: 1, b2: 1, c2: 3, ansX: 2, ansY: 1, text: "\\begin{cases} 2x + y = 5 \\\\ x + y = 3 \\end{cases}" },
+            { a1: 3, b1: -1, c1: 1, a2: 1, b2: 1, c2: 3, ansX: 1, ansY: 2, text: "\\begin{cases} 3x - y = 1 \\\\ x + y = 3 \\end{cases}" },
+            { a1: 1, b1: 2, c1: 5, a2: 2, b2: -1, c2: 0, ansX: 1, ansY: 2, text: "\\begin{cases} x + 2y = 5 \\\\ 2x - y = 0 \\end{cases}" }
+        ];
+
+        let currentQuizIndex = 0;
+
+        function loadNewQuiz() {
+            currentQuizIndex = Math.floor(Math.random() * quizList.length);
+            let q = quizList[currentQuizIndex];
+            document.getElementById('quiz-eq').innerHTML = `$\\begin{cases} ${q.a1===1?'':q.a1}x ${q.b1>=0?'+':'-'} ${Math.abs(q.b1)}y = ${q.c1} \\\\ ${q.a2===1?'':q.a2}x ${q.b2>=0?'+':'-'} ${Math.abs(q.b2)}y = ${q.c2} \\end{cases}$`;
+            document.getElementById('ans-x').value = '';
+            document.getElementById('ans-y').value = '';
+            document.getElementById('quiz-feedback').innerHTML = '';
+        }
+
+        document.getElementById('btn-new-quiz').addEventListener('click', loadNewQuiz);
+
+        document.getElementById('btn-check-quiz').addEventListener('click', () => {
+            let q = quizList[currentQuizIndex];
+            let userX = parseFloat(document.getElementById('ans-x').value);
+            let userY = parseFloat(document.getElementById('ans-y').value);
+            let fb = document.getElementById('quiz-feedback');
+
+            if (isNaN(userX) || isNaN(userY)) {
+                fb.innerHTML = `<span class="incorrect">Vui lòng nhập đầy đủ giá trị x và y!</span>`;
+                return;
+            }
+
+            if (Math.abs(userX - q.ansX) < 1e-3 && Math.abs(userY - q.ansY) < 1e-3) {
+                fb.innerHTML = `<span class="correct">Chính xác! Nghiệm của hệ là ($x = ${q.ansX}; y = ${q.ansY}$). Rất giỏi!</span>`;
+            } else {
+                fb.innerHTML = `<span class="incorrect">Chưa đúng. Hãy thử tính toán lại hoặc dùng gợi ý.</span>`;
+            }
+        });
+    </script>
+</body>
+</html>

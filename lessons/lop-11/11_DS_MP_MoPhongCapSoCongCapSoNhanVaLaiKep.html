@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng cấp số cộng, cấp số nhân và lãi kép | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Mô phỏng động bài toán gửi tiết kiệm và lãi kép theo cấp số cộng, cấp số nhân với biểu đồ cột trực quan cho Toán 11." />
+  <meta name="hltt-level" content="Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --c-principal: #64748b;
+      --c-simple: #0284c7;
+      --c-simple-soft: rgba(2, 132, 199, 0.14);
+      --c-compound: #d97706;
+      --c-compound-soft: rgba(217, 119, 6, 0.14);
+      --c-ok: #059669;
+      --c-ok-soft: rgba(5, 150, 105, 0.14);
+      --c-err: #dc2626;
+      --c-err-soft: rgba(220, 38, 38, 0.12);
+    }
+
+    .sim-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .card-title {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.25rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-body);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: calc(var(--radius) - 3px);
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .unit-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .unit-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      padding: 0.32rem 0.65rem;
+      border-radius: calc(var(--radius) - 3px);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .unit-btn.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .scenario-desc {
+      margin: 0;
+      padding: 0.7rem 0.9rem;
+      border-left: 4px solid var(--primary);
+      background: var(--bg-body);
+      border-radius: 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .controls-layout {
+      display: grid;
+      grid-template-columns: minmax(270px, 340px) 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .control-item {
+      margin-bottom: 1rem;
+    }
+
+    .control-item:last-of-type {
+      margin-bottom: 0.75rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-value {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .btn-row .btn {
+      flex: 1 1 auto;
+      font-size: 0.88rem;
+      padding: 0.52rem 0.75rem;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-line input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .insight-badge {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--c-compound-soft);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: var(--text-main);
+      font-size: 0.87rem;
+      line-height: 1.48;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .kpi-card {
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--bg-body);
+      padding: 0.72rem 0.82rem;
+      min-width: 0;
+    }
+
+    .kpi-card.simple {
+      border-top: 3px solid var(--c-simple);
+    }
+
+    .kpi-card.compound {
+      border-top: 3px solid var(--c-compound);
+    }
+
+    .kpi-card.diff {
+      border-top: 3px solid var(--c-ok);
+    }
+
+    .kpi-card.principal {
+      border-top: 3px solid var(--c-principal);
+    }
+
+    .kpi-label {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-num {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.22rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .masked {
+      letter-spacing: 0.08em;
+      color: var(--text-muted) !important;
+      font-style: italic;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--bg-body);
+      padding: 0.45rem;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bar-group-hit {
+      cursor: pointer;
+    }
+
+    .bar-highlight {
+      fill: var(--primary);
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .bar-group-hit:hover .bar-highlight,
+    .bar-group-hit.active .bar-highlight,
+    .bar-group-hit:focus .bar-highlight {
+      opacity: 0.09;
+    }
+
+    .inspect-strip {
+      margin-top: 0.6rem;
+      padding: 0.58rem 0.85rem;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px dashed var(--border-color);
+      background: var(--bg-body);
+      font-size: 0.88rem;
+      color: var(--text-main);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.2rem;
+      align-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-box label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .field-box input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) - 3px);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-box input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      border-color: var(--primary);
+    }
+
+    .feedback-box {
+      margin-top: 0.8rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid var(--border-color);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--c-ok-soft);
+      border-color: rgba(5, 150, 105, 0.45);
+      color: var(--text-main);
+    }
+
+    .feedback-box.warn {
+      background: var(--c-err-soft);
+      border-color: rgba(220, 38, 38, 0.4);
+      color: var(--text-main);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .formula-box {
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) - 2px);
+      padding: 0.85rem 0.95rem;
+      background: var(--bg-body);
+      font-size: 0.93rem;
+      line-height: 1.65;
+    }
+
+    .formula-box.simple {
+      border-left: 4px solid var(--c-simple);
+    }
+
+    .formula-box.compound {
+      border-left: 4px solid var(--c-compound);
+    }
+
+    .formula-line {
+      font-size: 1.02rem;
+      margin: 0.4rem 0;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: nowrap;
+      padding: 0.25rem 0;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.9em;
+      line-height: 1.1;
+      margin: 0 0.16em;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.4px solid currentColor;
+      padding: 0 0.22em 0.12em;
+    }
+
+    .frac > span:last-child {
+      padding: 0.12em 0.22em 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) - 2px);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 0.52rem 0.7rem;
+      border-bottom: 1px solid var(--border-color);
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    thead th {
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+      font-weight: 700;
+      background: rgba(37, 99, 235, 0.06);
+    }
+
+    .hint-area {
+      margin-top: 0.85rem;
+      border-top: 1px dashed var(--border-color);
+      padding-top: 0.85rem;
+    }
+
+    .hidden-notice {
+      padding: 0.95rem 1rem;
+      border-radius: calc(var(--radius) - 2px);
+      background: var(--bg-body);
+      border: 1px dashed var(--border-color);
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.94rem;
+    }
+
+    .math-i {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    .text-simple { color: var(--c-simple); font-weight: 700; }
+    .text-compound { color: var(--c-compound); font-weight: 700; }
+    .text-ok { color: var(--c-ok); font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .controls-layout {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .practice-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 0.95rem;
+      }
+      .kpi-num {
+        font-size: 1.08rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="sim-grid">
+
+      <!-- 1. Bối cảnh và chọn chế độ bài toán -->
+      <section class="card" aria-label="Bối cảnh bài toán">
+        <div class="scenario-bar">
+          <div class="tab-group" role="tablist" aria-label="Chọn hình thức gửi tiết kiệm">
+            <button type="button" class="tab-btn active" id="tab-lump" role="tab" aria-selected="true">
+              1. Gửi một lần ban đầu
+            </button>
+            <button type="button" class="tab-btn" id="tab-annuity" role="tab" aria-selected="false">
+              2. Gửi tích lũy đầu mỗi kỳ
+            </button>
+          </div>
+          <div class="unit-switch" aria-label="Chọn đơn vị kỳ hạn">
+            <span>Kỳ hạn:</span>
+            <button type="button" class="unit-btn active" id="unit-year">Năm</button>
+            <button type="button" class="unit-btn" id="unit-month">Tháng</button>
+          </div>
+        </div>
+        <p class="scenario-desc" id="scenario-desc"></p>
+      </section>
+
+      <!-- 2. Bảng điều khiển + KPI + Biểu đồ cột động SVG -->
+      <section class="controls-layout">
+        <!-- Điều khiển tham số -->
+        <aside class="card" aria-label="Điều khiển tham số">
+          <h2 class="card-title">⚙️ Điều chỉnh thông số</h2>
+
+          <div class="control-item">
+            <div class="control-label">
+              <label for="slider-amount" id="label-amount">Số tiền gốc ban đầu (<span class="math-i">P</span>)</label>
+              <span class="control-value" id="val-amount">100 triệu</span>
+            </div>
+            <input type="range" id="slider-amount" min="10" max="500" step="10" value="100" />
+            <div class="range-bounds">
+              <span id="bound-amount-min">10 triệu</span>
+              <span id="bound-amount-max">500 triệu</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <div class="control-label">
+              <label for="slider-rate" id="label-rate">Lãi suất mỗi kỳ (<span class="math-i">r</span>)</label>
+              <span class="control-value" id="val-rate">8,0% / năm</span>
+            </div>
+            <input type="range" id="slider-rate" min="0" max="15" step="0.5" value="8" />
+            <div class="range-bounds">
+              <span id="bound-rate-min">0%</span>
+              <span id="bound-rate-max">15%</span>
+            </div>
+          </div>
+
+          <div class="control-item">
+            <div class="control-label">
+              <label for="slider-n">Số kỳ hạn (<span class="math-i">n</span>)</label>
+              <span class="control-value" id="val-n">10 năm</span>
+            </div>
+            <input type="range" id="slider-n" min="2" max="20" step="1" value="10" />
+            <div class="range-bounds">
+              <span>2 kỳ</span>
+              <span>20 kỳ</span>
+            </div>
+          </div>
+
+          <label class="toggle-line">
+            <input type="checkbox" id="toggle-curves" checked />
+            <span>Hiện đường nối đỉnh cột (tuyến tính &amp; hàm mũ)</span>
+          </label>
+
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-random">🎲 Đổi số liệu ngẫu nhiên</button>
+            <button type="button" class="btn btn-primary" id="btn-hide">👁️ Ẩn kết quả để tự tính</button>
+          </div>
+
+          <div class="insight-badge" id="insight-badge"></div>
+        </aside>
+
+        <!-- KPI và biểu đồ SVG -->
+        <div class="card" aria-label="Biểu đồ cột động so sánh cấp số cộng và cấp số nhân">
+          <div class="kpi-grid">
+            <div class="kpi-card principal">
+              <div class="kpi-label">Tổng tiền gốc đã gửi</div>
+              <div class="kpi-num" id="kpi-principal">—</div>
+              <div class="kpi-sub" id="kpi-principal-sub">Sau n kỳ</div>
+            </div>
+            <div class="kpi-card simple">
+              <div class="kpi-label">Lãi đơn (CSC)</div>
+              <div class="kpi-num" id="kpi-simple">—</div>
+              <div class="kpi-sub" id="kpi-simple-sub">Tiền lãi: —</div>
+            </div>
+            <div class="kpi-card compound">
+              <div class="kpi-label">Lãi kép (CSN)</div>
+              <div class="kpi-num" id="kpi-compound">—</div>
+              <div class="kpi-sub" id="kpi-compound-sub">Tiền lãi: —</div>
+            </div>
+            <div class="kpi-card diff">
+              <div class="kpi-label">Lãi kép hơn lãi đơn</div>
+              <div class="kpi-num" id="kpi-diff">—</div>
+              <div class="kpi-sub" id="kpi-diff-sub">Lãi sinh ra từ lãi</div>
+            </div>
+          </div>
+
+          <div class="chart-header">
+            <h2 class="card-title" style="margin:0;">📊 Biểu đồ cột tăng trưởng theo kỳ hạn</h2>
+            <div class="legend" aria-label="Chú giải biểu đồ">
+              <span class="legend-item"><span class="swatch" style="background:var(--c-principal);opacity:0.55;"></span>Tiền gốc</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--c-simple);"></span>Lãi đơn (CSC)</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--c-compound);"></span>Lãi kép (CSN)</span>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="bar-chart" class="chart-svg" viewBox="0 0 860 395" role="img" aria-label="Biểu đồ cột so sánh số tiền nhận được theo lãi đơn và lãi kép qua từng kỳ hạn"></svg>
+          </div>
+
+          <div class="inspect-strip" id="inspect-strip" aria-live="polite">
+            Chạm hoặc di chuột vào bất kỳ cột kỳ hạn nào để xem số liệu chi tiết.
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Tự tính và kiểm tra đáp số + Gợi ý 3 tầng -->
+      <section class="card" aria-label="Kiểm tra đáp số tự tính">
+        <h2 class="card-title">✍️ Vận dụng: Tự tính và kiểm tra đáp số</h2>
+        <p class="muted" id="practice-prompt" style="margin:0;"></p>
+
+        <div class="practice-grid">
+          <div class="field-box">
+            <label for="ans-simple">1. Tổng tiền theo lãi đơn — CSC (triệu đồng)</label>
+            <input type="text" id="ans-simple" inputmode="decimal" placeholder="Ví dụ: 180,00" autocomplete="off" />
+          </div>
+          <div class="field-box">
+            <label for="ans-compound">2. Tổng tiền theo lãi kép — CSN (triệu đồng)</label>
+            <input type="text" id="ans-compound" inputmode="decimal" placeholder="Ví dụ: 215,89" autocomplete="off" />
+          </div>
+          <div class="field-box">
+            <label for="ans-diff">3. Phần chênh lệch CSN − CSC (triệu đồng)</label>
+            <input type="text" id="ans-diff" inputmode="decimal" placeholder="Ví dụ: 35,89" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.5rem;">
+          <button type="button" class="btn btn-primary" id="btn-check">✅ Kiểm tra đáp số</button>
+          <button type="button" class="btn" id="btn-clear">↺ Xóa ô nhập</button>
+        </div>
+
+        <div id="check-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+
+        <div class="hint-area">
+          <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+          <div id="hint-box" class="hint-box"></div>
+        </div>
+      </section>
+
+      <!-- 4. Phân tích công thức CSC & CSN theo GDPT 2018 -->
+      <section class="card" aria-label="Mô hình cấp số cộng và cấp số nhân">
+        <h2 class="card-title">📐 Mô hình toán học &amp; lời giải chi tiết</h2>
+        <div id="solution-body"></div>
+      </section>
+
+      <!-- 5. Bảng số liệu chi tiết từng kỳ -->
+      <section class="card" aria-label="Bảng số liệu theo từng kỳ hạn">
+        <h2 class="card-title">🗂️ Bảng theo dõi số tiền cuối mỗi kỳ hạn (triệu đồng)</h2>
+        <div id="table-container"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const state = {
+        mode: "lump",      // "lump" | "annuity"
+        unit: "year",      // "year" | "month"
+        amount: 100,       // P (lump) hoặc A (annuity), đơn vị: triệu đồng
+        rate: 8,           // r (%/kỳ)
+        n: 10,             // số kỳ hạn
+        showCurves: true,
+        hideResults: false,
+        selectedK: 10
+      };
+
+      const el = {
+        tabLump: document.getElementById("tab-lump"),
+        tabAnnuity: document.getElementById("tab-annuity"),
+        unitYear: document.getElementById("unit-year"),
+        unitMonth: document.getElementById("unit-month"),
+        scenarioDesc: document.getElementById("scenario-desc"),
+
+        labelAmount: document.getElementById("label-amount"),
+        valAmount: document.getElementById("val-amount"),
+        sliderAmount: document.getElementById("slider-amount"),
+        boundAmountMin: document.getElementById("bound-amount-min"),
+        boundAmountMax: document.getElementById("bound-amount-max"),
+
+        labelRate: document.getElementById("label-rate"),
+        valRate: document.getElementById("val-rate"),
+        sliderRate: document.getElementById("slider-rate"),
+        boundRateMin: document.getElementById("bound-rate-min"),
+        boundRateMax: document.getElementById("bound-rate-max"),
+
+        valN: document.getElementById("val-n"),
+        sliderN: document.getElementById("slider-n"),
+
+        toggleCurves: document.getElementById("toggle-curves"),
+        btnRandom: document.getElementById("btn-random"),
+        btnHide: document.getElementById("btn-hide"),
+        insightBadge: document.getElementById("insight-badge"),
+
+        kpiPrincipal: document.getElementById("kpi-principal"),
+        kpiPrincipalSub: document.getElementById("kpi-principal-sub"),
+        kpiSimple: document.getElementById("kpi-simple"),
+        kpiSimpleSub: document.getElementById("kpi-simple-sub"),
+        kpiCompound: document.getElementById("kpi-compound"),
+        kpiCompoundSub: document.getElementById("kpi-compound-sub"),
+        kpiDiff: document.getElementById("kpi-diff"),
+        kpiDiffSub: document.getElementById("kpi-diff-sub"),
+
+        svg: document.getElementById("bar-chart"),
+        inspectStrip: document.getElementById("inspect-strip"),
+
+        practicePrompt: document.getElementById("practice-prompt"),
+        ansSimple: document.getElementById("ans-simple"),
+        ansCompound: document.getElementById("ans-compound"),
+        ansDiff: document.getElementById("ans-diff"),
+        btnCheck: document.getElementById("btn-check"),
+        btnClear: document.getElementById("btn-clear"),
+        checkFeedback: document.getElementById("check-feedback"),
+
+        solutionBody: document.getElementById("solution-body"),
+        tableContainer: document.getElementById("table-container")
+      };
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function svgEl(tag, attrs = {}, text = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, v);
+        }
+        if (text !== null) node.textContent = text;
+        return node;
+      }
+
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        const rounded = Math.abs(num) < 1e-9 ? 0 : num;
+        const fixed = rounded.toFixed(digits);
+        const parts = fixed.split(".");
+        const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return digits > 0 ? `${intPart},${parts[1]}` : intPart;
+      }
+
+      function fmtSmart(num, maxDigits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        const s = num.toFixed(maxDigits);
+        const trimmed = s.replace(/\.?0+$/, "");
+        const parts = trimmed.split(".");
+        const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return parts.length > 1 ? `${intPart},${parts[1]}` : intPart;
+      }
+
+      function parseVN(raw) {
+        if (!raw) return NaN;
+        let s = String(raw).trim().replace(/\s+/g, "").replace(/triệu|đồng|%/gi, "");
+        if (!s) return NaN;
+        if (s.includes(",") && s.includes(".")) {
+          if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
+            s = s.replace(/\./g, "").replace(",", ".");
+          } else {
+            s = s.replace(/,/g, "");
+          }
+        } else if (s.includes(",")) {
+          s = s.replace(",", ".");
+        }
+        const v = Number(s);
+        return Number.isFinite(v) ? v : NaN;
+      }
+
+      function unitName() {
+        return state.unit === "year" ? "năm" : "tháng";
+      }
+
+      function unitCap() {
+        return state.unit === "year" ? "Năm" : "Tháng";
+      }
+
+      function computeSeries() {
+        const r = state.rate / 100;
+        const rows = [];
+        if (state.mode === "lump") {
+          for (let k = 0; k <= state.n; k++) {
+            const principal = state.amount;
+            const simpleTotal = state.amount * (1 + k * r);
+            const compoundTotal = state.amount * Math.pow(1 + r, k);
+            rows.push({
+              k,
+              principal,
+              simpleTotal,
+              simpleInterest: simpleTotal - principal,
+              compoundTotal,
+              compoundInterest: compoundTotal - principal,
+              diff: compoundTotal - simpleTotal
+            });
+          }
+        } else {
+          // Đầu mỗi kỳ gửi A triệu đồng; cuối kỳ k:
+          // CSC (lãi đơn tích lũy): S_k = k*A + A*r*(1 + 2 + ... + k) = k*A + k(k+1)/2 * A*r
+          // CSN (lãi kép tích lũy): S_k = A*(1+r)*((1+r)^k - 1)/r  (nếu r > 0)
+          for (let k = 1; k <= state.n; k++) {
+            const principal = k * state.amount;
+            const simpleTotal = principal + ((k * (k + 1)) / 2) * state.amount * r;
+            const compoundTotal = r > 0
+              ? state.amount * (1 + r) * ((Math.pow(1 + r, k) - 1) / r)
+              : principal;
+            rows.push({
+              k,
+              principal,
+              simpleTotal,
+              simpleInterest: simpleTotal - principal,
+              compoundTotal,
+              compoundInterest: compoundTotal - principal,
+              diff: compoundTotal - simpleTotal
+            });
+          }
+        }
+        return rows;
+      }
+
+      function niceMax(value) {
+        if (value <= 0) return 10;
+        const exp = Math.floor(Math.log10(value));
+        const base = Math.pow(10, exp);
+        const frac = value / base;
+        let niceFrac;
+        if (frac <= 1.2) niceFrac = 1.2;
+        else if (frac <= 1.5) niceFrac = 1.5;
+        else if (frac <= 2) niceFrac = 2;
+        else if (frac <= 2.5) niceFrac = 2.5;
+        else if (frac <= 3) niceFrac = 3;
+        else if (frac <= 4) niceFrac = 4;
+        else if (frac <= 5) niceFrac = 5;
+        else if (frac <= 6) niceFrac = 6;
+        else if (frac <= 8) niceFrac = 8;
+        else niceFrac = 10;
+        return niceFrac * base;
+      }
+
+      function configureSlidersForState() {
+        if (state.mode === "lump") {
+          el.labelAmount.innerHTML = 'Số tiền gốc ban đầu (<span class="math-i">P</span>)';
+          el.sliderAmount.min = 10;
+          el.sliderAmount.max = 500;
+          el.sliderAmount.step = 10;
+          if (state.amount < 10) state.amount = 10;
+          if (state.amount > 500) state.amount = 500;
+          state.amount = Math.round(state.amount / 10) * 10;
+          el.boundAmountMin.textContent = "10 triệu";
+          el.boundAmountMax.textContent = "500 triệu";
+        } else {
+          el.labelAmount.innerHTML = 'Tiền gửi mỗi đầu kỳ (<span class="math-i">A</span>)';
+          el.sliderAmount.min = 1;
+          el.sliderAmount.max = 50;
+          el.sliderAmount.step = 1;
+          if (state.amount > 50) state.amount = 10;
+          if (state.amount < 1) state.amount = 1;
+          el.boundAmountMin.textContent = "1 triệu";
+          el.boundAmountMax.textContent = "50 triệu";
+        }
+        el.sliderAmount.value = state.amount;
+
+        if (state.unit === "year") {
+          el.sliderRate.min = 0;
+          el.sliderRate.max = 15;
+          el.sliderRate.step = 0.5;
+          if (state.rate > 15) state.rate = 8;
+          el.rate = state.rate;
+          el.sliderRate.value = Math.round(state.rate * 2) / 2;
+          state.rate = Number(el.sliderRate.value);
+          el.boundRateMin.textContent = "0%/năm";
+          el.boundRateMax.textContent = "15%/năm";
+        } else {
+          el.sliderRate.min = 0;
+          el.sliderRate.max = 1.5;
+          el.sliderRate.step = 0.1;
+          if (state.rate > 1.5) state.rate = 0.6;
+          el.sliderRate.value = Math.round(state.rate * 10) / 10;
+          state.rate = Number(el.sliderRate.value);
+          el.boundRateMin.textContent = "0%/tháng";
+          el.boundRateMax.textContent = "1,5%/tháng";
+        }
+        el.sliderN.value = state.n;
+      }
+
+      function renderChart(rows) {
+        const svg = el.svg;
+        svg.innerHTML = "";
+
+        const W = 860;
+        const H = 395;
+        const padL = 70;
+        const padR = 26;
+        const padT = 34;
+        const padB = 56;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxRaw = Math.max(...rows.map(d => Math.max(d.simpleTotal, d.compoundTotal)), 1);
+        const yMax = niceMax(maxRaw * 1.1);
+
+        const yOf = val => padT + plotH - (val / yMax) * plotH;
+
+        // Trục tung & lưới ngang
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const v = (yMax / ticks) * i;
+          const y = yOf(v);
+          svg.appendChild(svgEl("line", {
+            x1: padL,
+            y1: y,
+            x2: W - padR,
+            y2: y,
+            stroke: "var(--border-color)",
+            "stroke-width": i === 0 ? "1.6" : "1",
+            "stroke-dasharray": i === 0 ? "" : "4 4",
+            opacity: i === 0 ? "1" : "0.75"
+          }));
+
+          const hideTick = state.hideResults && i === ticks;
+          svg.appendChild(svgEl("text", {
+            x: padL - 10,
+            y: y + 4,
+            "text-anchor": "end",
+            fill: "var(--text-muted)",
+            "font-size": "12",
+            "font-family": "inherit"
+          }, hideTick ? "—" : fmtSmart(v, v >= 100 ? 0 : 1)));
+        }
+
+        // Nhãn đơn vị trục tung & trục hoành
+        svg.appendChild(svgEl("text", {
+          x: padL,
+          y: 18,
+          fill: "var(--text-muted)",
+          "font-size": "12",
+          "font-weight": "600",
+          "font-family": "inherit"
+        }, "Triệu đồng"));
+
+        svg.appendChild(svgEl("text", {
+          x: padL + plotW / 2,
+          y: H - 10,
+          "text-anchor": "middle",
+          fill: "var(--text-muted)",
+          "font-size": "12.5",
+          "font-weight": "600",
+          "font-family": "inherit"
+        }, `Kỳ hạn k (${unitName()})`));
+
+        const count = rows.length;
+        const slotW = plotW / count;
+        const groupW = Math.min(slotW * 0.78, 56);
+        const gap = Math.max(2, groupW * 0.1);
+        const barW = Math.max(4, (groupW - gap) / 2);
+
+        const simplePts = [];
+        const compoundPts = [];
+
+        // Lớp cột
+        rows.forEach((d, idx) => {
+          const cx = padL + slotW * idx + slotW / 2;
+          const xSimple = cx - gap / 2 - barW;
+          const xComp = cx + gap / 2;
+
+          const g = svgEl("g", {
+            class: "bar-group-hit" + (state.selectedK === d.k ? " active" : ""),
+            tabindex: "0",
+            role: "button",
+            "aria-label": `Kỳ ${d.k} ${unitName()}`
+          });
+
+          // Vùng sáng khi hover/chọn
+          g.appendChild(svgEl("rect", {
+            class: "bar-highlight",
+            x: padL + slotW * idx + 1,
+            y: padT,
+            width: Math.max(2, slotW - 2),
+            height: plotH,
+            rx: 4
+          }));
+
+          // Nếu đang ẩn kết quả và là kỳ cuối, hiển thị khối ẩn nhẹ
+          const maskThisBar = state.hideResults && d.k === state.n;
+
+          // Cột Lãi đơn (CSC) = gốc + lãi đơn
+          const yBase = yOf(0);
+          const yP = yOf(d.principal);
+          const yS = yOf(d.simpleTotal);
+          const yC = yOf(d.compoundTotal);
+
+          if (!maskThisBar) {
+            // Gốc của cột CSC
+            g.appendChild(svgEl("rect", {
+              x: xSimple,
+              y: yP,
+              width: barW,
+              height: Math.max(0, yBase - yP),
+              fill: "var(--c-principal)",
+              "fill-opacity": "0.48"
+            }));
+            // Lãi của cột CSC
+            if (d.simpleInterest > 0.001) {
+              g.appendChild(svgEl("rect", {
+                x: xSimple,
+                y: yS,
+                width: barW,
+                height: Math.max(0, yP - yS),
+                fill: "var(--c-simple)",
+                rx: 2
+              }));
+            }
+
+            // Gốc của cột CSN
+            g.appendChild(svgEl("rect", {
+              x: xComp,
+              y: yP,
+              width: barW,
+              height: Math.max(0, yBase - yP),
+              fill: "var(--c-principal)",
+              "fill-opacity": "0.48"
+            }));
+            // Lãi của cột CSN
+            if (d.compoundInterest > 0.001) {
+              g.appendChild(svgEl("rect", {
+                x: xComp,
+                y: yC,
+                width: barW,
+                height: Math.max(0, yP - yC),
+                fill: "var(--c-compound)",
+                rx: 2
+              }));
+            }
+          } else {
+            // Cột đánh dấu "?" khi ẩn kết quả
+            const hPlaceholder = Math.min(plotH * 0.72, plotH);
+            g.appendChild(svgEl("rect", {
+              x: xSimple,
+              y: yBase - hPlaceholder,
+              width: groupW,
+              height: hPlaceholder,
+              fill: "var(--c-principal)",
+              "fill-opacity": "0.18",
+              stroke: "var(--text-muted)",
+              "stroke-dasharray": "4 4",
+              rx: 4
+            }));
+            g.appendChild(svgEl("text", {
+              x: cx,
+              y: yBase - hPlaceholder / 2 + 8,
+              "text-anchor": "middle",
+              fill: "var(--text-main)",
+              "font-size": "24",
+              "font-weight": "800",
+              "font-family": "inherit"
+            }, "?"));
+          }
+
+          if (!maskThisBar) {
+            simplePts.push([xSimple + barW / 2, yS]);
+            compoundPts.push([xComp + barW / 2, yC]);
+          }
+
+          // Nhãn trục hoành
+          const showXTick = count <= 14 || d.k === 0 || d.k === 1 || d.k === state.n || d.k % 2 === 0;
+          if (showXTick) {
+            svg.appendChild(svgEl("text", {
+              x: cx,
+              y: yBase + 20,
+              "text-anchor": "middle",
+              fill: state.selectedK === d.k ? "var(--primary)" : "var(--text-muted)",
+              "font-size": "12",
+              "font-weight": state.selectedK === d.k ? "800" : "500",
+              "font-family": "inherit"
+            }, String(d.k)));
+          }
+
+          // Nhãn giá trị phía trên cột CSN
+          const showTopLabel = !state.hideResults && (count <= 10 || d.k === state.n || d.k === rows[0].k || d.k % 3 === 0);
+          if (showTopLabel && !maskThisBar) {
+            svg.appendChild(svgEl("text", {
+              x: cx,
+              y: Math.max(padT + 11, Math.min(yS, yC) - 6),
+              "text-anchor": "middle",
+              fill: "var(--text-main)",
+              "font-size": "10.8",
+              "font-weight": d.k === state.n ? "800" : "600",
+              "font-family": "inherit"
+            }, fmtSmart(d.compoundTotal, d.compoundTotal >= 100 ? 0 : 1)));
+          }
+
+          const onSelect = () => {
+            state.selectedK = d.k;
+            svg.querySelectorAll(".bar-group-hit").forEach(elG => elG.classList.remove("active"));
+            g.classList.add("active");
+            renderInspectStrip(rows);
+          };
+
+          g.addEventListener("mouseenter", onSelect);
+          g.addEventListener("click", onSelect);
+          g.addEventListener("focus", onSelect);
+
+          svg.appendChild(g);
+        });
+
+        // Đường nối đỉnh cột
+        if (state.showCurves && simplePts.length >= 2) {
+          const toPath = pts => pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+          svg.appendChild(svgEl("path", {
+            d: toPath(simplePts),
+            fill: "none",
+            stroke: "var(--c-simple)",
+            "stroke-width": "2.2",
+            "stroke-dasharray": "6 4",
+            opacity: "0.9",
+            "pointer-events": "none"
+          }));
+          svg.appendChild(svgEl("path", {
+            d: toPath(compoundPts),
+            fill: "none",
+            stroke: "var(--c-compound)",
+            "stroke-width": "2.5",
+            opacity: "0.95",
+            "pointer-events": "none"
+          }));
+          simplePts.forEach(p => {
+            svg.appendChild(svgEl("circle", {
+              cx: p[0], cy: p[1], r: 3.1, fill: "var(--c-simple)", "pointer-events": "none"
+            }));
+          });
+          compoundPts.forEach(p => {
+            svg.appendChild(svgEl("circle", {
+              cx: p[0], cy: p[1], r: 3.5, fill: "var(--c-compound)", "pointer-events": "none"
+            }));
+          });
+        }
+      }
+
+      function renderInspectStrip(rows) {
+        const d = rows.find(x => x.k === state.selectedK) || rows[rows.length - 1];
+        if (!d) return;
+        const hideThis = state.hideResults && d.k === state.n;
+        if (hideThis) {
+          el.inspectStrip.innerHTML =
+            `<strong>Kỳ ${d.k} (${unitName()}):</strong> ` +
+            `Đang ở chế độ <em>Ẩn kết quả để tự tính</em>. Hãy nhập đáp số của bạn bên dưới để kiểm tra!`;
+          return;
+        }
+        if (state.hideResults) {
+          el.inspectStrip.innerHTML =
+            `<strong>Kỳ ${d.k} (${unitName()}):</strong> ` +
+            `<span>Gốc: <strong>${fmt(d.principal, 2)} tr</strong></span>` +
+            `<span>CSC: <span class="text-simple">${fmt(d.simpleTotal, 2)} tr</span></span>` +
+            `<span>CSN: <span class="text-compound">${fmt(d.compoundTotal, 2)} tr</span></span>` +
+            `<span class="muted">(Số liệu kỳ cuối ${state.n} đang được ẩn)</span>`;
+          return;
+        }
+        el.inspectStrip.innerHTML =
+          `<strong>📌 Cuối kỳ ${d.k} (${unitName()}):</strong>` +
+          `<span>Gốc đã gửi: <strong>${fmt(d.principal, 2)} tr</strong></span>` +
+          `<span>Lãi đơn (CSC): <span class="text-simple">${fmt(d.simpleTotal, 2)} tr</span> (lãi ${fmt(d.simpleInterest, 2)})</span>` +
+          `<span>Lãi kép (CSN): <span class="text-compound">${fmt(d.compoundTotal, 2)} tr</span> (lãi ${fmt(d.compoundInterest, 2)})</span>` +
+          `<span>Chênh lệch: <span class="text-ok">+${fmt(d.diff, 2)} tr</span></span>`;
+      }
+
+      function renderSolution(rows) {
+        if (state.hideResults) {
+          el.solutionBody.innerHTML =
+            `<div class="hidden-notice">🔒 Phần công thức thay số và lời giải chi tiết đang được ẩn để bạn tự tính. Bấm <strong>"👁️ Hiện lại kết quả"</strong> ở bảng điều khiển sau khi hoàn thành!</div>`;
+          return;
+        }
+
+        const r = state.rate / 100;
+        const q = 1 + r;
+        const last = rows[rows.length - 1];
+        const u = unitName();
+
+        if (state.mode === "lump") {
+          const dVal = state.amount * r;
+          el.solutionBody.innerHTML = `
+            <div class="two-col">
+              <div class="formula-box simple">
+                <strong>🔵 Lãi đơn — Cấp số cộng (<span class="math-i">u<sub>n</sub></span>)</strong>
+                <div class="muted">Tiền lãi mỗi ${u} không đổi bằng công sai <span class="math-i">d = P · r</span> = ${fmtSmart(state.amount)} · ${fmtSmart(r, 4)} = <strong>${fmt(dVal, 2)}</strong> triệu đồng.</div>
+                <div class="formula-line">
+                  <span class="math-i">u<sub>n</sub></span> = <span class="math-i">P</span> + <span class="math-i">n · d</span> = <span class="math-i">P</span>(1 + <span class="math-i">n · r</span>)
+                </div>
+                <div class="formula-line">
+                  <span class="math-i">u</span><sub>${state.n}</sub> = ${fmtSmart(state.amount)} · (1 + ${state.n} · ${fmtSmart(r, 4)}) = <span class="text-simple">${fmt(last.simpleTotal, 2)} triệu đồng</span>
+                </div>
+                <div class="muted">Lưu ý: Nếu đặt <span class="math-i">u</span><sub>1</sub> = <span class="math-i">P</span>(1 + <span class="math-i">r</span>) = ${fmt(state.amount * q, 2)} (sau kỳ 1), ta có <span class="math-i">u<sub>n</sub> = u</span><sub>1</sub> + (<span class="math-i">n</span> − 1)<span class="math-i">d</span>.</div>
+              </div>
+
+              <div class="formula-box compound">
+                <strong>🟠 Lãi kép — Cấp số nhân (<span class="math-i">v<sub>n</sub></span>)</strong>
+                <div class="muted">Mỗi ${u}, tiền lãi nhập vào gốc nên số tiền nhân với công bội <span class="math-i">q</span> = 1 + <span class="math-i">r</span> = <strong>${fmtSmart(q, 4)}</strong>.</div>
+                <div class="formula-line">
+                  <span class="math-i">v<sub>n</sub></span> = <span class="math-i">P · q<sup>n</sup></span> = <span class="math-i">P</span>(1 + <span class="math-i">r</span>)<sup><span class="math-i">n</span></sup>
+                </div>
+                <div class="formula-line">
+                  <span class="math-i">v</span><sub>${state.n}</sub> = ${fmtSmart(state.amount)} · (${fmtSmart(q, 4)})<sup>${state.n}</sup> = <span class="text-compound">${fmt(last.compoundTotal, 2)} triệu đồng</span>
+                </div>
+                <div class="muted">Chênh lệch nhờ "lãi sinh ra từ lãi": <span class="text-ok">${fmt(last.compoundTotal, 2)} − ${fmt(last.simpleTotal, 2)} = ${fmt(last.diff, 2)} triệu đồng</span>.</div>
+              </div>
+            </div>
+          `;
+        } else {
+          const dVal = state.amount * r;
+          const u1 = state.amount * (1 + r);
+          const un = state.amount * (1 + state.n * r);
+          const csnFormula = r > 0
+            ? `<span class="math-i">S</span><sub>${state.n}</sub> = ${fmtSmart(state.amount)} · ${fmtSmart(q, 4)} · <span class="frac"><span>${fmtSmart(q, 4)}<sup>${state.n}</sup> − 1</span><span>${fmtSmart(r, 4)}</span></span> = <span class="text-compound">${fmt(last.compoundTotal, 2)} triệu đồng</span>`
+            : `<span class="math-i">S</span><sub>${state.n}</sub> = ${state.n} · ${fmtSmart(state.amount)} = <span class="text-compound">${fmt(last.compoundTotal, 2)} triệu đồng</span>`;
+
+          el.solutionBody.innerHTML = `
+            <div class="two-col">
+              <div class="formula-box simple">
+                <strong>🔵 Tích lũy lãi đơn — Tổng <span class="math-i">n</span> số hạng đầu CSC</strong>
+                <div class="muted">Khoản gửi thứ 1 chịu ${state.n} kỳ lãi, ..., khoản gửi thứ ${state.n} chịu 1 kỳ lãi. Chúng lập thành CSC có <span class="math-i">u</span><sub>1</sub> = <span class="math-i">A</span>(1 + <span class="math-i">r</span>) = ${fmt(u1, 2)}, công sai <span class="math-i">d = A · r</span> = ${fmt(dVal, 2)}, và <span class="math-i">u</span><sub>${state.n}</sub> = ${fmt(un, 2)}.</div>
+                <div class="formula-line">
+                  <span class="math-i">S<sub>n</sub></span> = <span class="frac"><span><span class="math-i">n</span>(<span class="math-i">u</span><sub>1</sub> + <span class="math-i">u<sub>n</sub></span>)</span><span>2</span></span> = <span class="math-i">nA</span> + <span class="frac"><span><span class="math-i">n</span>(<span class="math-i">n</span> + 1)</span><span>2</span></span><span class="math-i">Ar</span>
+                </div>
+                <div class="formula-line">
+                  <span class="math-i">S</span><sub>${state.n}</sub> = <span class="frac"><span>${state.n} · (${fmt(u1, 2)} + ${fmt(un, 2)})</span><span>2</span></span> = <span class="text-simple">${fmt(last.simpleTotal, 2)} triệu đồng</span>
+                </div>
+              </div>
+
+              <div class="formula-box compound">
+                <strong>🟠 Tích lũy lãi kép — Tổng <span class="math-i">n</span> số hạng đầu CSN</strong>
+                <div class="muted">Các khoản gửi sau ${state.n} kỳ lần lượt là <span class="math-i">A</span>(1+<span class="math-i">r</span>), <span class="math-i">A</span>(1+<span class="math-i">r</span>)<sup>2</sup>, ..., <span class="math-i">A</span>(1+<span class="math-i">r</span>)<sup>${state.n}</sup> — lập thành CSN với <span class="math-i">v</span><sub>1</sub> = ${fmt(u1, 2)}, công bội <span class="math-i">q</span> = ${fmtSmart(q, 4)}.</div>
+                <div class="formula-line">
+                  <span class="math-i">S<sub>n</sub></span> = <span class="math-i">A</span>(1 + <span class="math-i">r</span>) · <span class="frac"><span>(1 + <span class="math-i">r</span>)<sup><span class="math-i">n</span></sup> − 1</span><span><span class="math-i">r</span></span></span>
+                </div>
+                <div class="formula-line">${csnFormula}</div>
+                <div class="muted">Lãi kép cao hơn lãi đơn tích lũy: <span class="text-ok">+${fmt(last.diff, 2)} triệu đồng</span> (tổng gốc đã gửi: ${fmt(last.principal, 2)} triệu đồng).</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderTable(rows) {
+        if (state.hideResults) {
+          el.tableContainer.innerHTML =
+            `<div class="hidden-notice">🔒 Bảng số liệu từng kỳ đang tạm ẩn để phục vụ việc tự tính và thảo luận trên lớp.</div>`;
+          return;
+        }
+        const colSimple = state.mode === "lump" ? "Lãi đơn — u<sub>k</sub>" : "Lãi đơn — S<sub>k</sub>";
+        const colComp = state.mode === "lump" ? "Lãi kép — v<sub>k</sub>" : "Lãi kép — S<sub>k</sub>";
+        const bodyRows = rows.map(d => `
+          <tr>
+            <td>${d.k}</td>
+            <td>${fmt(d.principal, 2)}</td>
+            <td style="color:var(--c-simple);font-weight:600;">${fmt(d.simpleTotal, 2)}</td>
+            <td style="color:var(--c-compound);font-weight:600;">${fmt(d.compoundTotal, 2)}</td>
+            <td style="color:var(--c-ok);font-weight:600;">+${fmt(d.diff, 2)}</td>
+          </tr>
+        `).join("");
+
+        el.tableContainer.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kỳ ${unitCap()} (k)</th>
+                  <th>Gốc đã gửi</th>
+                  <th>${colSimple}</th>
+                  <th>${colComp}</th>
+                  <th>Chênh lệch (CSN − CSC)</th>
+                </tr>
+              </thead>
+              <tbody>${bodyRows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        const rows = computeSeries();
+        const last = rows[rows.length - 1];
+        const u = unitName();
+
+        if (state.selectedK > state.n) state.selectedK = state.n;
+        if (state.mode === "annuity" && state.selectedK < 1) state.selectedK = 1;
+
+        // Mô tả tình huống
+        if (state.mode === "lump") {
+          el.scenarioDesc.innerHTML =
+            `<strong>Bài toán gửi một lần:</strong> Bạn gửi <strong>${fmtSmart(state.amount)} triệu đồng</strong> một lần duy nhất với lãi suất <strong>${fmtSmart(state.rate, 1)}%/${u}</strong> trong <strong>${state.n} ${u}</strong>. So sánh số tiền nhận được nếu rút lãi định kỳ (<em>lãi đơn — cấp số cộng</em>) và nếu nhập lãi vào vốn gốc sau mỗi ${u} (<em>lãi kép — cấp số nhân</em>).`;
+          el.practicePrompt.innerHTML =
+            `Với <strong>P = ${fmtSmart(state.amount)} triệu đồng</strong>, lãi suất <strong>r = ${fmtSmart(state.rate, 1)}%/${u}</strong>, gửi một lần trong <strong>n = ${state.n} ${u}</strong>, hãy tính các giá trị sau (làm tròn đến 2 chữ số thập phân, chấp nhận dấu phẩy hoặc dấu chấm).`;
+        } else {
+          el.scenarioDesc.innerHTML =
+            `<strong>Bài toán gửi góp định kỳ:</strong> Đầu mỗi ${u}, bạn đều đặn gửi <strong>${fmtSmart(state.amount)} triệu đồng</strong> vào quỹ tiết kiệm với lãi suất <strong>${fmtSmart(state.rate, 1)}%/${u}</strong> liên tục trong <strong>${state.n} ${u}</strong>. Quan sát sự khác biệt giữa <em>tổng n số hạng đầu của CSC</em> (lãi đơn tích lũy) và <em>tổng n số hạng đầu của CSN</em> (lãi kép tích lũy).`;
+          el.practicePrompt.innerHTML =
+            `Với mỗi đầu ${u} gửi <strong>A = ${fmtSmart(state.amount)} triệu đồng</strong>, lãi suất <strong>r = ${fmtSmart(state.rate, 1)}%/${u}</strong>, trong <strong>n = ${state.n} ${u}</strong>, hãy tính tổng tiền tích lũy cuối kỳ thứ ${state.n} (làm tròn đến 2 chữ số thập phân).`;
+        }
+
+        // Giá trị thanh trượt
+        el.valAmount.textContent = `${fmtSmart(state.amount)} triệu`;
+        el.valRate.textContent = `${fmtSmart(state.rate, 1)}% / ${u}`;
+        el.valN.textContent = `${state.n} ${u}`;
+
+        // Thẻ insight nhanh
+        if (state.rate === 0) {
+          el.insightBadge.innerHTML =
+            `💡 Với lãi suất <strong>0%</strong>, tiền lãi không phát sinh nên biểu đồ CSC và CSN luôn bằng nhau.`;
+        } else if (state.mode === "lump") {
+          const r = state.rate / 100;
+          const tSimple = 1 / r;
+          const tComp = Math.log(2) / Math.log(1 + r);
+          el.insightBadge.innerHTML =
+            `💡 <strong>Thời gian tăng gấp đôi vốn:</strong><br/>` +
+            `• Lãi đơn (CSC): <strong>${fmt(tSimple, 1)} ${u}</strong><br/>` +
+            `• Lãi kép (CSN): <strong>${fmt(tComp, 1)} ${u}</strong> (nhanh hơn <strong>${fmt(tSimple - tComp, 1)} ${u}</strong>!).`;
+        } else {
+          const profitRatioSimple = last.principal > 0 ? (last.simpleInterest / last.principal) * 100 : 0;
+          const profitRatioComp = last.principal > 0 ? (last.compoundInterest / last.principal) * 100 : 0;
+          el.insightBadge.innerHTML =
+            state.hideResults
+              ? `💡 Đang ẩn kết quả để bạn tự tính. Thử bật lại sau khi giải để xem tỉ suất sinh lời!`
+              : `💡 <strong>Tỉ lệ tổng tiền lãi / tổng vốn gửi:</strong><br/>` +
+                `• Lãi đơn (CSC): <strong>+${fmt(profitRatioSimple, 1)}%</strong><br/>` +
+                `• Lãi kép (CSN): <strong>+${fmt(profitRatioComp, 1)}%</strong>.`;
+        }
+
+        // KPI
+        el.kpiPrincipal.textContent = `${fmt(last.principal, 2)} tr`;
+        el.kpiPrincipalSub.textContent = state.mode === "lump"
+          ? `Gửi 1 lần ở kỳ 0`
+          : `${state.n} kỳ × ${fmtSmart(state.amount)} tr`;
+
+        if (state.hideResults) {
+          el.kpiSimple.textContent = "•••";
+          el.kpiSimple.classList.add("masked");
+          el.kpiSimpleSub.textContent = "Đang ẩn kết quả";
+
+          el.kpiCompound.textContent = "•••";
+          el.kpiCompound.classList.add("masked");
+          el.kpiCompoundSub.textContent = "Đang ẩn kết quả";
+
+          el.kpiDiff.textContent = "•••";
+          el.kpiDiff.classList.add("masked");
+          el.kpiDiffSub.textContent = "Đang ẩn kết quả";
+        } else {
+          el.kpiSimple.textContent = `${fmt(last.simpleTotal, 2)} tr`;
+          el.kpiSimple.classList.remove("masked");
+          el.kpiSimpleSub.textContent = `Tiền lãi: +${fmt(last.simpleInterest, 2)} tr`;
+
+          el.kpiCompound.textContent = `${fmt(last.compoundTotal, 2)} tr`;
+          el.kpiCompound.classList.remove("masked");
+          el.kpiCompoundSub.textContent = `Tiền lãi: +${fmt(last.compoundInterest, 2)} tr`;
+
+          el.kpiDiff.textContent = `+${fmt(last.diff, 2)} tr`;
+          el.kpiDiff.classList.remove("masked");
+          const pctMore = last.simpleInterest > 0 ? (last.diff / last.simpleInterest) * 100 : 0;
+          el.kpiDiffSub.textContent = state.rate > 0
+            ? `Lãi nhiều hơn +${fmt(pctMore, 1)}%`
+            : `Không có chênh lệch`;
+        }
+
+        el.btnHide.textContent = state.hideResults ? "👁️ Hiện lại kết quả" : "👁️ Ẩn kết quả để tự tính";
+
+        renderChart(rows);
+        renderInspectStrip(rows);
+        renderSolution(rows);
+        renderTable(rows);
+      }
+
+      function clearFeedback() {
+        el.checkFeedback.className = "feedback-box";
+        el.checkFeedback.innerHTML = "";
+      }
+
+      function checkAnswers() {
+        const rows = computeSeries();
+        const last = rows[rows.length - 1];
+        const aSimple = parseVN(el.ansSimple.value);
+        const aComp = parseVN(el.ansCompound.value);
+        const aDiff = parseVN(el.ansDiff.value);
+
+        if (!Number.isFinite(aSimple) && !Number.isFinite(aComp) && !Number.isFinite(aDiff)) {
+          el.checkFeedback.className = "feedback-box show warn";
+          el.checkFeedback.innerHTML = "⚠️ Hãy nhập ít nhất một đáp số bằng số (triệu đồng) trước khi bấm kiểm tra.";
+          return;
+        }
+
+        const tol = 0.08; // cho phép sai số nhỏ do làm tròn bước trung gian trên máy tính cầm tay
+        const results = [
+          { label: "Lãi đơn (CSC)", user: aSimple, exact: last.simpleTotal },
+          { label: "Lãi kép (CSN)", user: aComp, exact: last.compoundTotal },
+          { label: "Chênh lệch (CSN − CSC)", user: aDiff, exact: last.diff }
+        ];
+
+        let correctCount = 0;
+        let answeredCount = 0;
+        const lines = results.map(item => {
+          if (!Number.isFinite(item.user)) {
+            return `• <strong>${item.label}:</strong> Chưa nhập đáp số.`;
+          }
+          answeredCount++;
+          const ok = Math.abs(item.user - item.exact) <= tol;
+          if (ok) {
+            correctCount++;
+            return `• <strong>${item.label}:</strong> ✅ Chính xác! (Bạn nhập <strong>${fmt(item.user, 2)}</strong>; đáp án đúng: <strong>${fmt(item.exact, 2)} triệu đồng</strong>)`;
+          }
+          return `• <strong>${item.label}:</strong> ❌ Chưa chính xác (Bạn nhập <strong>${fmt(item.user, 2)}</strong>; gợi ý lệch khoảng <strong>${fmt(item.user - item.exact, 2)}</strong>). Hãy kiểm tra lại bước làm tròn hoặc công thức.`;
+        });
+
+        if (correctCount === 3) {
+          el.checkFeedback.className = "feedback-box show ok";
+          el.checkFeedback.innerHTML =
+            `<strong>🎉 Xuất sắc! Bạn trả lời đúng cả 3/3 đáp số!</strong><br/>` + lines.join("<br/>");
+        } else if (correctCount > 0) {
+          el.checkFeedback.className = "feedback-box show warn";
+          el.checkFeedback.innerHTML =
+            `<strong>👍 Bạn làm đúng ${correctCount}/${answeredCount} ý đã nhập.</strong> Kiểm tra thêm các ý còn lại nhé:<br/>` + lines.join("<br/>");
+        } else {
+          el.checkFeedback.className = "feedback-box show warn";
+          el.checkFeedback.innerHTML =
+            `<strong>Chưa có đáp số nào khớp.</strong> Bạn có thể mở <em>Gợi ý 3 tầng</em> bên dưới để kiểm tra lại công thức nhé:<br/>` + lines.join("<br/>");
+        }
+      }
+
+      function randomize() {
+        const randChoice = arr => arr[Math.floor(Math.random() * arr.length)];
+        if (state.mode === "lump") {
+          state.amount = randChoice([50, 80, 100, 120, 150, 200, 250, 300]);
+        } else {
+          state.amount = randChoice([2, 3, 5, 6, 8, 10, 12, 15, 20]);
+        }
+        if (state.unit === "year") {
+          state.rate = randChoice([4, 5, 6, 6.5, 7, 7.5, 8, 9, 10, 12]);
+          state.n = randChoice([4, 5, 6, 8, 10, 12, 15]);
+        } else {
+          state.rate = randChoice([0.4, 0.5, 0.6, 0.7, 0.8, 1.0, 1.2]);
+          state.n = randChoice([6, 8, 10, 12, 15, 18]);
+        }
+        state.selectedK = state.n;
+        configureSlidersForState();
+        clearFeedback();
+        el.ansSimple.value = "";
+        el.ansCompound.value = "";
+        el.ansDiff.value = "";
+        renderAll();
+      }
+
+      // Sự kiện tab & điều khiển
+      el.tabLump.addEventListener("click", () => {
+        if (state.mode === "lump") return;
+        state.mode = "lump";
+        state.amount = 100;
+        el.tabLump.classList.add("active");
+        el.tabLump.setAttribute("aria-selected", "true");
+        el.tabAnnuity.classList.remove("active");
+        el.tabAnnuity.setAttribute("aria-selected", "false");
+        configureSlidersForState();
+        state.selectedK = state.n;
+        clearFeedback();
+        renderAll();
+      });
+
+      el.tabAnnuity.addEventListener("click", () => {
+        if (state.mode === "annuity") return;
+        state.mode = "annuity";
+        state.amount = 10;
+        el.tabAnnuity.classList.add("active");
+        el.tabAnnuity.setAttribute("aria-selected", "true");
+        el.tabLump.classList.remove("active");
+        el.tabLump.setAttribute("aria-selected", "false");
+        configureSlidersForState();
+        state.selectedK = state.n;
+        clearFeedback();
+        renderAll();
+      });
+
+      el.unitYear.addEventListener("click", () => {
+        if (state.unit === "year") return;
+        state.unit = "year";
+        state.rate = 8;
+        state.n = 10;
+        el.unitYear.classList.add("active");
+        el.unitMonth.classList.remove("active");
+        configureSlidersForState();
+        state.selectedK = state.n;
+        clearFeedback();
+        renderAll();
+      });
+
+      el.unitMonth.addEventListener("click", () => {
+        if (state.unit === "month") return;
+        state.unit = "month";
+        state.rate = 0.6;
+        state.n = 12;
+        el.unitMonth.classList.add("active");
+        el.unitYear.classList.remove("active");
+        configureSlidersForState();
+        state.selectedK = state.n;
+        clearFeedback();
+        renderAll();
+      });
+
+      el.sliderAmount.addEventListener("input", () => {
+        state.amount = Number(el.sliderAmount.value);
+        clearFeedback();
+        renderAll();
+      });
+
+      el.sliderRate.addEventListener("input", () => {
+        state.rate = Number(el.sliderRate.value);
+        clearFeedback();
+        renderAll();
+      });
+
+      el.sliderN.addEventListener("input", () => {
+        state.n = Number(el.sliderN.value);
+        state.selectedK = state.n;
+        clearFeedback();
+        renderAll();
+      });
+
+      el.toggleCurves.addEventListener("change", () => {
+        state.showCurves = el.toggleCurves.checked;
+        renderAll();
+      });
+
+      el.btnRandom.addEventListener("click", randomize);
+
+      el.btnHide.addEventListener("click", () => {
+        state.hideResults = !state.hideResults;
+        renderAll();
+      });
+
+      el.btnCheck.addEventListener("click", checkAnswers);
+      el.btnClear.addEventListener("click", () => {
+        el.ansSimple.value = "";
+        el.ansCompound.value = "";
+        el.ansDiff.value = "";
+        clearFeedback();
+      });
+
+      // Khởi tạo giao diện và gợi ý 3 tầng
+      configureSlidersForState();
+      renderAll();
+
+      const goiY1 = "Tầng 1 (Nhận diện dãy số): Lãi suất r% phải đổi về số thập phân (r/100). Với lãi đơn, tiền lãi của mỗi khoản gốc tăng đều qua từng kỳ (cấp số cộng, công sai d = gốc × r). Với lãi kép, tiền lãi nhập gốc sau mỗi kỳ nên số tiền nhân với hệ số không đổi q = 1 + r (cấp số nhân, công bội q).";
+      const goiY2 = "Tầng 2 (Chọn công thức chuẩn): • Gửi một lần P trong n kỳ: lãi đơn uₙ = P(1 + n·r); lãi kép vₙ = P(1 + r)ⁿ. • Gửi đầu mỗi kỳ A trong n kỳ: lãi đơn tích lũy Sₙ = n·A + [n(n+1)/2]·A·r (tổng n số hạng đầu CSC); lãi kép tích lũy Sₙ = A(1 + r)·[(1 + r)ⁿ − 1]/r (tổng n số hạng đầu CSN, với r > 0).";
+      const goiY3 = "Tầng 3 (Kiểm tra tính toán): Tính riêng (1 + r)ⁿ giữ ít nhất 5–6 chữ số thập phân trước khi nhân với P hoặc A để tránh sai số làm tròn. Sau cùng lấy hiệu (Lãi kép − Lãi đơn) để tìm phần 'lãi sinh ra từ lãi', rồi làm tròn kết quả cuối đến 2 chữ số thập phân.";
+
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Mô phỏng cấp số cộng, cấp số nhân và lãi kép", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [goiY1, goiY2, goiY3]);
+      });
+    })();
+  </script>
+</body>
+</html>

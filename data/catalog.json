@@ -225,6 +225,16 @@
       "path": "lessons/lop-10/10_HH_MP_C7_VD_06.html"
     },
     {
+      "id": "10_DS_MP_MoPhongHamSoBacHaiVaToiUuRaoVuon",
+      "title": "Mô phỏng hàm số bậc hai và tối ưu rào vườn",
+      "grade": 10,
+      "topic": "DS",
+      "type": "MP",
+      "description": "Khám phá đồ thị parabol y = ax² + bx + c, đỉnh, trục đối xứng, nghiệm và giải bài toán tối ưu diện tích rào vườn.",
+      "path": "lessons/lop-10/10_DS_MP_MoPhongHamSoBacHaiVaToiUuRaoVuon.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
       "id": "11_HH_MP_C4_TH_01",
       "title": "11_C4_TH_01 PRO v3 — Giao tuyến song song trong hình chóp | cô Ngọc Toán trường Nguyễn Du",
       "grade": 11,
@@ -268,6 +278,15 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-11/11_HH_MP_C7_VD_05.html"
+    },
+    {
+      "id": "11_HH_MP_C7_VDC_06",
+      "title": "11_C7_VDC_06 PRO v3 — Khoảng cách hai đường chéo nhau A'B và B'D' (Toán 11 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_VDC_06.html"
     },
     {
       "id": "12_HH_MP_C1_VD_15",

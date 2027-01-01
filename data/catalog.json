@@ -1,6 +1,6 @@
 {
   "version": "1.2",
-  "updatedAt": "2027-01-01",
+  "updatedAt": "2027-01-02",
   "lessons": [
     {
       "id": "05_HH_MP_KhamPhaDienTichHinhThangVaHinhTron",
@@ -10,6 +10,16 @@
       "type": "MP",
       "description": "Kéo thanh trượt, xem cách cắt ghép hình thang và hình tròn trực quan bằng SVG để tự tính diện tích cực dễ hiểu.",
       "path": "lessons/lop-05/05_HH_MP_KhamPhaDienTichHinhThangVaHinhTron.html",
+      "level": "Cơ bản"
+    },
+    {
+      "id": "05_SH_MP_KhamPhaPhepTinhPhanSoKhacMauBangThanhTruot",
+      "title": "Khám phá phép tính phân số khác mẫu bằng thanh trượt",
+      "grade": 5,
+      "topic": "SH",
+      "type": "MP",
+      "description": "Mô phỏng trực quan cộng, trừ, nhân, chia phân số khác mẫu cho lớp 5 bằng thanh phân số SVG kéo trượt sinh động.",
+      "path": "lessons/lop-05/05_SH_MP_KhamPhaPhepTinhPhanSoKhacMauBangThanhTruot.html",
       "level": "Cơ bản"
     },
     {

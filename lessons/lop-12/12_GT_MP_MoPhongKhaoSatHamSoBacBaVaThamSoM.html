@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng khảo sát hàm số bậc ba và tham số m | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Khám phá trực quan cực trị, tính đơn điệu hàm bậc ba và tìm tham số m trên đồ thị SVG động chuẩn GDPT 2018." />
+  <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --inc-color: #10b981;
+      --dec-color: #f43f5e;
+      --deriv-color: #8b5cf6;
+      --m-color: #f59e0b;
+      --cd-color: #0ea5e9;
+      --ct-color: #ec4899;
+      --ok-color: #16a34a;
+      --err-color: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .lesson-wrap {
+      padding: 16px 0 40px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      flex: 1 1 200px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-tab:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: calc(var(--radius) - 2px);
+      background: color-mix(in srgb, var(--primary) 9%, var(--bg-surface));
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--border-color));
+    }
+
+    .formula-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-inc {
+      background: color-mix(in srgb, var(--inc-color) 15%, transparent);
+      color: var(--inc-color);
+      border-color: color-mix(in srgb, var(--inc-color) 40%, transparent);
+    }
+
+    .badge-dec {
+      background: color-mix(in srgb, var(--dec-color) 15%, transparent);
+      color: var(--dec-color);
+      border-color: color-mix(in srgb, var(--dec-color) 40%, transparent);
+    }
+
+    .badge-warn {
+      background: color-mix(in srgb, var(--m-color) 16%, transparent);
+      color: var(--m-color);
+      border-color: color-mix(in srgb, var(--m-color) 45%, transparent);
+    }
+
+    .badge-info {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 38%, transparent);
+    }
+
+    .svg-frame {
+      position: relative;
+      width: 100%;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      background: var(--bg-surface);
+      touch-action: none;
+    }
+
+    .svg-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .graph-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .toggle-check input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .probe-strip {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: calc(var(--radius) - 4px);
+      background: color-mix(in srgb, var(--text-muted) 9%, transparent);
+      border: 1px dashed var(--border-color);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .probe-strip strong {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+
+    .bbt-section {
+      margin-top: 14px;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+    }
+
+    .bbt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 0.96rem;
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .bbt-table th,
+    .bbt-table td {
+      border: 1px solid var(--border-color);
+      padding: 7px 6px;
+      vertical-align: middle;
+    }
+
+    .bbt-label {
+      width: 48px;
+      font-style: italic;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--primary) 7%, var(--bg-surface));
+    }
+
+    .bbt-y-cell {
+      padding: 0 !important;
+      height: 74px;
+    }
+
+    .bbt-y-svg {
+      display: block;
+      width: 100%;
+      height: 74px;
+    }
+
+    .slider-block {
+      margin-bottom: 12px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+
+    .slider-header .coef-name {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-weight: 700;
+    }
+
+    .slider-header .coef-val {
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      padding: 1px 8px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--primary) 11%, transparent);
+    }
+
+    input[type="range"].math-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    input[type="range"].math-slider.m-accent {
+      accent-color: var(--m-color);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .chip-btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 14px 0;
+    }
+
+    .analysis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .analysis-box {
+      font-size: 0.93rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    .analysis-row {
+      padding: 8px 10px;
+      border-radius: calc(var(--radius) - 4px);
+      background: color-mix(in srgb, var(--text-muted) 6%, var(--bg-surface));
+      border: 1px solid var(--border-color);
+    }
+
+    .analysis-row .row-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .math-inline {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-weight: 600;
+    }
+
+    .hidden-placeholder {
+      padding: 18px 14px;
+      text-align: center;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1.5px dashed var(--border-color);
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--primary) 4%, transparent);
+      font-size: 0.92rem;
+    }
+
+    .m-axis-wrap {
+      margin: 10px 0 4px;
+      padding: 8px 10px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--border-color);
+      background: color-mix(in srgb, var(--m-color) 6%, var(--bg-surface));
+    }
+
+    .quiz-card {
+      margin-top: 18px;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-select {
+      padding: 7px 10px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .quiz-question {
+      padding: 14px 16px;
+      border-radius: calc(var(--radius) - 2px);
+      background: color-mix(in srgb, var(--primary) 7%, var(--bg-surface));
+      border-left: 4px solid var(--primary);
+      font-size: 1.02rem;
+      margin-bottom: 12px;
+    }
+
+    .quiz-answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-input {
+      width: 170px;
+      padding: 9px 12px;
+      border-radius: calc(var(--radius) - 4px);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .quiz-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .feedback-box {
+      padding: 10px 14px;
+      border-radius: calc(var(--radius) - 4px);
+      font-weight: 600;
+      font-size: 0.94rem;
+      margin: 8px 0 10px;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: color-mix(in srgb, var(--ok-color) 13%, transparent);
+      color: var(--ok-color);
+      border: 1px solid color-mix(in srgb, var(--ok-color) 40%, transparent);
+    }
+
+    .feedback-box.err {
+      display: block;
+      background: color-mix(in srgb, var(--err-color) 12%, transparent);
+      color: var(--err-color);
+      border: 1px solid color-mix(in srgb, var(--err-color) 38%, transparent);
+    }
+
+    .solution-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: calc(var(--radius) - 2px);
+      border: 1px solid var(--border-color);
+      background: color-mix(in srgb, var(--text-muted) 6%, var(--bg-surface));
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .solution-box.open {
+      display: block;
+    }
+
+    .solution-box ol {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .hint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .hint-box {
+      margin-top: 8px;
+      font-size: 0.93rem;
+    }
+
+    .note-gdpt {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: calc(var(--radius) - 4px);
+      border-left: 3px solid var(--m-color);
+      background: color-mix(in srgb, var(--m-color) 7%, transparent);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <!-- Mode Tabs -->
+    <nav class="mode-tabs" aria-label="Chọn chế độ mô phỏng">
+      <button type="button" class="mode-tab active" data-mode="explore">
+        📈 Khảo sát f(x) = ax³ + bx² + cx + d
+      </button>
+      <button type="button" class="mode-tab" data-mode="param-mono">
+        🎯 Tham số m: Đơn điệu trên ℝ
+      </button>
+      <button type="button" class="mode-tab" data-mode="param-line">
+        ➖ Tương giao f(x) = m
+      </button>
+    </nav>
+
+    <!-- Main Interactive Workspace -->
+    <div class="workspace-grid">
+      <!-- Left: SVG Graph + BBT -->
+      <section class="card">
+        <div class="formula-banner">
+          <div id="live-formula" class="formula-text">y = x³ − 3x + 1</div>
+          <span id="live-status" class="badge badge-info">Có 2 cực trị</span>
+        </div>
+
+        <div class="svg-frame">
+          <svg id="graph-svg" viewBox="0 0 640 420" role="img" aria-label="Đồ thị hàm số bậc ba tương tác">
+            <defs>
+              <clipPath id="plot-clip">
+                <rect x="44" y="20" width="576" height="364" />
+              </clipPath>
+            </defs>
+            <g id="layer-grid"></g>
+            <g id="layer-axes"></g>
+            <g id="layer-curves" clip-path="url(#plot-clip)"></g>
+            <g id="layer-helpers" clip-path="url(#plot-clip)"></g>
+            <g id="layer-markers"></g>
+            <g id="layer-probe"></g>
+          </svg>
+        </div>
+
+        <div class="graph-toolbar">
+          <div class="toggles-group">
+            <label class="toggle-check">
+              <input type="checkbox" id="chk-deriv" />
+              Hiện y' = f'(x)
+            </label>
+            <label class="toggle-check">
+              <input type="checkbox" id="chk-inflect" checked />
+              Tâm đối xứng I
+            </label>
+            <label class="toggle-check">
+              <input type="checkbox" id="chk-tangent" checked />
+              Tiếp tuyến khi rê chuột
+            </label>
+          </div>
+          <span id="zoom-hint">Rê / chạm lên đồ thị để đọc x₀, y₀, y'(x₀)</span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="swatch" style="background: var(--inc-color);"></span>Đồng biến (y' &gt; 0)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--dec-color);"></span>Nghịch biến (y' &lt; 0)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--deriv-color); border-bottom: 2px dashed var(--deriv-color); height: 0;"></span>Đạo hàm y'</span>
+          <span class="legend-item"><span class="swatch-dot" style="background: var(--cd-color);"></span>Cực đại (CĐ)</span>
+          <span class="legend-item"><span class="swatch-dot" style="background: var(--ct-color);"></span>Cực tiểu (CT)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--m-color);"></span>Đường y = m / tiếp điểm</span>
+        </div>
+
+        <div id="probe-readout" class="probe-strip">
+          <span>Điểm dò: <strong>x₀ = —</strong></span>
+          <span>Giá trị hàm: <strong>f(x₀) = —</strong></span>
+          <span>Hệ số góc: <strong>f'(x₀) = —</strong></span>
+          <span>Chiều biến thiên: <strong>—</strong></span>
+        </div>
+
+        <div class="bbt-section">
+          <h3 class="section-title">📊 Bảng biến thiên</h3>
+          <div id="bbt-container"></div>
+        </div>
+      </section>
+
+      <!-- Right: Controls + Analytical Summary -->
+      <aside class="card">
+        <!-- Mode 1 Controls -->
+        <div id="controls-explore">
+          <h3 class="section-title">🎛 Điều chỉnh hệ số</h3>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Hệ số a (bậc 3)</span>
+              <span id="val-a" class="coef-val">1</span>
+            </div>
+            <input type="range" id="slider-a" class="math-slider" min="-2" max="2" step="0.25" value="1" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Hệ số b (bậc 2)</span>
+              <span id="val-b" class="coef-val">0</span>
+            </div>
+            <input type="range" id="slider-b" class="math-slider" min="-4.5" max="4.5" step="0.5" value="0" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Hệ số c (bậc 1)</span>
+              <span id="val-c" class="coef-val">−3</span>
+            </div>
+            <input type="range" id="slider-c" class="math-slider" min="-6" max="6" step="0.5" value="-3" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Hệ số tự do d</span>
+              <span id="val-d" class="coef-val">1</span>
+            </div>
+            <input type="range" id="slider-d" class="math-slider" min="-4" max="4" step="0.5" value="1" />
+          </div>
+          <div class="preset-row">
+            <button type="button" class="chip-btn" data-preset="cd2pos">2 cực trị (a&gt;0)</button>
+            <button type="button" class="chip-btn" data-preset="cd2neg">2 cực trị (a&lt;0)</button>
+            <button type="button" class="chip-btn" data-preset="monoinc">Đồng biến (Δ'&lt;0)</button>
+            <button type="button" class="chip-btn" data-preset="double">Nghiệm kép (Δ'=0)</button>
+            <button type="button" class="chip-btn" data-preset="shifted">Đỉnh lệch trục</button>
+          </div>
+        </div>
+
+        <!-- Mode 2 Controls: Monotonic on R -->
+        <div id="controls-param-mono" class="is-hidden">
+          <h3 class="section-title">🎯 Bài toán tham số m (đơn điệu trên ℝ)</h3>
+          <p id="mono-task-desc" style="font-size: 0.92rem; margin: 0 0 10px;"></p>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Tham số m</span>
+              <span id="val-m-mono" class="coef-val" style="color: var(--m-color); background: color-mix(in srgb, var(--m-color) 14%, transparent);">0</span>
+            </div>
+            <input type="range" id="slider-m-mono" class="math-slider m-accent" min="-4.5" max="4.5" step="0.1" value="0" />
+          </div>
+          <div class="m-axis-wrap">
+            <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
+              Trục số giá trị tham số m
+            </div>
+            <svg id="m-axis-svg" viewBox="0 0 320 56" style="width: 100%; height: auto; display: block;"></svg>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+            <button type="button" id="btn-new-mono" class="btn">🎲 Đổi hàm tham số</button>
+          </div>
+        </div>
+
+        <!-- Mode 3 Controls: Intersection y = m -->
+        <div id="controls-param-line" class="is-hidden">
+          <h3 class="section-title">➖ Tương giao đồ thị với đường thẳng y = m</h3>
+          <p id="line-task-desc" style="font-size: 0.92rem; margin: 0 0 10px;">
+            Kéo thanh trượt <strong>m</strong> để quan sát số giao điểm của đồ thị (C) và đường thẳng nằm ngang <strong>y = m</strong>, tương ứng số nghiệm thực của phương trình <strong>f(x) = m</strong>.
+          </p>
+          <div class="slider-block">
+            <div class="slider-header">
+              <span class="coef-name">Đường thẳng y = m</span>
+              <span id="val-m-line" class="coef-val" style="color: var(--m-color); background: color-mix(in srgb, var(--m-color) 14%, transparent);">0</span>
+            </div>
+            <input type="range" id="slider-m-line" class="math-slider m-accent" min="-6.5" max="6.5" step="0.1" value="0" />
+          </div>
+          <div id="inter-badge-wrap" style="margin-bottom: 10px;"></div>
+          <div class="preset-row" style="margin-top: 6px;">
+            <button type="button" id="btn-snap-ycd" class="chip-btn">Đặt m = y_CĐ</button>
+            <button type="button" id="btn-snap-yct" class="chip-btn">Đặt m = y_CT</button>
+            <button type="button" id="btn-snap-mid" class="chip-btn">Đặt m ở giữa</button>
+            <button type="button" id="btn-new-line" class="chip-btn">🎲 Hàm khác</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Hide/Reveal Result Toggle -->
+        <div class="analysis-header">
+          <h3 class="section-title" style="margin: 0;">🧮 Phân tích giải tích</h3>
+          <button type="button" id="btn-toggle-hide" class="btn" style="padding: 5px 10px; font-size: 0.84rem;">
+            🙈 Ẩn kết quả để tự tính
+          </button>
+        </div>
+
+        <div id="analysis-content" class="analysis-box"></div>
+        <div id="analysis-hidden" class="hidden-placeholder is-hidden">
+          <strong>Kết quả đang được ẩn!</strong><br />
+          Hãy tự tính đạo hàm <span class="math-inline">y'</span>, xét dấu và đọc cực trị trực tiếp từ đồ thị SVG, sau đó bấm <em>Hiện kết quả phân tích</em> để đối chiếu.
+        </div>
+
+        <div class="note-gdpt">
+          <strong>Lưu ý chuẩn GDPT 2018:</strong> Khi kết luận khoảng đồng biến, nghịch biến không dùng ký hiệu hợp <strong>∪</strong> (viết <em>"và"</em>). Phân biệt rõ: <em>điểm cực trị của hàm số</em> (<span class="math-inline">x</span>), <em>giá trị cực trị</em> (<span class="math-inline">y</span>), và <em>điểm cực trị của đồ thị</em> (<span class="math-inline">M(x; y)</span>).
+        </div>
+      </aside>
+    </div>
+
+    <!-- Self-Check Practice Section -->
+    <section class="card quiz-card" aria-label="Luyện tập và kiểm tra đáp số">
+      <div class="quiz-header">
+        <h2 class="section-title" style="font-size: 1.12rem; margin: 0;">✍️ Luyện tập nhanh &amp; Kiểm tra đáp số</h2>
+        <span id="score-badge" class="badge badge-info">Đúng: 0 / 0</span>
+      </div>
+
+      <div class="quiz-controls">
+        <select id="quiz-type" class="quiz-select" aria-label="Chọn dạng bài tập">
+          <option value="random">Tất cả dạng bài (ngẫu nhiên)</option>
+          <option value="mono">Tìm m để đơn điệu trên ℝ</option>
+          <option value="extrema">Giá trị cực đại / cực tiểu</option>
+          <option value="inter">Tương giao f(x) = m</option>
+        </select>
+        <button type="button" id="btn-new-quiz" class="btn">🎲 Đổi bài toán mới</button>
+        <button type="button" id="btn-load-to-graph" class="btn">📐 Nạp hàm này lên đồ thị</button>
+      </div>
+
+      <div id="quiz-question" class="quiz-question"></div>
+
+      <div class="quiz-answer-row">
+        <label for="answer-input" style="font-weight: 600;">Đáp số của bạn:</label>
+        <input type="text" id="answer-input" class="quiz-input" inputmode="decimal" placeholder="Ví dụ: 5" autocomplete="off" />
+        <button type="button" id="btn-check" class="btn btn-primary">✔ Kiểm tra</button>
+        <button type="button" id="btn-show-sol" class="btn">📖 Xem lời giải</button>
+      </div>
+
+      <div id="quiz-feedback" class="feedback-box" role="status" aria-live="polite"></div>
+
+      <div class="hint-actions">
+        <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+      </div>
+      <div id="hint-box" class="hint-box"></div>
+
+      <div id="quiz-solution" class="solution-box"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const EPS = 1e-6;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // Plot viewport geometry (viewBox 0 0 640 420)
+      const PLOT = {
+        left: 44,
+        right: 620,
+        top: 20,
+        bottom: 384,
+        xMin: -5,
+        xMax: 5,
+        yMin: -6,
+        yMax: 6
+      };
+      PLOT.width = PLOT.right - PLOT.left;
+      PLOT.height = PLOT.bottom - PLOT.top;
+
+      // Global State
+      const state = {
+        mode: "explore", // "explore" | "param-mono" | "param-line"
+        hideResults: false,
+        showDeriv: false,
+        showInflect: true,
+        showTangent: true,
+        // Mode 1 coefficients
+        explore: { a: 1, b: 0, c: -3, d: 1 },
+        // Mode 2 parametric monotonic on R: y = a[x³ - 3mx² + 3(pm+q)x] + d
+        // Reduced discriminant of bracket: Δ' = m² - pm - q = (m - r1)(m - r2)
+        mono: { a: 1, r1: -1, r2: 3, p: 2, q: 3, d: 1, m: 0 },
+        // Mode 3 horizontal intersection y = m with f(x) having integer extrema h-k, h+k
+        line: { a: 1, h: 0, k: 1, c0: 0, m: 0 },
+        probeX: null,
+        quiz: null,
+        score: { correct: 0, total: 0 },
+        quizAnsweredCorrectly: false
+      };
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      function elSvg(tag, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      // Formatting helpers (Vietnamese GDPT 2018 style: comma decimal, Unicode minus)
+      function cleanZero(v) {
+        return Math.abs(v) < 1e-7 ? 0 : v;
+      }
+
+      function fmtNum(v, maxDec = 2) {
+        const val = cleanZero(v);
+        const factor = Math.pow(10, maxDec);
+        const rounded = Math.round(val * factor) / factor;
+        if (Math.abs(rounded) < 1e-7) return "0";
+        const sign = rounded < 0 ? "−" : "";
+        const absStr = Math.abs(rounded).toString().replace(".", ",");
+        return sign + absStr;
+      }
+
+      function fmtNumPlain(v, maxDec = 2) {
+        return fmtNum(v, maxDec).replace("−", "-");
+      }
+
+      function parseUserNumber(raw) {
+        if (typeof raw !== "string") return NaN;
+        const normalized = raw.trim().replace(/\s+/g, "").replace(/−/g, "-").replace(/,/g, ".");
+        if (!/^-?\d+(\.\d+)?$/.test(normalized)) return NaN;
+        return Number(normalized);
+      }
+
+      function fmtParen(v, maxDec = 2) {
+        const s = fmtNum(v, maxDec);
+        return v < -1e-7 ? `(${s})` : s;
+      }
+
+      function formatPoly(terms) {
+        // terms: array of { coef, suffix } ordered high to low degree
+        let out = "";
+        for (const t of terms) {
+          const c = cleanZero(t.coef);
+          if (Math.abs(c) < 1e-7) continue;
+          const absC = Math.abs(c);
+          let mag = "";
+          if (t.suffix === "" || Math.abs(absC - 1) > 1e-7) {
+            mag = fmtNum(absC, 2);
+          }
+          if (out === "") {
+            out += (c < 0 ? "−" : "") + mag + t.suffix;
+          } else {
+            out += (c < 0 ? " − " : " + ") + mag + t.suffix;
+          }
+        }
+        return out || "0";
+      }
+
+      function formatCubic(a, b, c, d) {
+        return formatPoly([
+          { coef: a, suffix: "x³" },
+          { coef: b, suffix: "x²" },
+          { coef: c, suffix: "x" },
+          { coef: d, suffix: "" }
+        ]);
+      }
+
+      function formatQuadratic(A, B, C) {
+        return formatPoly([
+          { coef: A, suffix: "x²" },
+          { coef: B, suffix: "x" },
+          { coef: C, suffix: "" }
+        ]);
+      }
+
+      function formatParamCubic(a, p, q, d) {
+        // y = a[x³ - 3mx² + 3(pm + q)x] + d
+        const parts = [];
+        // x³ term
+        parts.push(a > 0 ? "x³" : "−x³");
+        // x² term: -3a m x²
+        const bSign = (-3 * a) > 0 ? " + " : " − ";
+        parts.push(`${bSign}3mx²`);
+        // x term: 3a(pm + q)x
+        if (p === 0) {
+          const cVal = 3 * a * q;
+          if (cVal !== 0) {
+            parts.push(`${cVal > 0 ? " + " : " − "}${Math.abs(cVal)}x`);
+          }
+        } else if (q === 0) {
+          const ap = 3 * a * p;
+          parts.push(`${ap > 0 ? " + " : " − "}${Math.abs(ap)}mx`);
+        } else {
+          const outerPos = (a * p) > 0;
+          const innerP = outerPos ? a * p : -a * p;
+          const innerQ = outerPos ? a * q : -a * q;
+          const inner = formatPoly([
+            { coef: innerP, suffix: "m" },
+            { coef: innerQ, suffix: "" }
+          ]);
+          parts.push(`${outerPos ? " + " : " − "}3(${inner})x`);
+        }
+        // constant term
+        if (Math.abs(d) > 1e-7) {
+          parts.push(`${d > 0 ? " + " : " − "}${fmtNum(Math.abs(d), 2)}`);
+        }
+        return parts.join("");
+      }
+
+      function formatLinearM(p, q) {
+        return formatPoly([
+          { coef: p, suffix: "m" },
+          { coef: q, suffix: "" }
+        ]);
+      }
+
+      function makeLineCoeffs(a, h, k, c0) {
+        // y(u) = a(u³ - 3k²u) + c0 with u = x - h
+        const b = -3 * a * h;
+        const c = 3 * a * (h * h - k * k);
+        const d = c0 + a * (h * h * h - 3 * h * k * k);
+        return { a, b, c, d };
+      }
+
+      function getCurrentCoeffs() {
+        if (state.mode === "explore") {
+          return { ...state.explore };
+        }
+        if (state.mode === "param-mono") {
+          const { a, p, q, d, m } = state.mono;
+          return {
+            a,
+            b: -3 * a * m,
+            c: 3 * a * (p * m + q),
+            d
+          };
+        }
+        const { a, h, k, c0 } = state.line;
+        return makeLineCoeffs(a, h, k, c0);
+      }
+
+      // Calculus analysis
+      function evalF(co, x) {
+        return ((co.a * x + co.b) * x + co.c) * x + co.d;
+      }
+
+      function evalFp(co, x) {
+        return (3 * co.a * x + 2 * co.b) * x + co.c;
+      }
+
+      function analyzeFunction(co) {
+        const { a, b, c, d } = co;
+        const isCubic = Math.abs(a) > EPS;
+        const A = 3 * a;
+        const B = 2 * b;
+        const C = c;
+
+        if (!isCubic) {
+          // Degenerate case (quadratic or linear)
+          const isQuad = Math.abs(b) > EPS;
+          let vertex = null;
+          if (isQuad) {
+            const vx = -c / (2 * b);
+            vertex = { x: vx, y: evalF(co, vx) };
+          }
+          return {
+            isCubic: false,
+            isQuad,
+            A, B, C,
+            deltaP: 0,
+            roots: vertex ? [vertex.x] : [],
+            extremaType: isQuad ? "quad" : "linear",
+            cd: isQuad && b < 0 ? vertex : null,
+            ct: isQuad && b > 0 ? vertex : null,
+            inflect: null,
+            incIntervals: [],
+            decIntervals: []
+          };
+        }
+
+        const deltaP = cleanZero(b * b - 3 * a * c);
+        const xi = cleanZero(-b / (3 * a));
+        const inflect = { x: xi, y: cleanZero(evalF(co, xi)) };
+
+        if (deltaP > EPS) {
+          const sq = Math.sqrt(deltaP);
+          let x1 = (-b - sq) / (3 * a);
+          let x2 = (-b + sq) / (3 * a);
+          if (x1 > x2) [x1, x2] = [x2, x1];
+          x1 = cleanZero(x1);
+          x2 = cleanZero(x2);
+          const p1 = { x: x1, y: cleanZero(evalF(co, x1)) };
+          const p2 = { x: x2, y: cleanZero(evalF(co, x2)) };
+          if (a > 0) {
+            return {
+              isCubic: true, A, B, C, deltaP,
+              roots: [x1, x2],
+              extremaType: "two",
+              cd: p1, ct: p2, inflect,
+              incIntervals: [`(−∞; ${fmtNum(x1)})`, `(${fmtNum(x2)}; +∞)`],
+              decIntervals: [`(${fmtNum(x1)}; ${fmtNum(x2)})`]
+            };
+          } else {
+            return {
+              isCubic: true, A, B, C, deltaP,
+              roots: [x1, x2],
+              extremaType: "two",
+              cd: p2, ct: p1, inflect,
+              incIntervals: [`(${fmtNum(x1)}; ${fmtNum(x2)})`],
+              decIntervals: [`(−∞; ${fmtNum(x1)})`, `(${fmtNum(x2)}; +∞)`]
+            };
+          }
+        } else if (Math.abs(deltaP) <= EPS) {
+          return {
+            isCubic: true, A, B, C, deltaP: 0,
+            roots: [xi],
+            extremaType: "double",
+            cd: null, ct: null, inflect,
+            incIntervals: a > 0 ? ["ℝ"] : [],
+            decIntervals: a < 0 ? ["ℝ"] : []
+          };
+        } else {
+          return {
+            isCubic: true, A, B, C, deltaP,
+            roots: [],
+            extremaType: "none",
+            cd: null, ct: null, inflect,
+            incIntervals: a > 0 ? ["ℝ"] : [],
+            decIntervals: a < 0 ? ["ℝ"] : []
+          };
+        }
+      }
+
+      // Exact root finding for f(x) = targetY on [xMin, xMax] using monotonic splitting + bisection
+      function solveFxEqM(co, targetY, xMin = -12, xMax = 12) {
+        const info = analyzeFunction(co);
+        const breaks = [xMin, ...info.roots.filter((r) => r > xMin + EPS && r < xMax - EPS), xMax];
+        const found = [];
+
+        const pushUnique = (x) => {
+          if (!found.some((v) => Math.abs(v - x) < 1e-3)) {
+            found.push(cleanZero(x));
+          }
+        };
+
+        for (let i = 0; i < breaks.length - 1; i++) {
+          let lo = breaks[i];
+          let hi = breaks[i + 1];
+          let flo = evalF(co, lo) - targetY;
+          let fhi = evalF(co, hi) - targetY;
+
+          if (Math.abs(flo) < 1e-5) {
+            pushUnique(lo);
+            continue;
+          }
+          if (Math.abs(fhi) < 1e-5) {
+            pushUnique(hi);
+            continue;
+          }
+          if (flo * fhi < 0) {
+            for (let it = 0; it < 44; it++) {
+              const mid = 0.5 * (lo + hi);
+              const fmid = evalF(co, mid) - targetY;
+              if (Math.abs(fmid) < 1e-9) {
+                lo = hi = mid;
+                break;
+              }
+              if (flo * fmid < 0) {
+                hi = mid;
+                fhi = fmid;
+              } else {
+                lo = mid;
+                flo = fmid;
+              }
+            }
+            pushUnique(0.5 * (lo + hi));
+          }
+        }
+        return found.sort((u, v) => u - v);
+      }
+
+      // Coordinate transforms
+      function sx(x) {
+        return PLOT.left + ((x - PLOT.xMin) / (PLOT.xMax - PLOT.xMin)) * PLOT.width;
+      }
+
+      function sy(y) {
+        return PLOT.bottom - ((y - PLOT.yMin) / (PLOT.yMax - PLOT.yMin)) * PLOT.height;
+      }
+
+      function invSx(px) {
+        return PLOT.xMin + ((px - PLOT.left) / PLOT.width) * (PLOT.xMax - PLOT.xMin);
+      }
+
+      function adjustViewport(co, info) {
+        if (state.mode === "param-mono") {
+          const { m } = state.mono;
+          const xCenter = Math.max(-2, Math.min(2, m));
+          PLOT.xMin = -5;
+          PLOT.xMax = 5;
+          PLOT.yMin = -8;
+          PLOT.yMax = 8;
+          // Auto-expand if extrema exceed range
+          if (info.cd && Math.abs(info.cd.y) > 6.5 || info.ct && Math.abs(info.ct.y) > 6.5) {
+            const maxAbs = Math.max(
+              8,
+              info.cd ? Math.abs(info.cd.y) : 0,
+              info.ct ? Math.abs(info.ct.y) : 0
+            );
+            const cap = Math.min(60, Math.ceil(maxAbs * 1.2));
+            PLOT.yMin = -cap;
+            PLOT.yMax = cap;
+          }
+          void xCenter;
+        } else if (state.mode === "param-line") {
+          PLOT.xMin = -4.5;
+          PLOT.xMax = 4.5;
+          const maxExt = Math.max(
+            6,
+            info.cd ? Math.abs(info.cd.y) + 2 : 0,
+            info.ct ? Math.abs(info.ct.y) + 2 : 0,
+            Math.abs(state.line.m) + 1
+          );
+          const cap = Math.ceil(Math.max(6, maxExt));
+          PLOT.yMin = -cap;
+          PLOT.yMax = cap;
+        } else {
+          PLOT.xMin = -5;
+          PLOT.xMax = 5;
+          PLOT.yMin = -6;
+          PLOT.yMax = 6;
+        }
+      }
+
+      function pickStep(range, maxTicks = 10) {
+        const raw = range / maxTicks;
+        if (raw <= 1) return 1;
+        if (raw <= 2) return 2;
+        if (raw <= 5) return 5;
+        if (raw <= 10) return 10;
+        return Math.ceil(raw / 10) * 10;
+      }
+
+      function renderGraph() {
+        const co = getCurrentCoeffs();
+        const info = analyzeFunction(co);
+        adjustViewport(co, info);
+
+        const gGrid = $("layer-grid");
+        const gAxes = $("layer-axes");
+        const gCurves = $("layer-curves");
+        const gHelpers = $("layer-helpers");
+        const gMarkers = $("layer-markers");
+        gGrid.innerHTML = "";
+        gAxes.innerHTML = "";
+        gCurves.innerHTML = "";
+        gHelpers.innerHTML = "";
+        gMarkers.innerHTML = "";
+
+        const xStep = pickStep(PLOT.xMax - PLOT.xMin, 10);
+        const yStep = pickStep(PLOT.yMax - PLOT.yMin, 10);
+
+        // Background frame
+        gGrid.appendChild(elSvg("rect", {
+          x: PLOT.left, y: PLOT.top, width: PLOT.width, height: PLOT.height,
+          fill: "var(--bg-surface)", stroke: "var(--border-color)", "stroke-width": 1
+        }));
+
+        // Grid lines X
+        for (let x = Math.ceil(PLOT.xMin / xStep) * xStep; x <= PLOT.xMax + 1e-6; x += xStep) {
+          const px = sx(x);
+          gGrid.appendChild(elSvg("line", {
+            x1: px, y1: PLOT.top, x2: px, y2: PLOT.bottom,
+            stroke: "var(--border-color)", "stroke-width": 1, "stroke-opacity": 0.55
+          }));
+          if (Math.abs(x) > 1e-6) {
+            const lbl = elSvg("text", {
+              x: px, y: Math.min(PLOT.bottom + 15, Math.max(PLOT.top + 14, sy(0) + 15)),
+              "text-anchor": "middle", "font-size": 11, fill: "var(--text-muted)"
+            });
+            lbl.textContent = fmtNum(x, 0);
+            gAxes.appendChild(lbl);
+          }
+        }
+
+        // Grid lines Y
+        for (let y = Math.ceil(PLOT.yMin / yStep) * yStep; y <= PLOT.yMax + 1e-6; y += yStep) {
+          const py = sy(y);
+          gGrid.appendChild(elSvg("line", {
+            x1: PLOT.left, y1: py, x2: PLOT.right, y2: py,
+            stroke: "var(--border-color)", "stroke-width": 1, "stroke-opacity": 0.55
+          }));
+          if (Math.abs(y) > 1e-6) {
+            const lblX = Math.max(PLOT.left - 8, Math.min(PLOT.right - 14, sx(0) - 8));
+            const lbl = elSvg("text", {
+              x: lblX, y: py + 4,
+              "text-anchor": "end", "font-size": 11, fill: "var(--text-muted)"
+            });
+            lbl.textContent = fmtNum(y, 0);
+            gAxes.appendChild(lbl);
+          }
+        }
+
+        // Axes X & Y
+        const ox = sx(0);
+        const oy = sy(0);
+        if (oy >= PLOT.top && oy <= PLOT.bottom) {
+          gAxes.appendChild(elSvg("line", {
+            x1: PLOT.left, y1: oy, x2: PLOT.right + 8, y2: oy,
+            stroke: "var(--text-main)", "stroke-width": 1.6
+          }));
+          gAxes.appendChild(elSvg("polygon", {
+            points: `${PLOT.right + 12},${oy} ${PLOT.right + 3},${oy - 4} ${PLOT.right + 3},${oy + 4}`,
+            fill: "var(--text-main)"
+          }));
+          const tx = elSvg("text", {
+            x: PLOT.right + 6, y: oy - 10,
+            "font-size": 13, "font-style": "italic", "font-weight": 700, fill: "var(--text-main)"
+          });
+          tx.textContent = "x";
+          gAxes.appendChild(tx);
+        }
+
+        if (ox >= PLOT.left && ox <= PLOT.right) {
+          gAxes.appendChild(elSvg("line", {
+            x1: ox, y1: PLOT.bottom, x2: ox, y2: PLOT.top - 8,
+            stroke: "var(--text-main)", "stroke-width": 1.6
+          }));
+          gAxes.appendChild(elSvg("polygon", {
+            points: `${ox},${PLOT.top - 12} ${ox - 4},${PLOT.top - 3} ${ox + 4},${PLOT.top - 3}`,
+            fill: "var(--text-main)"
+          }));
+          const ty = elSvg("text", {
+            x: ox + 10, y: PLOT.top - 2,
+            "font-size": 13, "font-style": "italic", "font-weight": 700, fill: "var(--text-main)"
+          });
+          ty.textContent = "y";
+          gAxes.appendChild(ty);
+        }
+
+        if (ox >= PLOT.left && ox <= PLOT.right && oy >= PLOT.top && oy <= PLOT.bottom) {
+          const to = elSvg("text", {
+            x: ox - 7, y: oy + 15, "text-anchor": "end",
+            "font-size": 12, "font-style": "italic", "font-weight": 600, fill: "var(--text-muted)"
+          });
+          to.textContent = "O";
+          gAxes.appendChild(to);
+        }
+
+        // Optional Derivative curve y' = f'(x)
+        if (state.showDeriv) {
+          const steps = 220;
+          let dPath = "";
+          for (let i = 0; i <= steps; i++) {
+            const x = PLOT.xMin + (i / steps) * (PLOT.xMax - PLOT.xMin);
+            const y = evalFp(co, x);
+            const px = sx(x);
+            const py = sy(Math.max(PLOT.yMin - 20, Math.min(PLOT.yMax + 20, y)));
+            dPath += (i === 0 ? "M" : "L") + px.toFixed(2) + "," + py.toFixed(2) + " ";
+          }
+          gCurves.appendChild(elSvg("path", {
+            d: dPath, fill: "none",
+            stroke: "var(--deriv-color)", "stroke-width": 2,
+            "stroke-dasharray": "6,4", opacity: 0.9
+          }));
+        }
+
+        // Main curve split by derivative roots to color monotonicity
+        const splitPts = [PLOT.xMin];
+        for (const r of info.roots) {
+          if (r > PLOT.xMin + EPS && r < PLOT.xMax - EPS) splitPts.push(r);
+        }
+        splitPts.push(PLOT.xMax);
+
+        for (let i = 0; i < splitPts.length - 1; i++) {
+          const segStart = splitPts[i];
+          const segEnd = splitPts[i + 1];
+          const midX = 0.5 * (segStart + segEnd);
+          const slope = evalFp(co, midX);
+          const color = slope >= 0 ? "var(--inc-color)" : "var(--dec-color)";
+          const nSteps = Math.max(40, Math.round(((segEnd - segStart) / (PLOT.xMax - PLOT.xMin)) * 240));
+          let pathD = "";
+          for (let j = 0; j <= nSteps; j++) {
+            const x = segStart + (j / nSteps) * (segEnd - segStart);
+            const y = evalF(co, x);
+            const px = sx(x);
+            const py = sy(Math.max(PLOT.yMin - 50, Math.min(PLOT.yMax + 50, y)));
+            pathD += (j === 0 ? "M" : "L") + px.toFixed(2) + "," + py.toFixed(2) + " ";
+          }
+          gCurves.appendChild(elSvg("path", {
+            d: pathD, fill: "none",
+            stroke: color, "stroke-width": 3.2, "stroke-linecap": "round", "stroke-linejoin": "round"
+          }));
+        }
+
+        // Mode 3: horizontal line y = m and intersections
+        if (state.mode === "param-line") {
+          const m = state.line.m;
+          const my = sy(m);
+          if (my >= PLOT.top && my <= PLOT.bottom) {
+            gHelpers.appendChild(elSvg("line", {
+              x1: PLOT.left, y1: my, x2: PLOT.right, y2: my,
+              stroke: "var(--m-color)", "stroke-width": 2.4, "stroke-dasharray": "7,4"
+            }));
+            const ml = elSvg("text", {
+              x: PLOT.right - 8, y: my - 7, "text-anchor": "end",
+              "font-size": 12, "font-weight": 700, fill: "var(--m-color)"
+            });
+            ml.textContent = `y = ${fmtNum(m, 1)}`;
+            gMarkers.appendChild(ml);
+          }
+
+          const rootsM = solveFxEqM(co, m, -12, 12);
+          for (const rx of rootsM) {
+            if (rx >= PLOT.xMin && rx <= PLOT.xMax && m >= PLOT.yMin && m <= PLOT.yMax) {
+              const px = sx(rx);
+              const py = sy(m);
+              gMarkers.appendChild(elSvg("line", {
+                x1: px, y1: py, x2: px, y2: Math.min(PLOT.bottom, Math.max(PLOT.top, sy(0))),
+                stroke: "var(--m-color)", "stroke-width": 1.2, "stroke-dasharray": "3,3", opacity: 0.75
+              }));
+              gMarkers.appendChild(elSvg("circle", {
+                cx: px, cy: py, r: 5.5,
+                fill: "var(--m-color)", stroke: "var(--bg-surface)", "stroke-width": 2
+              }));
+            }
+          }
+        }
+
+        // Extrema markers & dashed projections
+        const drawExtMarker = (pt, label, color) => {
+          if (!pt) return;
+          if (pt.x < PLOT.xMin - 0.1 || pt.x > PLOT.xMax + 0.1 || pt.y < PLOT.yMin - 0.1 || pt.y > PLOT.yMax + 0.1) return;
+          const px = sx(pt.x);
+          const py = sy(pt.y);
+          const axisY = Math.min(PLOT.bottom, Math.max(PLOT.top, sy(0)));
+          const axisX = Math.min(PLOT.right, Math.max(PLOT.left, sx(0)));
+          gHelpers.appendChild(elSvg("line", {
+            x1: px, y1: py, x2: px, y2: axisY,
+            stroke: color, "stroke-width": 1.2, "stroke-dasharray": "4,3", opacity: 0.75
+          }));
+          gHelpers.appendChild(elSvg("line", {
+            x1: px, y1: py, x2: axisX, y2: py,
+            stroke: color, "stroke-width": 1.2, "stroke-dasharray": "4,3", opacity: 0.75
+          }));
+          gMarkers.appendChild(elSvg("circle", {
+            cx: px, cy: py, r: 6,
+            fill: color, stroke: "var(--bg-surface)", "stroke-width": 2
+          }));
+          const isCD = label === "CĐ";
+          const txtY = isCD ? py - 11 : py + 18;
+          const txt = elSvg("text", {
+            x: px, y: Math.max(PLOT.top + 14, Math.min(PLOT.bottom - 6, txtY)),
+            "text-anchor": "middle", "font-size": 11.5, "font-weight": 700, fill: color
+          });
+          txt.textContent = state.hideResults ? label : `${label}(${fmtNum(pt.x)}; ${fmtNum(pt.y)})`;
+          gMarkers.appendChild(txt);
+        };
+
+        drawExtMarker(info.cd, "CĐ", "var(--cd-color)");
+        drawExtMarker(info.ct, "CT", "var(--ct-color)");
+
+        // Inflection point I
+        if (state.showInflect && info.inflect) {
+          const pt = info.inflect;
+          if (pt.x >= PLOT.xMin && pt.x <= PLOT.xMax && pt.y >= PLOT.yMin && pt.y <= PLOT.yMax) {
+            const px = sx(pt.x);
+            const py = sy(pt.y);
+            gMarkers.appendChild(elSvg("rect", {
+              x: px - 4.5, y: py - 4.5, width: 9, height: 9,
+              fill: "var(--m-color)", stroke: "var(--bg-surface)", "stroke-width": 1.6,
+              transform: `rotate(45 ${px} ${py})`
+            }));
+            const lbl = elSvg("text", {
+              x: px + 10, y: py - 8,
+              "font-size": 11, "font-weight": 700, fill: "var(--m-color)"
+            });
+            lbl.textContent = state.hideResults ? "I" : `I(${fmtNum(pt.x)}; ${fmtNum(pt.y)})`;
+            gMarkers.appendChild(lbl);
+          }
+        }
+
+        // Re-render probe if active
+        renderProbe();
+      }
+
+      function renderProbe() {
+        const gProbe = $("layer-probe");
+        gProbe.innerHTML = "";
+        const strip = $("probe-readout");
+        const co = getCurrentCoeffs();
+
+        if (state.probeX === null) {
+          strip.innerHTML = `
+            <span>Điểm dò: <strong>x₀ = —</strong></span>
+            <span>Giá trị hàm: <strong>f(x₀) = —</strong></span>
+            <span>Hệ số góc: <strong>f'(x₀) = —</strong></span>
+            <span>Chiều biến thiên: <strong>—</strong></span>`;
+          return;
+        }
+
+        const x0 = Math.max(PLOT.xMin, Math.min(PLOT.xMax, Math.round(state.probeX * 10) / 10));
+        const y0 = evalF(co, x0);
+        const slope = evalFp(co, x0);
+        const px = sx(x0);
+        const py = sy(y0);
+
+        const slopeLabel = Math.abs(slope) < 1e-4 ? "Dừng (y'=0)" : slope > 0 ? "Đồng biến ↗" : "Nghịch biến ↘";
+        const color = Math.abs(slope) < 1e-4 ? "var(--m-color)" : slope > 0 ? "var(--inc-color)" : "var(--dec-color)";
+
+        strip.innerHTML = `
+          <span>Điểm dò: <strong>x₀ = ${fmtNum(x0, 1)}</strong></span>
+          <span>Giá trị hàm: <strong>f(x₀) = ${fmtNum(y0, 2)}</strong></span>
+          <span>Đạo hàm: <strong style="color:${color};">f'(x₀) = ${fmtNum(slope, 2)}</strong></span>
+          <span>Trạng thái: <strong style="color:${color};">${slopeLabel}</strong></span>`;
+
+        if (py >= PLOT.top - 4 && py <= PLOT.bottom + 4) {
+          // Tangent line segment
+          if (state.showTangent) {
+            const dx = (PLOT.xMax - PLOT.xMin) * 0.14;
+            const xL = x0 - dx;
+            const xR = x0 + dx;
+            const yL = y0 - slope * dx;
+            const yR = y0 + slope * dx;
+            gProbe.appendChild(elSvg("line", {
+              x1: sx(xL), y1: sy(yL), x2: sx(xR), y2: sy(yR),
+              stroke: color, "stroke-width": 2, opacity: 0.85,
+              "clip-path": "url(#plot-clip)"
+            }));
+          }
+
+          gProbe.appendChild(elSvg("circle", {
+            cx: px, cy: py, r: 5,
+            fill: color, stroke: "var(--bg-surface)", "stroke-width": 2
+          }));
+        }
+      }
+
+      // Render Bảng biến thiên (BBT)
+      function renderBBT(co, info) {
+        const container = $("bbt-container");
+        if (state.hideResults) {
+          container.innerHTML = `<div class="hidden-placeholder" style="padding:12px;">Bảng biến thiên đang ẩn. Hãy tự lập BBT rồi bấm <em>Hiện kết quả phân tích</em> để kiểm tra.</div>`;
+          return;
+        }
+
+        if (!info.isCubic) {
+          container.innerHTML = `<div class="note-gdpt" style="margin-top:0;">Hệ số <strong>a = 0</strong>: hàm số không còn là hàm bậc ba (đây là ${info.isQuad ? "hàm số bậc hai" : "hàm số bậc nhất / hằng"}).</div>`;
+          return;
+        }
+
+        const { a } = co;
+        const limNeg = a > 0 ? "−∞" : "+∞";
+        const limPos = a > 0 ? "+∞" : "−∞";
+
+        if (info.extremaType === "two") {
+          const [x1, x2] = info.roots;
+          const y1 = evalF(co, x1);
+          const y2 = evalF(co, x2);
+          const s1 = a > 0 ? "+" : "−";
+          const s2 = a > 0 ? "−" : "+";
+          const s3 = a > 0 ? "+" : "−";
+
+          // Coordinates inside 300x74 viewBox for Y row
+          const yLow = 60, yHigh = 16;
+          const pts = a > 0
+            ? [
+                { x: 18, y: yLow, txt: "−∞" },
+                { x: 108, y: yHigh, txt: fmtNum(y1) },
+                { x: 192, y: yLow, txt: fmtNum(y2) },
+                { x: 282, y: yHigh, txt: "+∞" }
+              ]
+            : [
+                { x: 18, y: yHigh, txt: "+∞" },
+                { x: 108, y: yLow, txt: fmtNum(y1) },
+                { x: 192, y: yHigh, txt: fmtNum(y2) },
+                { x: 282, y: yLow, txt: "−∞" }
+              ];
+
+          const arrowSvg = makeBBTArrowSvg(pts, 300);
+
+          container.innerHTML = `
+            <table class="bbt-table">
+              <tr>
+                <td class="bbt-label">x</td>
+                <td style="width:16%;">−∞</td>
+                <td style="width:18%;">${fmtNum(x1)}</td>
+                <td style="width:18%;"></td>
+                <td style="width:18%;">${fmtNum(x2)}</td>
+                <td style="width:16%;">+∞</td>
+              </tr>
+              <tr>
+                <td class="bbt-label">y'</td>
+                <td>${s1}</td>
+                <td><strong>0</strong></td>
+                <td>${s2}</td>
+                <td><strong>0</strong></td>
+                <td>${s3}</td>
+              </tr>
+              <tr>
+                <td class="bbt-label">y</td>
+                <td colspan="5" class="bbt-y-cell">${arrowSvg}</td>
+              </tr>
+            </table>`;
+        } else {
+          // Monotonic on R (double root or negative discriminant)
+          const sign = a > 0 ? "+" : "−";
+          const pts = a > 0
+            ? [{ x: 22, y: 58, txt: limNeg }, { x: 278, y: 18, txt: limPos }]
+            : [{ x: 22, y: 18, txt: limNeg }, { x: 278, y: 58, txt: limPos }];
+          const arrowSvg = makeBBTArrowSvg(pts, 300);
+
+          if (info.extremaType === "double") {
+            const x0 = info.roots[0];
+            const y0 = evalF(co, x0);
+            const ptsD = a > 0
+              ? [{ x: 22, y: 58, txt: "−∞" }, { x: 150, y: 38, txt: fmtNum(y0) }, { x: 278, y: 18, txt: "+∞" }]
+              : [{ x: 22, y: 18, txt: "+∞" }, { x: 150, y: 38, txt: fmtNum(y0) }, { x: 278, y: 58, txt: "−∞" }];
+            container.innerHTML = `
+              <table class="bbt-table">
+                <tr>
+                  <td class="bbt-label">x</td>
+                  <td style="width:28%;">−∞</td>
+                  <td style="width:28%;">${fmtNum(x0)}</td>
+                  <td style="width:28%;">+∞</td>
+                </tr>
+                <tr>
+                  <td class="bbt-label">y'</td>
+                  <td>${sign}</td>
+                  <td><strong>0</strong></td>
+                  <td>${sign}</td>
+                </tr>
+                <tr>
+                  <td class="bbt-label">y</td>
+                  <td colspan="3" class="bbt-y-cell">${makeBBTArrowSvg(ptsD, 300)}</td>
+                </tr>
+              </table>`;
+          } else {
+            container.innerHTML = `
+              <table class="bbt-table">
+                <tr>
+                  <td class="bbt-label">x</td>
+                  <td style="width:42%;">−∞</td>
+                  <td style="width:42%;">+∞</td>
+                </tr>
+                <tr>
+                  <td class="bbt-label">y'</td>
+                  <td colspan="2">${sign}</td>
+                </tr>
+                <tr>
+                  <td class="bbt-label">y</td>
+                  <td colspan="2" class="bbt-y-cell">${arrowSvg}</td>
+                </tr>
+              </table>`;
+          }
+        }
+      }
+
+      function makeBBTArrowSvg(pts, w) {
+        let lines = "";
+        let labels = "";
+        const markerId = "bbt-arr-" + Math.random().toString(36).slice(2, 7);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p = pts[i];
+          const q = pts[i + 1];
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const len = Math.hypot(dx, dy);
+          const padS = 18;
+          const padE = 20;
+          const x1 = p.x + (dx / len) * padS;
+          const y1 = p.y + (dy / len) * padS;
+          const x2 = q.x - (dx / len) * padE;
+          const y2 = q.y - (dy / len) * padE;
+          const col = dy < 0 ? "var(--inc-color)" : "var(--dec-color)";
+          lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2" marker-end="url(#${markerId})" />`;
+        }
+        for (const p of pts) {
+          labels += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-main)">${p.txt}</text>`;
+        }
+        return `<svg class="bbt-y-svg" viewBox="0 0 ${w} 74" preserveAspectRatio="none">
+          <defs>
+            <marker id="${markerId}" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0 0, 7 3.5, 0 7" fill="var(--text-muted)" />
+            </marker>
+          </defs>
+          ${lines}${labels}
+        </svg>`;
+      }
+
+      // Render parameter number line in Mode 2
+      function renderMAxis() {
+        const svg = $("m-axis-svg");
+        svg.innerHTML = "";
+        const { r1, r2, m } = state.mono;
+        const mMin = -4.5, mMax = 4.5;
+        const padL = 18, padR = 302;
+        const mapX = (v) => padL + ((v - mMin) / (mMax - mMin)) * (padR - padL);
+
+        // Base axis
+        svg.appendChild(elSvg("line", {
+          x1: padL - 6, y1: 30, x2: padR + 8, y2: 30,
+          stroke: "var(--text-main)", "stroke-width": 1.6
+        }));
+        svg.appendChild(elSvg("polygon", {
+          points: `${padR + 12},30 ${padR + 4},26 ${padR + 4},34`,
+          fill: "var(--text-main)"
+        }));
+
+        // Highlight valid interval [r1; r2] only when results are visible
+        if (!state.hideResults) {
+          const x1 = mapX(r1);
+          const x2 = mapX(r2);
+          svg.appendChild(elSvg("rect", {
+            x: x1, y: 24, width: Math.max(2, x2 - x1), height: 12, rx: 4,
+            fill: "var(--inc-color)", opacity: 0.35
+          }));
+          for (const rv of [r1, r2]) {
+            const rx = mapX(rv);
+            svg.appendChild(elSvg("circle", {
+              cx: rx, cy: 30, r: 4,
+              fill: "var(--inc-color)", stroke: "var(--bg-surface)", "stroke-width": 1.2
+            }));
+            const rl = elSvg("text", {
+              x: rx, y: 50, "text-anchor": "middle",
+              "font-size": 10.5, "font-weight": 700, fill: "var(--inc-color)"
+            });
+            rl.textContent = fmtNum(rv, 0);
+            svg.appendChild(rl);
+          }
+        } else {
+          // Reference ticks only
+          for (let t = -4; t <= 4; t += 2) {
+            const tx = mapX(t);
+            svg.appendChild(elSvg("line", { x1: tx, y1: 27, x2: tx, y2: 33, stroke: "var(--text-muted)" }));
+            const tl = elSvg("text", { x: tx, y: 49, "text-anchor": "middle", "font-size": 10, fill: "var(--text-muted)" });
+            tl.textContent = fmtNum(t, 0);
+            svg.appendChild(tl);
+          }
+        }
+
+        // Current m marker
+        const mx = mapX(m);
+        svg.appendChild(elSvg("circle", {
+          cx: mx, cy: 30, r: 6,
+          fill: "var(--m-color)", stroke: "var(--bg-surface)", "stroke-width": 2
+        }));
+        const ml = elSvg("text", {
+          x: mx, y: 14, "text-anchor": "middle",
+          "font-size": 11, "font-weight": 700, fill: "var(--m-color)"
+        });
+        ml.textContent = `m=${fmtNum(m, 1)}`;
+        svg.appendChild(ml);
+      }
+
+      // Update entire UI
+      function updateAll() {
+        const co = getCurrentCoeffs();
+        const info = analyzeFunction(co);
+
+        // Live formula & status badge
+        if (state.mode === "param-mono") {
+          const { a, p, q, d, m } = state.mono;
+          $("live-formula").textContent = `y = ${formatParamCubic(a, p, q, d)}`;
+          $("val-m-mono").textContent = fmtNum(m, 1);
+          const dirText = a > 0 ? "đồng biến" : "nghịch biến";
+          $("mono-task-desc").innerHTML = `Tìm tham số <strong>m</strong> để hàm số <strong>${dirText} trên ℝ</strong> (tương đương <span class="math-inline">${a > 0 ? "y' ≥ 0" : "y' ≤ 0"}</span> với mọi <span class="math-inline">x ∈ ℝ</span>).`;
+          const isValidMono = info.deltaP <= EPS;
+          const badge = $("live-status");
+          badge.className = `badge ${isValidMono ? "badge-inc" : "badge-dec"}`;
+          badge.textContent = isValidMono
+            ? (a > 0 ? "✓ Đồng biến trên ℝ" : "✓ Nghịch biến trên ℝ")
+            : "✗ Có 2 cực trị (chưa thỏa mãn)";
+        } else if (state.mode === "param-line") {
+          const { m } = state.line;
+          $("live-formula").textContent = `y = ${formatCubic(co.a, co.b, co.c, co.d)}`;
+          $("val-m-line").textContent = fmtNum(m, 1);
+          const rootsM = solveFxEqM(co, m, -12, 12);
+          const count = rootsM.length;
+          const badge = $("live-status");
+          badge.className = `badge ${count === 3 ? "badge-inc" : count === 2 ? "badge-warn" : "badge-info"}`;
+          badge.textContent = `Phương trình f(x) = m có ${count} nghiệm`;
+          $("inter-badge-wrap").innerHTML = `
+            <span class="badge ${count === 3 ? "badge-inc" : count === 2 ? "badge-warn" : "badge-info"}" style="font-size:0.88rem; padding:6px 12px;">
+              Số giao điểm hiện tại: ${count} nghiệm thực${rootsM.length ? ` (x ≈ ${rootsM.map((r) => fmtNum(r, 2)).join("; ")})` : ""}
+            </span>`;
+        } else {
+          $("live-formula").textContent = `y = ${formatCubic(co.a, co.b, co.c, co.d)}`;
+          $("val-a").textContent = fmtNum(co.a, 2);
+          $("val-b").textContent = fmtNum(co.b, 2);
+          $("val-c").textContent = fmtNum(co.c, 2);
+          $("val-d").textContent = fmtNum(co.d, 2);
+          const badge = $("live-status");
+          if (!info.isCubic) {
+            badge.className = "badge badge-warn";
+            badge.textContent = "a = 0 (không là bậc ba)";
+          } else if (info.extremaType === "two") {
+            badge.className = "badge badge-info";
+            badge.textContent = "Có 2 điểm cực trị";
+          } else if (co.a > 0) {
+            badge.className = "badge badge-inc";
+            badge.textContent = "Đồng biến trên ℝ (0 cực trị)";
+          } else {
+            badge.className = "badge badge-dec";
+            badge.textContent = "Nghịch biến trên ℝ (0 cực trị)";
+          }
+        }
+
+        // Toggle visibility of analysis
+        $("analysis-content").classList.toggle("is-hidden", state.hideResults);
+        $("analysis-hidden").classList.toggle("is-hidden", !state.hideResults);
+
+        if (!state.hideResults) {
+          renderAnalysis(co, info);
+        }
+
+        renderGraph();
+        renderBBT(co, info);
+        if (state.mode === "param-mono") renderMAxis();
+      }
+
+      function renderAnalysis(co, info) {
+        const box = $("analysis-content");
+        const derivStr = formatQuadratic(info.A, info.B, info.C);
+
+        if (!info.isCubic) {
+          box.innerHTML = `
+            <div class="analysis-row">
+              <div class="row-label">Nhận xét hệ số a</div>
+              <div>Khi <span class="math-inline">a = 0</span>, hàm số trở thành <span class="math-inline">y = ${formatPoly([{ coef: co.b, suffix: "x²" }, { coef: co.c, suffix: "x" }, { coef: co.d, suffix: "" }])}</span>, không còn là hàm bậc ba.</div>
+            </div>`;
+          return;
+        }
+
+        const incStr = info.incIntervals.length ? info.incIntervals.join(" và ") : "Không có";
+        const decStr = info.decIntervals.length ? info.decIntervals.join(" và ") : "Không có";
+
+        let html = `
+          <div class="analysis-row">
+            <div class="row-label">Đạo hàm &amp; Biệt thức Δ'</div>
+            <div><span class="math-inline">y' = ${derivStr}</span></div>
+            <div><span class="math-inline">Δ' = b² − 3ac = ${fmtNum(info.deltaP, 2)}</span></div>
+          </div>
+          <div class="analysis-row">
+            <div class="row-label">Tính đơn điệu</div>
+            <div>• Đồng biến trên: <strong style="color:var(--inc-color);">${incStr}</strong></div>
+            <div>• Nghịch biến trên: <strong style="color:var(--dec-color);">${decStr}</strong></div>
+          </div>`;
+
+        if (info.extremaType === "two") {
+          html += `
+          <div class="analysis-row">
+            <div class="row-label">Cực trị (chuẩn GDPT 2018)</div>
+            <div>• <strong style="color:var(--cd-color);">Cực đại:</strong> <span class="math-inline">x_CĐ = ${fmtNum(info.cd.x)}</span>, <span class="math-inline">y_CĐ = ${fmtNum(info.cd.y)}</span> &nbsp;|&nbsp; Điểm: <span class="math-inline">(${fmtNum(info.cd.x)}; ${fmtNum(info.cd.y)})</span></div>
+            <div>• <strong style="color:var(--ct-color);">Cực tiểu:</strong> <span class="math-inline">x_CT = ${fmtNum(info.ct.x)}</span>, <span class="math-inline">y_CT = ${fmtNum(info.ct.y)}</span> &nbsp;|&nbsp; Điểm: <span class="math-inline">(${fmtNum(info.ct.x)}; ${fmtNum(info.ct.y)})</span></div>
+          </div>`;
+        } else {
+          html += `
+          <div class="analysis-row">
+            <div class="row-label">Cực trị</div>
+            <div>Hàm số <strong>không có cực trị</strong> (vì <span class="math-inline">Δ' ${info.deltaP === 0 ? "= 0" : "&lt; 0"}</span>, <span class="math-inline">y'</span> không đổi dấu).</div>
+          </div>`;
+        }
+
+        html += `
+          <div class="analysis-row">
+            <div class="row-label">Tâm đối xứng (Điểm uốn I)</div>
+            <div><span class="math-inline">y'' = 0 ⇔ x_I = −b/(3a) = ${fmtNum(info.inflect.x)} ⇒ I(${fmtNum(info.inflect.x)}; ${fmtNum(info.inflect.y)})</span></div>
+          </div>`;
+
+        if (state.mode === "param-mono") {
+          const { a, r1, r2, p, q } = state.mono;
+          const cnt = r2 - r1 + 1;
+          const cond = a > 0 ? "y' ≥ 0, ∀x ∈ ℝ" : "y' ≤ 0, ∀x ∈ ℝ";
+          html += `
+          <div class="analysis-row" style="border-color: var(--m-color); background: color-mix(in srgb, var(--m-color) 8%, var(--bg-surface));">
+            <div class="row-label" style="color: var(--m-color);">Điều kiện tham số m</div>
+            <div><span class="math-inline">${cond} ⇔ Δ'_g = m² − (${formatLinearM(p, q)}) ≤ 0</span></div>
+            <div><span class="math-inline">⇔ (m − ${fmtParen(r1)})(m − ${fmtParen(r2)}) ≤ 0 ⇔ ${fmtNum(r1, 0)} ≤ m ≤ ${fmtNum(r2, 0)}</span></div>
+            <div>Có <strong>${cnt}</strong> giá trị nguyên của <span class="math-inline">m</span>.</div>
+          </div>`;
+        }
+
+        if (state.mode === "param-line" && info.extremaType === "two") {
+          const yCD = fmtNum(info.cd.y);
+          const yCT = fmtNum(info.ct.y);
+          html += `
+          <div class="analysis-row" style="border-color: var(--m-color); background: color-mix(in srgb, var(--m-color) 8%, var(--bg-surface));">
+            <div class="row-label" style="color: var(--m-color);">Biện luận số nghiệm f(x) = m</div>
+            <div>• <strong>3 nghiệm phân biệt:</strong> <span class="math-inline">${yCT} &lt; m &lt; ${yCD}</span></div>
+            <div>• <strong>2 nghiệm thực:</strong> <span class="math-inline">m = ${yCT}</span> hoặc <span class="math-inline">m = ${yCD}</span></div>
+            <div>• <strong>1 nghiệm thực:</strong> <span class="math-inline">m &lt; ${yCT}</span> hoặc <span class="math-inline">m &gt; ${yCD}</span></div>
+          </div>`;
+        }
+
+        box.innerHTML = html;
+      }
+
+      // Random generators for modes & quiz
+      function randInt(lo, hi) {
+        return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function randomMonoData() {
+        const a = pick([1, -1]);
+        const r1 = randInt(-3, 0);
+        const span = randInt(2, 4);
+        const r2 = Math.min(3, r1 + span);
+        const p = r1 + r2;
+        const q = -r1 * r2;
+        const d = pick([-2, -1, 0, 1, 2]);
+        return { a, r1, r2, p, q, d, m: 0 };
+      }
+
+      function randomLineData() {
+        const a = pick([1, -1, 2, -2]);
+        const h = pick([-1, 0, 1]);
+        const k = 1;
+        const c0 = Math.abs(a) === 1 ? randInt(-2, 2) : randInt(-1, 1);
+        return { a, h, k, c0, m: c0 };
+      }
+
+      // Build Practice Problem
+      function generateQuiz(kindOverride) {
+        let kind = kindOverride || $("quiz-type").value;
+        if (kind === "random") {
+          kind = pick(["mono", "extrema", "inter"]);
+        }
+
+        if (kind === "mono") {
+          const data = randomMonoData();
+          const { a, r1, r2, p, q, d } = data;
+          const cnt = r2 - r1 + 1;
+          const dir = a > 0 ? "đồng biến" : "nghịch biến";
+          const yExpr = formatParamCubic(a, p, q, d);
+          const signY = a > 0 ? "≥" : "≤";
+          const gExpr = formatQuadratic(1, -2 * 0, 0); void gExpr; // placeholder unused
+          const cLin = formatLinearM(p, q);
+          const dPrimeExpr = formatPoly([
+            { coef: 1, suffix: "m²" },
+            { coef: -p, suffix: "m" },
+            { coef: -q, suffix: "" }
+          ]);
+
+          return {
+            kind: "mono",
+            payload: data,
+            questionHTML: `Có bao nhiêu <strong>giá trị nguyên</strong> của tham số <span class="math-inline">m</span> để hàm số <span class="math-inline">y = ${yExpr}</span> <strong>${dir} trên ℝ</strong>?`,
+            answer: cnt,
+            unit: "giá trị nguyên",
+            hints: [
+              `Tính đạo hàm y' rồi đặt nhân tử chung ${a > 0 ? "3" : "−3"}. Để hàm số ${dir} trên ℝ thì ${a > 0 ? "y' ≥ 0" : "y' ≤ 0"} với mọi x ∈ ℝ.`,
+              `Với tam thức bậc hai g(x) = x² − 2mx + (${cLin}), điều kiện ${a > 0 ? "y' ≥ 0" : "y' ≤ 0"} ∀x ∈ ℝ tương đương Δ'_g ≤ 0, tức là ${dPrimeExpr} ≤ 0.`,
+              `Giải bất phương trình (m − ${fmtParen(r1)})(m − ${fmtParen(r2)}) ≤ 0 được ${fmtNum(r1, 0)} ≤ m ≤ ${fmtNum(r2, 0)}. Đếm số nguyên trong đoạn [${fmtNum(r1, 0)}; ${fmtNum(r2, 0)}].`
+            ],
+            solutionHTML: `
+              <ol>
+                <li>Tính đạo hàm: <span class="math-inline">y' = ${a > 0 ? "3" : "−3"}[x² − 2mx + (${cLin})]</span>.</li>
+                <li>Hàm số ${dir} trên ℝ khi và chỉ khi <span class="math-inline">y' ${signY} 0, ∀x ∈ ℝ</span>. Do hệ số bậc hai của ngoặc là <span class="math-inline">1 &gt; 0</span>, điều kiện tương đương:<br />
+                  <span class="math-inline">Δ'_g = (−m)² − (${cLin}) ≤ 0 ⇔ ${dPrimeExpr} ≤ 0</span>.</li>
+                <li>Phân tích nhân tử: <span class="math-inline">(m − ${fmtParen(r1)})(m − ${fmtParen(r2)}) ≤ 0 ⇔ ${fmtNum(r1, 0)} ≤ m ≤ ${fmtNum(r2, 0)}</span>.</li>
+                <li>Số giá trị nguyên của <span class="math-inline">m</span> là: <span class="math-inline">${fmtNum(r2, 0)} − ${fmtParen(r1, 0)} + 1 = <strong>${cnt}</strong></span>.</li>
+              </ol>`
+          };
+        }
+
+        if (kind === "extrema") {
+          const a = pick([1, -1, 2, -2]);
+          const h = pick([-1, 0, 1]);
+          const k = 1;
+          const c0 = Math.abs(a) === 1 ? randInt(-3, 3) : randInt(-1, 1);
+          const co = makeLineCoeffs(a, h, k, c0);
+          const info = analyzeFunction(co);
+          const askCD = pick([true, false]);
+          const targetPt = askCD ? info.cd : info.ct;
+          const lbl = askCD ? "cực đại" : "cực tiểu";
+          const sym = askCD ? "y_CĐ" : "y_CT";
+          const yExpr = formatCubic(co.a, co.b, co.c, co.d);
+          const ypExpr = formatQuadratic(info.A, info.B, info.C);
+
+          return {
+            kind: "extrema",
+            payload: co,
+            questionHTML: `Tìm <strong>giá trị ${lbl}</strong> (<span class="math-inline">${sym}</span>) của hàm số <span class="math-inline">y = ${yExpr}</span>.`,
+            answer: targetPt.y,
+            unit: "",
+            hints: [
+              `Bước 1: Tính đạo hàm y' = ${ypExpr} và giải phương trình y' = 0 để tìm hai điểm tới hạn.`,
+              `Hai nghiệm của y' = 0 là x₁ = ${fmtNum(info.roots[0], 0)} và x₂ = ${fmtNum(info.roots[1], 0)}. Xét dấu y' theo quy tắc "trong trái, ngoài cùng" với a = ${fmtNum(a, 0)}.`,
+              `Điểm ${lbl} của hàm số đạt tại x = ${fmtNum(targetPt.x, 0)}. Thay vào hàm số ban đầu để tính ${sym}.`
+            ],
+            solutionHTML: `
+              <ol>
+                <li>Tính đạo hàm: <span class="math-inline">y' = ${ypExpr}</span>.</li>
+                <li>Giải <span class="math-inline">y' = 0 ⇔ x = ${fmtNum(info.roots[0], 0)}</span> hoặc <span class="math-inline">x = ${fmtNum(info.roots[1], 0)}</span>.</li>
+                <li>Lập bảng xét dấu với <span class="math-inline">a = ${fmtNum(a, 0)}</span>: hàm số đạt ${lbl} tại <span class="math-inline">x = ${fmtNum(targetPt.x, 0)}</span>.</li>
+                <li>Thay vào công thức hàm số: <span class="math-inline">${sym} = f(${fmtNum(targetPt.x, 0)}) = <strong>${fmtNum(targetPt.y, 0)}</strong></span>.</li>
+              </ol>`
+          };
+        }
+
+        // kind === "inter"
+        const data = randomLineData();
+        const co = makeLineCoeffs(data.a, data.h, data.k, data.c0);
+        const info = analyzeFunction(co);
+        const yCD = info.cd.y;
+        const yCT = info.ct.y;
+        const subType = pick(["count3", "count1_bounded", "max3"]);
+        const yExpr = formatCubic(co.a, co.b, co.c, co.d);
+        const ypExpr = formatQuadratic(info.A, info.B, info.C);
+
+        if (subType === "count3") {
+          const ans = yCD - yCT - 1;
+          return {
+            kind: "inter",
+            payload: { ...data, m: 0.5 * (yCD + yCT) },
+            questionHTML: `Có bao nhiêu <strong>giá trị nguyên</strong> của <span class="math-inline">m</span> để phương trình <span class="math-inline">${yExpr} = m</span> có đúng <strong>3 nghiệm thực phân biệt</strong>?`,
+            answer: ans,
+            hints: [
+              `Xem phương trình là tương giao giữa đồ thị (C): y = ${yExpr} và đường thẳng nằm ngang y = m.`,
+              `Tính cực trị của (C): tìm nghiệm của y' = ${ypExpr} = 0 để suy ra y_CT và y_CĐ.`,
+              `Đường thẳng y = m cắt (C) tại 3 điểm phân biệt khi và chỉ khi y_CT < m < y_CĐ, tức là ${fmtNum(yCT, 0)} < m < ${fmtNum(yCD, 0)}.`
+            ],
+            solutionHTML: `
+              <ol>
+                <li>Đạo hàm: <span class="math-inline">y' = ${ypExpr} = 0 ⇔ x = ${fmtNum(info.roots[0], 0)}</span> hoặc <span class="math-inline">x = ${fmtNum(info.roots[1], 0)}</span>.</li>
+                <li>Hai giá trị cực trị là <span class="math-inline">y_CT = ${fmtNum(yCT, 0)}</span> và <span class="math-inline">y_CĐ = ${fmtNum(yCD, 0)}</span>.</li>
+                <li>Phương trình có 3 nghiệm thực phân biệt <span class="math-inline">⇔ ${fmtNum(yCT, 0)} &lt; m &lt; ${fmtNum(yCD, 0)}</span>.</li>
+                <li>Số giá trị nguyên của <span class="math-inline">m</span> là <span class="math-inline">(${fmtNum(yCD, 0)} − 1) − (${fmtNum(yCT, 0)} + 1) + 1 = <strong>${ans}</strong></span>.</li>
+              </ol>`
+          };
+        } else if (subType === "max3") {
+          const ans = yCD - 1;
+          return {
+            kind: "inter",
+            payload: { ...data, m: yCD - 1 },
+            questionHTML: `Tìm <strong>giá trị nguyên lớn nhất</strong> của <span class="math-inline">m</span> để phương trình <span class="math-inline">${yExpr} = m</span> có đúng <strong>3 nghiệm thực phân biệt</strong>.`,
+            answer: ans,
+            hints: [
+              `Đồ thị cắt đường thẳng y = m tại 3 điểm phân biệt khi y_CT < m < y_CĐ.`,
+              `Giải y' = ${ypExpr} = 0 để tìm điểm cực đại và tính giá trị cực đại y_CĐ.`,
+              `Vì m nguyên và m < y_CĐ = ${fmtNum(yCD, 0)}, giá trị nguyên lớn nhất là y_CĐ − 1.`
+            ],
+            solutionHTML: `
+              <ol>
+                <li>Đạo hàm: <span class="math-inline">y' = ${ypExpr} = 0</span> cho hai giá trị cực trị <span class="math-inline">y_CT = ${fmtNum(yCT, 0)}</span> và <span class="math-inline">y_CĐ = ${fmtNum(yCD, 0)}</span>.</li>
+                <li>Có 3 nghiệm thực phân biệt <span class="math-inline">⇔ ${fmtNum(yCT, 0)} &lt; m &lt; ${fmtNum(yCD, 0)}</span>.</li>
+                <li>Giá trị nguyên lớn nhất của <span class="math-inline">m</span> là <span class="math-inline">${fmtNum(yCD, 0)} − 1 = <strong>${ans}</strong></span>.</li>
+              </ol>`
+          };
+        } else {
+          // count integers in [-6; 6] for exactly 1 real root
+          let cnt = 0;
+          const validList = [];
+          for (let m = -6; m <= 6; m++) {
+            if (m < yCT || m > yCD) {
+              cnt++;
+              validList.push(m);
+            }
+          }
+          return {
+            kind: "inter",
+            payload: { ...data, m: yCD + 1 },
+            questionHTML: `Có bao nhiêu giá trị nguyên của <span class="math-inline">m ∈ [−6; 6]</span> để phương trình <span class="math-inline">${yExpr} = m</span> có đúng <strong>1 nghiệm thực</strong>?`,
+            answer: cnt,
+            hints: [
+              `Phương trình f(x) = m có đúng 1 nghiệm thực khi đường thẳng y = m nằm hoàn toàn phía trên CĐ hoặc hoàn toàn phía dưới CT.`,
+              `Tính y_CT và y_CĐ từ hai nghiệm của y' = ${ypExpr} = 0. Điều kiện là m < y_CT hoặc m > y_CĐ.`,
+              `Với y_CT = ${fmtNum(yCT, 0)} và y_CĐ = ${fmtNum(yCD, 0)}, hãy đếm số nguyên m ∈ [−6; 6] thỏa mãn m < ${fmtNum(yCT, 0)} hoặc m > ${fmtNum(yCD, 0)}.`
+            ],
+            solutionHTML: `
+              <ol>
+                <li>Giải <span class="math-inline">y' = ${ypExpr} = 0</span>, ta tìm được <span class="math-inline">y_CT = ${fmtNum(yCT, 0)}</span> và <span class="math-inline">y_CĐ = ${fmtNum(yCD, 0)}</span>.</li>
+                <li>Phương trình có đúng 1 nghiệm thực <span class="math-inline">⇔ m &lt; ${fmtNum(yCT, 0)}</span> hoặc <span class="math-inline">m &gt; ${fmtNum(yCD, 0)}</span> (lưu ý tại <span class="math-inline">m = y_CT</span> hoặc <span class="math-inline">m = y_CĐ</span> có 2 nghiệm).</li>
+                <li>Các giá trị nguyên <span class="math-inline">m ∈ [−6; 6]</span> thỏa mãn: <span class="math-inline">{${validList.map((v) => fmtNum(v, 0)).join("; ")}}</span>.</li>
+                <li>Tổng cộng có <strong>${cnt}</strong> giá trị nguyên.</li>
+              </ol>`
+          };
+        }
+      }
+
+      // Reset 3-tier hint button cleanly using HLTT.setupThreeTierHint
+      let isFirstHintInit = true;
+      function bindQuizHints(hints) {
+        const hintBox = $("hint-box");
+        hintBox.innerHTML = "";
+        if (!isFirstHintInit) {
+          const oldBtn = $("btn-hint");
+          const freshBtn = document.createElement("button");
+          freshBtn.id = "btn-hint";
+          freshBtn.className = "btn";
+          freshBtn.type = "button";
+          freshBtn.textContent = "💡 Xem gợi ý (0/3)";
+          oldBtn.replaceWith(freshBtn);
+        }
+        isFirstHintInit = false;
+        if (window.HLTT && typeof HLTT.setupThreeTierHint === "function") {
+          HLTT.setupThreeTierHint("btn-hint", "hint-box", hints);
+        }
+      }
+
+      function showQuiz(quizObj) {
+        state.quiz = quizObj;
+        state.quizAnsweredCorrectly = false;
+        $("quiz-question").innerHTML = quizObj.questionHTML;
+        $("answer-input").value = "";
+        $("quiz-feedback").className = "feedback-box";
+        $("quiz-feedback").textContent = "";
+        $("quiz-solution").className = "solution-box";
+        $("quiz-solution").innerHTML = `<strong>Lời giải chi tiết:</strong>${quizObj.solutionHTML}`;
+        bindQuizHints(quizObj.hints);
+      }
+
+      function switchMode(newMode) {
+        state.mode = newMode;
+        document.querySelectorAll(".mode-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.mode === newMode);
+        });
+        $("controls-explore").classList.toggle("is-hidden", newMode !== "explore");
+        $("controls-param-mono").classList.toggle("is-hidden", newMode !== "param-mono");
+        $("controls-param-line").classList.toggle("is-hidden", newMode !== "param-line");
+        state.probeX = null;
+        updateAll();
+      }
+
+      // Sync sliders in Mode 1
+      function setExploreSliders(a, b, c, d) {
+        state.explore = { a, b, c, d };
+        $("slider-a").value = a;
+        $("slider-b").value = b;
+        $("slider-c").value = c;
+        $("slider-d").value = d;
+        updateAll();
+      }
+
+      // Attach Events
+      function bindEvents() {
+        // Mode tabs
+        document.querySelectorAll(".mode-tab").forEach((tab) => {
+          tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+        });
+
+        // Mode 1 sliders
+        ["a", "b", "c", "d"].forEach((k) => {
+          $(`slider-${k}`).addEventListener("input", (e) => {
+            state.explore[k] = Number(e.target.value);
+            updateAll();
+          });
+        });
+
+        // Presets
+        const presets = {
+          cd2pos: [1, 0, -3, 1],
+          cd2neg: [-1, 0, 3, 0],
+          monoinc: [1, 0, 1.5, 0],
+          double: [1, -3, 3, -1],
+          shifted: [1, -1.5, -3, 1]
+        };
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const vals = presets[btn.dataset.preset];
+            if (vals) setExploreSliders(...vals);
+          });
+        });
+
+        // Mode 2 slider & button
+        $("slider-m-mono").addEventListener("input", (e) => {
+          state.mono.m = Number(e.target.value);
+          updateAll();
+        });
+        $("btn-new-mono").addEventListener("click", () => {
+          state.mono = randomMonoData();
+          $("slider-m-mono").value = state.mono.m;
+          updateAll();
+        });
+
+        // Mode 3 slider & buttons
+        $("slider-m-line").addEventListener("input", (e) => {
+          state.line.m = Number(e.target.value);
+          updateAll();
+        });
+        $("btn-snap-ycd").addEventListener("click", () => {
+          const info = analyzeFunction(getCurrentCoeffs());
+          if (info.cd) {
+            state.line.m = Math.max(-6.5, Math.min(6.5, info.cd.y));
+            $("slider-m-line").value = state.line.m;
+            updateAll();
+          }
+        });
+        $("btn-snap-yct").addEventListener("click", () => {
+          const info = analyzeFunction(getCurrentCoeffs());
+          if (info.ct) {
+            state.line.m = Math.max(-6.5, Math.min(6.5, info.ct.y));
+            $("slider-m-line").value = state.line.m;
+            updateAll();
+          }
+        });
+        $("btn-snap-mid").addEventListener("click", () => {
+          const info = analyzeFunction(getCurrentCoeffs());
+          if (info.cd && info.ct) {
+            state.line.m = 0.5 * (info.cd.y + info.ct.y);
+            $("slider-m-line").value = state.line.m;
+            updateAll();
+          }
+        });
+        $("btn-new-line").addEventListener("click", () => {
+          state.line = randomLineData();
+          $("slider-m-line").value = state.line.m;
+          updateAll();
+        });
+
+        // Visual toggles
+        $("chk-deriv").addEventListener("change", (e) => {
+          state.showDeriv = e.target.checked;
+          renderGraph();
+        });
+        $("chk-inflect").addEventListener("change", (e) => {
+          state.showInflect = e.target.checked;
+          renderGraph();
+        });
+        $("chk-tangent").addEventListener("change", (e) => {
+          state.showTangent = e.target.checked;
+          renderProbe();
+        });
+
+        // Hide/show results toggle
+        $("btn-toggle-hide").addEventListener("click", () => {
+          state.hideResults = !state.hideResults;
+          $("btn-toggle-hide").textContent = state.hideResults
+            ? "👁 Hiện kết quả phân tích"
+            : "🙈 Ẩn kết quả để tự tính";
+          updateAll();
+        });
+
+        // Pointer probe on SVG
+        const svg = $("graph-svg");
+        const handlePointer = (e) => {
+          const rect = svg.getBoundingClientRect();
+          if (!rect.width) return;
+          const vx = ((e.clientX - rect.left) / rect.width) * 640;
+          if (vx >= PLOT.left && vx <= PLOT.right) {
+            state.probeX = invSx(vx);
+            renderProbe();
+          }
+        };
+        svg.addEventListener("pointermove", handlePointer);
+        svg.addEventListener("pointerdown", handlePointer);
+        svg.addEventListener("pointerleave", () => {
+          state.probeX = null;
+          renderProbe();
+        });
+
+        // Quiz events
+        $("btn-new-quiz").addEventListener("click", () => {
+          showQuiz(generateQuiz());
+        });
+        $("quiz-type").addEventListener("change", () => {
+          showQuiz(generateQuiz());
+        });
+        $("btn-load-to-graph").addEventListener("click", () => {
+          if (!state.quiz) return;
+          const q = state.quiz;
+          if (q.kind === "mono") {
+            state.mono = { ...q.payload, m: 0 };
+            $("slider-m-mono").value = 0;
+            switchMode("param-mono");
+          } else if (q.kind === "extrema") {
+            const p = q.payload;
+            setExploreSliders(p.a, p.b, p.c, p.d);
+            switchMode("explore");
+          } else {
+            state.line = { ...q.payload };
+            $("slider-m-line").value = Math.max(-6.5, Math.min(6.5, state.line.m));
+            switchMode("param-line");
+          }
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        const checkAnswer = () => {
+          if (!state.quiz) return;
+          const raw = $("answer-input").value;
+          const userVal = parseUserNumber(raw);
+          const fb = $("quiz-feedback");
+          if (Number.isNaN(userVal)) {
+            fb.className = "feedback-box err";
+            fb.textContent = "Vui lòng nhập một số hợp lệ (ví dụ: 5 hoặc −2).";
+            return;
+          }
+          state.score.total += 1;
+          if (Math.abs(userVal - state.quiz.answer) < 1e-4) {
+            state.score.correct += 1;
+            state.quizAnsweredCorrectly = true;
+            fb.className = "feedback-box ok";
+            fb.textContent = `🎉 Chính xác! Đáp số là ${fmtNumPlain(state.quiz.answer, 2)}. Bạn có thể xem lời giải hoặc đổi bài mới.`;
+          } else {
+            fb.className = "feedback-box err";
+            fb.textContent = `❌ Chưa đúng (bạn nhập ${fmtNum(userVal)}). Hãy thử dùng nút "Xem gợi ý" hoặc nạp hàm lên đồ thị để kiểm tra lại nhé!`;
+          }
+          $("score-badge").textContent = `Đúng: ${state.score.correct} / ${state.score.total}`;
+        };
+
+        $("btn-check").addEventListener("click", checkAnswer);
+        $("answer-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") checkAnswer();
+        });
+        $("btn-show-sol").addEventListener("click", () => {
+          $("quiz-solution").classList.toggle("open");
+        });
+      }
+
+      // Initialize
+      window.addEventListener("load", () => {
+        if (window.HLTT && typeof HLTT.initLessonHeader === "function") {
+          HLTT.initLessonHeader("Mô phỏng khảo sát hàm số bậc ba và tham số m", "../../index.html");
+        }
+        bindEvents();
+        updateAll();
+        // Start with a classic parametric question so students immediately see 3-tier hints in action
+        showQuiz(generateQuiz("mono"));
+      });
+    })();
+  </script>
+</body>
+</html>

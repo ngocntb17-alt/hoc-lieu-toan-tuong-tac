@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng ƯCLN và BCNN bằng sơ đồ thanh | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Khám phá trực quan ƯCLN và BCNN của hai số tự nhiên qua sơ đồ chia thanh chữ nhật và xếp lưới ô vuông." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --color-a: #2563eb;
+      --color-a-soft: rgba(37, 99, 235, 0.16);
+      --color-b: #d97706;
+      --color-b-soft: rgba(217, 119, 6, 0.18);
+      --color-ok: #16a34a;
+      --color-ok-soft: rgba(22, 163, 74, 0.16);
+      --color-err: #dc2626;
+      --color-err-soft: rgba(220, 38, 38, 0.14);
+      --color-accent: #7c3aed;
+      --color-accent-soft: rgba(124, 58, 237, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    .lesson-wrap {
+      padding-top: 1rem;
+      padding-bottom: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .intro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .intro-text h2 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .intro-text p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .slider-box {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+
+    .num-pill {
+      display: inline-block;
+      min-width: 2.2rem;
+      text-align: center;
+      padding: 0.1rem 0.55rem;
+      border-radius: 999px;
+      color: #ffffff;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-a { background: var(--color-a); }
+    .pill-b { background: var(--color-b); }
+    .pill-d { background: var(--color-ok); }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--primary);
+      height: 0.45rem;
+    }
+
+    input[type="range"].range-a { accent-color: var(--color-a); }
+    input[type="range"].range-b { accent-color: var(--color-b); }
+    input[type="range"].range-d { accent-color: var(--color-ok); }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .action-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .toggle-hide {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: calc(var(--radius) * 0.75);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-hide input {
+      width: 1rem;
+      height: 1rem;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: 0.65rem 0.9rem;
+      border-radius: calc(var(--radius) * 0.8);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sim-panel { display: none; }
+    .sim-panel.active { display: block; }
+
+    .sub-control {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 0.95rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: calc(var(--radius) * 0.8);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+    }
+
+    .sub-control-slider {
+      flex: 1 1 220px;
+    }
+
+    .status-banner {
+      padding: 0.65rem 0.9rem;
+      border-radius: calc(var(--radius) * 0.75);
+      font-weight: 600;
+      font-size: 0.93rem;
+      margin-bottom: 0.9rem;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+
+    .status-banner.ok {
+      background: var(--color-ok-soft);
+      border-color: var(--color-ok);
+      color: var(--text-main);
+    }
+
+    .status-banner.warn {
+      background: var(--color-b-soft);
+      border-color: var(--color-b);
+      color: var(--text-main);
+    }
+
+    .status-banner.err {
+      background: var(--color-err-soft);
+      border-color: var(--color-err);
+      color: var(--text-main);
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 820px) {
+      .viz-grid.two-col {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: stretch;
+      }
+    }
+
+    .svg-box {
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.8);
+      background: var(--bg-body);
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .svg-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .svg-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bcnn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .stat-card {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.8);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .hidden-mask {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 6px;
+      background: var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .input-group label {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .input-group input[type="number"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: calc(var(--radius) * 0.7);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-group input[type="number"]:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .feedback-box {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: calc(var(--radius) * 0.8);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      display: none;
+      font-size: 0.94rem;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.all-ok {
+      background: var(--color-ok-soft);
+      border-color: var(--color-ok);
+    }
+    .feedback-box.partial {
+      background: var(--color-b-soft);
+      border-color: var(--color-b);
+    }
+    .feedback-box.wrong {
+      background: var(--color-err-soft);
+      border-color: var(--color-err);
+    }
+
+    .feedback-line {
+      margin: 0.28rem 0;
+    }
+
+    .solution-steps {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border-color);
+      color: var(--text-main);
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      align-items: flex-start;
+    }
+
+    .hint-box {
+      width: 100%;
+    }
+
+    .mini-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .btn-sm {
+      padding: 0.38rem 0.7rem;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <section class="card intro-bar">
+      <div class="intro-text">
+        <h2>Khám phá ƯCLN và BCNN bằng sơ đồ trực quan</h2>
+        <p>Kéo thanh trượt chọn hai số tự nhiên <strong>a, b</strong> (khác 0) rồi quan sát cách chia thanh đều nhau, lát lưới ô vuông và ghép thanh gặp nhau.</p>
+      </div>
+      <div class="badge-row">
+        <span class="badge">Toán 6 • Số học</span>
+        <span class="badge">Mô phỏng trực quan</span>
+        <span class="badge">Mức độ: Cơ bản</span>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Điều chỉnh hai số a và b">
+      <div class="controls-grid">
+        <div class="slider-box">
+          <div class="slider-head">
+            <label for="slider-a">Số tự nhiên <em>a</em></label>
+            <span class="num-pill pill-a" id="val-a">12</span>
+          </div>
+          <input id="slider-a" class="range-a" type="range" min="2" max="20" step="1" value="12" />
+          <div class="range-ticks"><span>2</span><span>8</span><span>14</span><span>20</span></div>
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-head">
+            <label for="slider-b">Số tự nhiên <em>b</em></label>
+            <span class="num-pill pill-b" id="val-b">18</span>
+          </div>
+          <input id="slider-b" class="range-b" type="range" min="2" max="20" step="1" value="18" />
+          <div class="range-ticks"><span>2</span><span>8</span><span>14</span><span>20</span></div>
+        </div>
+      </div>
+
+      <div class="action-toolbar">
+        <button id="btn-random" class="btn" type="button">🎲 Đổi bộ số ngẫu nhiên</button>
+        <button id="btn-coprime" class="btn" type="button">🔗 Thử hai số nguyên tố cùng nhau</button>
+        <label class="toggle-hide" for="chk-hide">
+          <input id="chk-hide" type="checkbox" />
+          <span>🙈 Ẩn kết quả để tự tính</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Khu vực mô phỏng trực quan">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-gcd" role="tab" aria-selected="true" type="button">
+          ✂️ Mô phỏng ƯCLN(a, b) — Chia thanh &amp; Lưới ô vuông
+        </button>
+        <button class="tab-btn" id="tab-lcm" role="tab" aria-selected="false" type="button">
+          🧩 Mô phỏng BCNN(a, b) — Ghép thanh gặp nhau
+        </button>
+      </div>
+
+      <!-- TAB ƯCLN -->
+      <div class="sim-panel active" id="panel-gcd" role="tabpanel">
+        <div class="sub-control">
+          <div class="sub-control-slider">
+            <div class="slider-head">
+              <label for="slider-d">Thử độ dài đoạn chia / cạnh ô vuông <em>d</em></label>
+              <span class="num-pill pill-d" id="val-d">6</span>
+            </div>
+            <input id="slider-d" class="range-d" type="range" min="1" max="12" step="1" value="6" />
+          </div>
+          <button id="btn-snap-gcd" class="btn btn-primary btn-sm" type="button">🎯 Đặt d = ƯCLN(a, b)</button>
+        </div>
+
+        <div class="status-banner" id="gcd-status"></div>
+
+        <div class="viz-grid two-col">
+          <div class="svg-box">
+            <div class="svg-title">
+              <span>1. Chia hai thanh chữ nhật thành các đoạn bằng nhau dài <em>d</em></span>
+              <span class="svg-caption" id="bar-gcd-info"></span>
+            </div>
+            <svg id="svg-gcd-bars" viewBox="0 0 560 220" role="img" aria-label="Sơ đồ chia hai thanh chữ nhật a và b thành các đoạn bằng nhau"></svg>
+            <div class="mini-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--color-a);"></span>Phần chia đều thanh a</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--color-b);"></span>Phần chia đều thanh b</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--color-ok);"></span>Chia hết (không dư)</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--color-err);"></span>Phần dư</span>
+            </div>
+          </div>
+
+          <div class="svg-box">
+            <div class="svg-title">
+              <span>2. Lát hình chữ nhật <em>a × b</em> bằng ô vuông <em>d × d</em></span>
+              <span class="svg-caption" id="grid-gcd-info"></span>
+            </div>
+            <svg id="svg-gcd-grid" viewBox="0 0 360 290" role="img" aria-label="Lưới hình chữ nhật a nhân b lát bằng ô vuông cạnh d"></svg>
+            <div class="svg-caption" id="grid-gcd-note"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB BCNN -->
+      <div class="sim-panel" id="panel-lcm" role="tabpanel">
+        <div class="sub-control" style="justify-content: space-between;">
+          <div class="bcnn-actions">
+            <button id="btn-add-a" class="btn btn-sm" type="button" style="border-color: var(--color-a); color: var(--color-a);">+1 thanh a</button>
+            <button id="btn-add-b" class="btn btn-sm" type="button" style="border-color: var(--color-b); color: var(--color-b);">+1 thanh b</button>
+            <button id="btn-step-lcm" class="btn btn-sm" type="button">▶ Ghép thanh ngắn hơn</button>
+            <button id="btn-reset-lcm" class="btn btn-sm" type="button">↺ Đặt lại (1, 1)</button>
+          </div>
+          <button id="btn-auto-lcm" class="btn btn-primary btn-sm" type="button">🎯 Ghép tới BCNN(a, b)</button>
+        </div>
+
+        <div class="status-banner" id="lcm-status"></div>
+
+        <div class="viz-grid">
+          <div class="svg-box">
+            <div class="svg-title">
+              <span>Ghép liên tiếp thanh <em>a</em> và thanh <em>b</em> tìm vị trí thẳng hàng đầu tiên</span>
+              <span class="svg-caption" id="lcm-count-info"></span>
+            </div>
+            <svg id="svg-lcm-bars" viewBox="0 0 700 230" role="img" aria-label="Sơ đồ ghép nối thanh a và thanh b để tìm BCNN"></svg>
+            <div class="mini-legend">
+              <span class="legend-item"><span class="swatch" style="background: var(--color-a);"></span>Các thanh độ dài a</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--color-b);"></span>Các thanh độ dài b</span>
+              <span class="legend-item"><span class="swatch" style="background: var(--color-ok);"></span>Vạch gặp nhau (bội chung)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Tóm tắt kiến thức theo cặp số">
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">Phân tích ra thừa số nguyên tố</div>
+          <div class="stat-value" id="sum-factor-a" style="font-size: 1.05rem;"></div>
+          <div class="stat-value" id="sum-factor-b" style="font-size: 1.05rem; margin-top: 0.25rem;"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ước chung lớn nhất</div>
+          <div class="stat-value" id="sum-gcd"></div>
+          <div class="stat-note" id="sum-gcd-note"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Bội chung nhỏ nhất</div>
+          <div class="stat-value" id="sum-lcm"></div>
+          <div class="stat-note" id="sum-lcm-note"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Hệ thức liên hệ thú vị</div>
+          <div class="stat-value" id="sum-product" style="font-size: 1.05rem;"></div>
+          <div class="stat-note">a · b = ƯCLN(a, b) · BCNN(a, b)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Tự kiểm tra đáp số">
+      <h3 style="margin: 0 0 0.25rem 0; font-size: 1.1rem;">✍️ Tự kiểm tra đáp số với bộ số hiện tại</h3>
+      <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;" id="quiz-prompt"></p>
+
+      <div class="quiz-grid">
+        <div class="input-group">
+          <label for="inp-gcd">ƯCLN(<span class="lbl-a">12</span>, <span class="lbl-b">18</span>) =</label>
+          <input id="inp-gcd" type="number" min="1" step="1" placeholder="Nhập số tự nhiên..." />
+        </div>
+        <div class="input-group">
+          <label for="inp-lcm">BCNN(<span class="lbl-a">12</span>, <span class="lbl-b">18</span>) =</label>
+          <input id="inp-lcm" type="number" min="1" step="1" placeholder="Nhập số tự nhiên..." />
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+        <button id="btn-check" class="btn btn-primary" type="button">✅ Kiểm tra đáp số</button>
+        <button id="btn-clear" class="btn" type="button">🧹 Xóa ô nhập</button>
+      </div>
+
+      <div class="feedback-box" id="feedback-box" aria-live="polite"></div>
+    </section>
+
+    <section class="card hint-area" aria-label="Gợi ý 3 tầng">
+      <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+      <div id="hint-box" class="hint-box"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const state = {
+        a: 12,
+        b: 18,
+        d: 6,
+        ka: 3,
+        kb: 2,
+        hideResult: false,
+        activeTab: "gcd"
+      };
+
+      const el = {
+        sliderA: document.getElementById("slider-a"),
+        sliderB: document.getElementById("slider-b"),
+        sliderD: document.getElementById("slider-d"),
+        valA: document.getElementById("val-a"),
+        valB: document.getElementById("val-b"),
+        valD: document.getElementById("val-d"),
+        chkHide: document.getElementById("chk-hide"),
+        btnRandom: document.getElementById("btn-random"),
+        btnCoprime: document.getElementById("btn-coprime"),
+        tabGcd: document.getElementById("tab-gcd"),
+        tabLcm: document.getElementById("tab-lcm"),
+        panelGcd: document.getElementById("panel-gcd"),
+        panelLcm: document.getElementById("panel-lcm"),
+        btnSnapGcd: document.getElementById("btn-snap-gcd"),
+        gcdStatus: document.getElementById("gcd-status"),
+        barGcdInfo: document.getElementById("bar-gcd-info"),
+        gridGcdInfo: document.getElementById("grid-gcd-info"),
+        gridGcdNote: document.getElementById("grid-gcd-note"),
+        svgGcdBars: document.getElementById("svg-gcd-bars"),
+        svgGcdGrid: document.getElementById("svg-gcd-grid"),
+        btnAddA: document.getElementById("btn-add-a"),
+        btnAddB: document.getElementById("btn-add-b"),
+        btnStepLcm: document.getElementById("btn-step-lcm"),
+        btnResetLcm: document.getElementById("btn-reset-lcm"),
+        btnAutoLcm: document.getElementById("btn-auto-lcm"),
+        lcmStatus: document.getElementById("lcm-status"),
+        lcmCountInfo: document.getElementById("lcm-count-info"),
+        svgLcmBars: document.getElementById("svg-lcm-bars"),
+        sumFactorA: document.getElementById("sum-factor-a"),
+        sumFactorB: document.getElementById("sum-factor-b"),
+        sumGcd: document.getElementById("sum-gcd"),
+        sumGcdNote: document.getElementById("sum-gcd-note"),
+        sumLcm: document.getElementById("sum-lcm"),
+        sumLcmNote: document.getElementById("sum-lcm-note"),
+        sumProduct: document.getElementById("sum-product"),
+        quizPrompt: document.getElementById("quiz-prompt"),
+        inpGcd: document.getElementById("inp-gcd"),
+        inpLcm: document.getElementById("inp-lcm"),
+        btnCheck: document.getElementById("btn-check"),
+        btnClear: document.getElementById("btn-clear"),
+        feedbackBox: document.getElementById("feedback-box")
+      };
+
+      const PRESET_PAIRS = [
+        [6, 9], [8, 12], [10, 15], [12, 16], [12, 18], [9, 15],
+        [6, 8], [10, 12], [14, 20], [8, 10], [15, 20], [6, 10],
+        [9, 12], [12, 20], [10, 14], [14, 18], [8, 20], [16, 20],
+        [6, 15], [4, 10]
+      ];
+
+      const COPRIME_PAIRS = [
+        [3, 5], [4, 9], [5, 7], [6, 11], [8, 9], [5, 8], [7, 10], [4, 7], [9, 10], [8, 15]
+      ];
+
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x;
+      }
+
+      function lcm(a, b) {
+        return (a / gcd(a, b)) * b;
+      }
+
+      function factorize(n) {
+        const map = {};
+        let x = n;
+        let p = 2;
+        while (p * p <= x) {
+          while (x % p === 0) {
+            map[p] = (map[p] || 0) + 1;
+            x /= p;
+          }
+          p = p === 2 ? 3 : p + 2;
+        }
+        if (x > 1) {
+          map[x] = (map[x] || 0) + 1;
+        }
+        return map;
+      }
+
+      function formatFactorHTML(map) {
+        const keys = Object.keys(map).map(Number).sort((x, y) => x - y);
+        if (keys.length === 0) return "1";
+        return keys.map(p => (map[p] > 1 ? `${p}<sup>${map[p]}</sup>` : `${p}`)).join(" · ");
+      }
+
+      function getDivisors(n) {
+        const divs = [];
+        for (let i = 1; i <= n; i++) {
+          if (n % i === 0) divs.push(i);
+        }
+        return divs;
+      }
+
+      function getCommonDivisors(a, b) {
+        return getDivisors(gcd(a, b));
+      }
+
+      function svgEl(tag, attrs, textContent) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const key in attrs) {
+            node.setAttribute(key, attrs[key]);
+          }
+        }
+        if (textContent !== undefined) {
+          node.textContent = textContent;
+        }
+        return node;
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function drawGcdBars() {
+        const svg = el.svgGcdBars;
+        clearNode(svg);
+
+        const a = state.a;
+        const b = state.b;
+        const d = state.d;
+        const maxVal = Math.max(a, b);
+        const padL = 54;
+        const padR = 46;
+        const usableW = 560 - padL - padR;
+        const unitW = usableW / maxVal;
+
+        const barH = 44;
+        const yA = 44;
+        const yB = 126;
+
+        // Nền thước kẻ dọc
+        for (let i = 0; i <= maxVal; i++) {
+          const x = padL + i * unitW;
+          const isMajor = (i % d === 0);
+          svg.appendChild(svgEl("line", {
+            x1: x, y1: 28, x2: x, y2: 192,
+            stroke: isMajor ? "var(--text-muted)" : "var(--border-color)",
+            "stroke-width": isMajor ? "1.1" : "0.7",
+            "stroke-dasharray": isMajor ? "3,3" : "none",
+            opacity: isMajor ? "0.65" : "0.5"
+          }));
+          if (maxVal <= 15 || i % 2 === 0 || i === maxVal || i === a || i === b) {
+            svg.appendChild(svgEl("text", {
+              x: x, y: 208,
+              "text-anchor": "middle",
+              "font-size": "11",
+              fill: "var(--text-muted)"
+            }, String(i)));
+          }
+        }
+
+        function drawOneBar(val, y, label, baseColor, softColor) {
+          const q = Math.floor(val / d);
+          const rem = val % d;
+          const divOk = (rem === 0);
+          const bothOk = (a % d === 0 && b % d === 0);
+          const fillMain = (!state.hideResult && bothOk) ? "var(--color-ok)" : baseColor;
+
+          // Nhãn bên trái
+          svg.appendChild(svgEl("text", {
+            x: padL - 10, y: y + barH / 2 + 5,
+            "text-anchor": "end",
+            "font-size": "14",
+            "font-weight": "700",
+            fill: "var(--text-main)"
+          }, label));
+
+          // Các đoạn đầy đủ dài d
+          for (let k = 0; k < q; k++) {
+            const x = padL + k * d * unitW;
+            const w = d * unitW;
+            svg.appendChild(svgEl("rect", {
+              x: x, y: y, width: Math.max(w - 1.5, 1), height: barH,
+              rx: 4,
+              fill: fillMain,
+              stroke: "var(--bg-surface)",
+              "stroke-width": "1.2",
+              opacity: "0.94"
+            }));
+            if (w >= 26) {
+              svg.appendChild(svgEl("text", {
+                x: x + w / 2 - 0.75, y: y + barH / 2 + 5,
+                "text-anchor": "middle",
+                "font-size": "12",
+                "font-weight": "700",
+                fill: "#ffffff"
+              }, String(d)));
+            }
+          }
+
+          // Vạch chia từng 1 đơn vị mờ trên đoạn đầy đủ
+          for (let i = 1; i < q * d; i++) {
+            if (i % d !== 0) {
+              const x = padL + i * unitW;
+              svg.appendChild(svgEl("line", {
+                x1: x, y1: y + 4, x2: x, y2: y + barH - 4,
+                stroke: "#ffffff",
+                "stroke-width": "0.8",
+                opacity: "0.35"
+              }));
+            }
+          }
+
+          // Phần dư nếu không chia hết
+          if (rem > 0) {
+            const x = padL + q * d * unitW;
+            const w = rem * unitW;
+            svg.appendChild(svgEl("rect", {
+              x: x, y: y, width: Math.max(w - 1, 1), height: barH,
+              rx: 4,
+              fill: "var(--color-err)",
+              opacity: "0.88"
+            }));
+            if (w >= 24) {
+              svg.appendChild(svgEl("text", {
+                x: x + w / 2, y: y + barH / 2 + 5,
+                "text-anchor": "middle",
+                "font-size": "11",
+                "font-weight": "700",
+                fill: "#ffffff"
+              }, `dư ${rem}`));
+            }
+          }
+
+          // Ghi chú phía trên mỗi thanh
+          const desc = divOk
+            ? `${val} = ${q} · ${d} (chia hết)`
+            : `${val} = ${q} · ${d} + ${rem} (dư ${rem})`;
+          svg.appendChild(svgEl("text", {
+            x: padL, y: y - 9,
+            "font-size": "12",
+            "font-weight": "600",
+            fill: divOk ? "var(--text-main)" : "var(--color-err)"
+          }, desc));
+
+          // Độ dài tổng bên phải
+          svg.appendChild(svgEl("text", {
+            x: padL + val * unitW + 8, y: y + barH / 2 + 5,
+            "font-size": "13",
+            "font-weight": "700",
+            fill: softColor
+          }, `${val}`));
+        }
+
+        drawOneBar(a, yA, `a`, "var(--color-a)", "var(--color-a)");
+        drawOneBar(b, yB, `b`, "var(--color-b)", "var(--color-b)");
+
+        el.barGcdInfo.textContent = `Đang thử d = ${d}`;
+      }
+
+      function drawGcdGrid() {
+        const svg = el.svgGcdGrid;
+        clearNode(svg);
+
+        const a = state.a;
+        const b = state.b;
+        const d = state.d;
+        const qa = Math.floor(a / d);
+        const qb = Math.floor(b / d);
+        const remA = a % d;
+        const remB = b % d;
+        const bothOk = (remA === 0 && remB === 0);
+
+        const W = 360;
+        const H = 290;
+        const padL = 44;
+        const padT = 36;
+        const padR = 24;
+        const padB = 34;
+
+        const maxW = W - padL - padR;
+        const maxH = H - padT - padB;
+        const cell = Math.min(maxW / a, maxH / b);
+        const rectW = a * cell;
+        const rectH = b * cell;
+        const ox = padL + (maxW - rectW) / 2;
+        const oy = padT + (maxH - rectH) / 2;
+
+        // Nền hình chữ nhật a x b
+        svg.appendChild(svgEl("rect", {
+          x: ox, y: oy, width: rectW, height: rectH,
+          fill: "var(--color-err-soft)",
+          stroke: "var(--text-main)",
+          "stroke-width": "1.6"
+        }));
+
+        // Các ô vuông d x d lát nguyên vẹn
+        const tileColor = (!state.hideResult && bothOk) ? "var(--color-ok)" : "var(--primary)";
+        for (let r = 0; r < qb; r++) {
+          for (let c = 0; c < qa; c++) {
+            const x = ox + c * d * cell;
+            const y = oy + r * d * cell;
+            const side = d * cell;
+            svg.appendChild(svgEl("rect", {
+              x: x + 0.6, y: y + 0.6,
+              width: Math.max(side - 1.2, 1),
+              height: Math.max(side - 1.2, 1),
+              fill: tileColor,
+              opacity: (r + c) % 2 === 0 ? "0.86" : "0.70",
+              stroke: "var(--bg-surface)",
+              "stroke-width": "1"
+            }));
+            if (side >= 28 && qa * qb <= 36) {
+              svg.appendChild(svgEl("text", {
+                x: x + side / 2, y: y + side / 2 + 4,
+                "text-anchor": "middle",
+                "font-size": "10.5",
+                "font-weight": "700",
+                fill: "#ffffff"
+              }, `${d}×${d}`));
+            }
+          }
+        }
+
+        // Lưới đơn vị 1 x 1 mờ
+        for (let i = 1; i < a; i++) {
+          svg.appendChild(svgEl("line", {
+            x1: ox + i * cell, y1: oy, x2: ox + i * cell, y2: oy + rectH,
+            stroke: "var(--bg-surface)",
+            "stroke-width": "0.6",
+            opacity: "0.45"
+          }));
+        }
+        for (let j = 1; j < b; j++) {
+          svg.appendChild(svgEl("line", {
+            x1: ox, y1: oy + j * cell, x2: ox + rectW, y2: oy + j * cell,
+            stroke: "var(--bg-surface)",
+            "stroke-width": "0.6",
+            opacity: "0.45"
+          }));
+        }
+
+        // Viền ngoài cùng sắc nét
+        svg.appendChild(svgEl("rect", {
+          x: ox, y: oy, width: rectW, height: rectH,
+          fill: "none",
+          stroke: "var(--text-main)",
+          "stroke-width": "1.8"
+        }));
+
+        // Nhãn chiều dài a (phía trên)
+        svg.appendChild(svgEl("text", {
+          x: ox + rectW / 2, y: oy - 11,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: "var(--color-a)"
+        }, `Chiều dài a = ${a}`));
+
+        // Nhãn chiều rộng b (bên trái)
+        svg.appendChild(svgEl("text", {
+          x: ox - 14, y: oy + rectH / 2,
+          "text-anchor": "middle",
+          "font-size": "13",
+          "font-weight": "700",
+          fill: "var(--color-b)",
+          transform: `rotate(-90 ${ox - 14} ${oy + rectH / 2})`
+        }, `Chiều rộng b = ${b}`));
+
+        // Chú thích phía dưới
+        const bottomMsg = bothOk
+          ? `Lát kín: ${qa} × ${qb} = ${qa * qb} ô vuông`
+          : `Còn dư phần màu đỏ (${remA > 0 ? `ngang dư ${remA}` : ""}${remA > 0 && remB > 0 ? ", " : ""}${remB > 0 ? `dọc dư ${remB}` : ""})`;
+        svg.appendChild(svgEl("text", {
+          x: W / 2, y: oy + rectH + 22,
+          "text-anchor": "middle",
+          "font-size": "11.5",
+          "font-weight": "600",
+          fill: bothOk ? "var(--text-main)" : "var(--color-err)"
+        }, bottomMsg));
+
+        el.gridGcdInfo.textContent = `Ô vuông ${d} × ${d}`;
+        el.gridGcdNote.textContent = bothOk
+          ? `Có ${qa * qb} ô vuông cạnh ${d} xếp khít vào hình chữ nhật ${a} × ${b} (không thừa mép).`
+          : `Ô vuông cạnh ${d} không lát kín được hình chữ nhật ${a} × ${b}. Hãy thử giá trị d khác!`;
+      }
+
+      function updateGcdStatus() {
+        const g = gcd(state.a, state.b);
+        const d = state.d;
+        const divA = state.a % d === 0;
+        const divB = state.b % d === 0;
+        const both = divA && divB;
+
+        el.gcdStatus.className = "status-banner";
+        if (state.hideResult) {
+          if (both) {
+            el.gcdStatus.classList.add("ok");
+            el.gcdStatus.innerHTML = `✅ Với <strong>d = ${d}</strong>, cả <strong>${state.a}</strong> và <strong>${state.b}</strong> đều chia hết! (Đang ẩn kết quả — hãy tự kiểm tra xem còn số <em>d</em> nào lớn hơn nữa không.)`;
+          } else {
+            el.gcdStatus.classList.add("err");
+            el.gcdStatus.innerHTML = `❌ Với <strong>d = ${d}</strong>, ${!divA ? state.a : ""}${!divA && !divB ? " và " : ""}${!divB ? state.b : ""} không chia hết nên chưa phải ước chung.`;
+          }
+          return;
+        }
+
+        if (d === g) {
+          el.gcdStatus.classList.add("ok");
+          el.gcdStatus.innerHTML = `🎯 Chính xác! <strong>d = ${d}</strong> là số lớn nhất chia hết cả ${state.a} và ${state.b}, nên <strong>ƯCLN(${state.a}, ${state.b}) = ${g}</strong>.`;
+        } else if (both) {
+          el.gcdStatus.classList.add("warn");
+          el.gcdStatus.innerHTML = `👍 <strong>d = ${d}</strong> là một <em>ước chung</em> của ${state.a} và ${state.b}, nhưng chưa phải lớn nhất! Hãy kéo tăng <em>d</em> để tìm <strong>ƯCLN(${state.a}, ${state.b})</strong>.`;
+        } else {
+          el.gcdStatus.classList.add("err");
+          el.gcdStatus.innerHTML = `❌ <strong>d = ${d}</strong> không phải ước chung vì ${!divA ? `${state.a} chia ${d} dư ${state.a % d}` : ""}${!divA && !divB ? "; " : ""}${!divB ? `${state.b} chia ${d} dư ${state.b % d}` : ""}.`;
+        }
+      }
+
+      function drawLcmBars() {
+        const svg = el.svgLcmBars;
+        clearNode(svg);
+
+        const a = state.a;
+        const b = state.b;
+        const L = lcm(a, b);
+        const lenA = state.ka * a;
+        const lenB = state.kb * b;
+        const maxDraw = Math.max(lenA, lenB, state.hideResult ? 1 : L);
+
+        const W = 700;
+        const padL = 56;
+        const padR = 46;
+        const usableW = W - padL - padR;
+        const unitW = usableW / maxDraw;
+
+        const yA = 48;
+        const yB = 128;
+        const barH = 44;
+
+        // Vạch chia nền
+        const showUnitTicks = maxDraw <= 40;
+        if (showUnitTicks) {
+          for (let i = 0; i <= maxDraw; i++) {
+            const x = padL + i * unitW;
+            const isStep = (i % 5 === 0 || i === maxDraw);
+            svg.appendChild(svgEl("line", {
+              x1: x, y1: 30, x2: x, y2: 190,
+              stroke: "var(--border-color)",
+              "stroke-width": isStep ? "1.1" : "0.6",
+              opacity: isStep ? "0.75" : "0.45"
+            }));
+          }
+        } else {
+          // Chỉ vẽ mốc đều đẹp
+          const step = Math.ceil(maxDraw / 12);
+          for (let i = 0; i <= maxDraw; i += step) {
+            const x = padL + i * unitW;
+            svg.appendChild(svgEl("line", {
+              x1: x, y1: 30, x2: x, y2: 190,
+              stroke: "var(--border-color)",
+              "stroke-width": "0.8",
+              opacity: "0.55"
+            }));
+            svg.appendChild(svgEl("text", {
+              x: x, y: 210,
+              "text-anchor": "middle",
+              "font-size": "11",
+              fill: "var(--text-muted)"
+            }, String(i)));
+          }
+        }
+
+        // Nhãn trục gốc 0
+        svg.appendChild(svgEl("text", {
+          x: padL, y: 210,
+          "text-anchor": "middle",
+          "font-size": "11",
+          "font-weight": "700",
+          fill: "var(--text-main)"
+        }, "0"));
+
+        // Mốc các thanh a
+        svg.appendChild(svgEl("text", {
+          x: padL - 10, y: yA + barH / 2 + 5,
+          "text-anchor": "end",
+          "font-size": "13.5",
+          "font-weight": "700",
+          fill: "var(--color-a)"
+        }, `a=${a}`));
+
+        for (let i = 0; i < state.ka; i++) {
+          const x = padL + i * a * unitW;
+          const w = a * unitW;
+          svg.appendChild(svgEl("rect", {
+            x: x + 0.5, y: yA,
+            width: Math.max(w - 1.5, 1.5), height: barH,
+            rx: 4,
+            fill: "var(--color-a)",
+            opacity: i % 2 === 0 ? "0.95" : "0.80",
+            stroke: "var(--bg-surface)",
+            "stroke-width": "1"
+          }));
+          if (w >= 26) {
+            svg.appendChild(svgEl("text", {
+              x: x + w / 2, y: yA + barH / 2 + 5,
+              "text-anchor": "middle",
+              "font-size": "11.5",
+              "font-weight": "700",
+              fill: "#ffffff"
+            }, String(a)));
+          }
+        }
+
+        // Mốc các thanh b
+        svg.appendChild(svgEl("text", {
+          x: padL - 10, y: yB + barH / 2 + 5,
+          "text-anchor": "end",
+          "font-size": "13.5",
+          "font-weight": "700",
+          fill: "var(--color-b)"
+        }, `b=${b}`));
+
+        for (let j = 0; j < state.kb; j++) {
+          const x = padL + j * b * unitW;
+          const w = b * unitW;
+          svg.appendChild(svgEl("rect", {
+            x: x + 0.5, y: yB,
+            width: Math.max(w - 1.5, 1.5), height: barH,
+            rx: 4,
+            fill: "var(--color-b)",
+            opacity: j % 2 === 0 ? "0.95" : "0.80",
+            stroke: "var(--bg-surface)",
+            "stroke-width": "1"
+          }));
+          if (w >= 26) {
+            svg.appendChild(svgEl("text", {
+              x: x + w / 2, y: yB + barH / 2 + 5,
+              "text-anchor": "middle",
+              "font-size": "11.5",
+              "font-weight": "700",
+              fill: "#ffffff"
+            }, String(b)));
+          }
+        }
+
+        // Nhãn tổng chiều dài hiện tại ở cuối mỗi hàng
+        svg.appendChild(svgEl("text", {
+          x: padL + lenA * unitW + 6, y: yA + barH / 2 + 5,
+          "font-size": "12",
+          "font-weight": "700",
+          fill: "var(--color-a)"
+        }, `${lenA}`));
+
+        svg.appendChild(svgEl("text", {
+          x: padL + lenB * unitW + 6, y: yB + barH / 2 + 5,
+          "font-size": "12",
+          "font-weight": "700",
+          fill: "var(--color-b)"
+        }, `${lenB}`));
+
+        // Vẽ các vạch bội chung đã đi qua (<= min(lenA, lenB))
+        const reached = Math.min(lenA, lenB);
+        for (let m = L; m <= reached; m += L) {
+          const x = padL + m * unitW;
+          const isFirst = (m === L);
+          svg.appendChild(svgEl("line", {
+            x1: x, y1: 24, x2: x, y2: 192,
+            stroke: "var(--color-ok)",
+            "stroke-width": isFirst ? "3" : "2",
+            "stroke-dasharray": isFirst ? "none" : "5,3"
+          }));
+          svg.appendChild(svgEl("rect", {
+            x: x - 34, y: 6, width: 68, height: 22,
+            rx: 999,
+            fill: "var(--color-ok)"
+          }));
+          svg.appendChild(svgEl("text", {
+            x: x, y: 21,
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-weight": "700",
+            fill: "#ffffff"
+          }, isFirst ? `BCNN = ${m}` : `BC = ${m}`));
+        }
+
+        // Vẽ mốc dự kiến BCNN khi không ẩn kết quả và chưa tới
+        if (!state.hideResult && reached < L) {
+          const x = padL + L * unitW;
+          svg.appendChild(svgEl("line", {
+            x1: x, y1: 26, x2: x, y2: 192,
+            stroke: "var(--color-ok)",
+            "stroke-width": "2",
+            "stroke-dasharray": "5,4",
+            opacity: "0.7"
+          }));
+          svg.appendChild(svgEl("text", {
+            x: x, y: 18,
+            "text-anchor": "middle",
+            "font-size": "11",
+            "font-weight": "700",
+            fill: "var(--color-ok)"
+          }, `Mốc gặp: ${L}`));
+        }
+
+        // Nhãn tổng trên mỗi hàng
+        svg.appendChild(svgEl("text", {
+          x: padL, y: yA - 9,
+          "font-size": "12",
+          "font-weight": "600",
+          fill: "var(--text-main)"
+        }, `${state.ka} thanh × ${a} = ${lenA}`));
+
+        svg.appendChild(svgEl("text", {
+          x: padL, y: yB - 9,
+          "font-size": "12",
+          "font-weight": "600",
+          fill: "var(--text-main)"
+        }, `${state.kb} thanh × ${b} = ${lenB}`));
+
+        el.lcmCountInfo.textContent = `Tổng hiện tại: hàng a = ${lenA}, hàng b = ${lenB}`;
+
+        // Trạng thái BCNN
+        el.lcmStatus.className = "status-banner";
+        if (lenA === lenB) {
+          el.lcmStatus.classList.add("ok");
+          if (lenA === L) {
+            el.lcmStatus.innerHTML = `🎯 Hai hàng thanh gặp nhau <strong>lần đầu tiên</strong> tại <strong>${L}</strong> (${state.ka} · ${a} = ${state.kb} · ${b}) ⇒ <strong>BCNN(${a}, ${b}) = ${L}</strong>!`;
+          } else {
+            el.lcmStatus.innerHTML = `👍 Hai hàng gặp nhau tại <strong>${lenA}</strong> — đây là một <em>bội chung</em> (${lenA / L} lần BCNN). Vị trí gặp nhau <strong>lần đầu tiên</strong> là <strong>${L}</strong>!`;
+          }
+        } else if (lenA < lenB) {
+          el.lcmStatus.classList.add("warn");
+          el.lcmStatus.innerHTML = `Hàng <strong>a</strong> đang ngắn hơn (${lenA} &lt; ${lenB}). Hãy bấm <strong>"+1 thanh a"</strong> hoặc <strong>"Ghép thanh ngắn hơn"</strong> để hai đầu mút thẳng hàng!`;
+        } else {
+          el.lcmStatus.classList.add("warn");
+          el.lcmStatus.innerHTML = `Hàng <strong>b</strong> đang ngắn hơn (${lenB} &lt; ${lenA}). Hãy bấm <strong>"+1 thanh b"</strong> hoặc <strong>"Ghép thanh ngắn hơn"</strong> để hai đầu mút thẳng hàng!`;
+        }
+      }
+
+      function updateSummary() {
+        const a = state.a;
+        const b = state.b;
+        const g = gcd(a, b);
+        const L = lcm(a, b);
+        const fa = factorize(a);
+        const fb = factorize(b);
+        const commonDivs = getCommonDivisors(a, b);
+
+        document.querySelectorAll(".lbl-a").forEach(n => { n.textContent = a; });
+        document.querySelectorAll(".lbl-b").forEach(n => { n.textContent = b; });
+        el.quizPrompt.innerHTML = `Hãy tự tính và nhập kết quả của <strong>ƯCLN(${a}, ${b})</strong> và <strong>BCNN(${a}, ${b})</strong>.`;
+
+        if (state.hideResult) {
+          el.sumFactorA.innerHTML = `${a} = <span class="hidden-mask">đang ẩn</span>`;
+          el.sumFactorB.innerHTML = `${b} = <span class="hidden-mask">đang ẩn</span>`;
+          el.sumGcd.innerHTML = `<span class="hidden-mask">? (đang ẩn)</span>`;
+          el.sumGcdNote.textContent = "Bỏ chọn \"Ẩn kết quả\" hoặc bấm kiểm tra đáp số.";
+          el.sumLcm.innerHTML = `<span class="hidden-mask">? (đang ẩn)</span>`;
+          el.sumLcmNote.textContent = "Tự ghép thanh hoặc phân tích thừa số để tìm!";
+          el.sumProduct.innerHTML = `${a} · ${b} = <span class="hidden-mask">?</span>`;
+          return;
+        }
+
+        el.sumFactorA.innerHTML = `${a} = ${formatFactorHTML(fa)}`;
+        el.sumFactorB.innerHTML = `${b} = ${formatFactorHTML(fb)}`;
+        el.sumGcd.textContent = `ƯCLN(${a}, ${b}) = ${g}`;
+        el.sumGcdNote.textContent = g === 1
+          ? `${a} và ${b} là hai số nguyên tố cùng nhau.`
+          : `ƯC(${a}, ${b}) = {${commonDivs.join("; ")}}`;
+        el.sumLcm.textContent = `BCNN(${a}, ${b}) = ${L}`;
+        el.sumLcmNote.textContent = `${L / a} thanh ${a} ghép bằng ${L / b} thanh ${b}`;
+        el.sumProduct.innerHTML = `${a} · ${b} = ${g} · ${L} = <strong>${a * b}</strong>`;
+      }
+
+      function renderAll() {
+        el.valA.textContent = state.a;
+        el.valB.textContent = state.b;
+        el.sliderA.value = state.a;
+        el.sliderB.value = state.b;
+
+        const maxD = Math.min(state.a, state.b);
+        el.sliderD.max = maxD;
+        if (state.d > maxD) state.d = maxD;
+        el.sliderD.value = state.d;
+        el.valD.textContent = state.d;
+
+        el.btnSnapGcd.style.display = state.hideResult ? "none" : "inline-flex";
+        el.btnAutoLcm.style.display = state.hideResult ? "none" : "inline-flex";
+
+        drawGcdBars();
+        drawGcdGrid();
+        updateGcdStatus();
+        drawLcmBars();
+        updateSummary();
+      }
+
+      function resetFeedback() {
+        el.feedbackBox.className = "feedback-box";
+        el.feedbackBox.innerHTML = "";
+      }
+
+      function onPairChanged(newA, newB) {
+        state.a = newA;
+        state.b = newB;
+        const g = gcd(newA, newB);
+        const L = lcm(newA, newB);
+        if (state.hideResult) {
+          state.d = 1;
+          state.ka = 1;
+          state.kb = 1;
+        } else {
+          state.d = g;
+          state.ka = L / newA;
+          state.kb = L / newB;
+        }
+        el.inpGcd.value = "";
+        el.inpLcm.value = "";
+        resetFeedback();
+        renderAll();
+      }
+
+      function setTab(tab) {
+        state.activeTab = tab;
+        const isGcd = tab === "gcd";
+        el.tabGcd.classList.toggle("active", isGcd);
+        el.tabGcd.setAttribute("aria-selected", String(isGcd));
+        el.tabLcm.classList.toggle("active", !isGcd);
+        el.tabLcm.setAttribute("aria-selected", String(!isGcd));
+        el.panelGcd.classList.toggle("active", isGcd);
+        el.panelLcm.classList.toggle("active", !isGcd);
+      }
+
+      function pickDifferent(list) {
+        const filtered = list.filter(p => !(p[0] === state.a && p[1] === state.b));
+        return filtered[Math.floor(Math.random() * filtered.length)];
+      }
+
+      function checkAnswers() {
+        const rawG = el.inpGcd.value.trim();
+        const rawL = el.inpLcm.value.trim();
+        const userG = Number(rawG);
+        const userL = Number(rawL);
+
+        if (rawG === "" || rawL === "") {
+          el.feedbackBox.className = "feedback-box show wrong";
+          el.feedbackBox.innerHTML = `<div class="feedback-line">⚠️ Hãy nhập đầy đủ cả <strong>ƯCLN(${state.a}, ${state.b})</strong> và <strong>BCNN(${state.a}, ${state.b})</strong> trước khi kiểm tra nhé!</div>`;
+          return;
+        }
+
+        if (!Number.isInteger(userG) || userG < 1 || !Number.isInteger(userL) || userL < 1) {
+          el.feedbackBox.className = "feedback-box show wrong";
+          el.feedbackBox.innerHTML = `<div class="feedback-line">⚠️ Vui lòng nhập <strong>số tự nhiên lớn hơn 0</strong> cho cả hai ô đáp số.</div>`;
+          return;
+        }
+
+        const trueG = gcd(state.a, state.b);
+        const trueL = lcm(state.a, state.b);
+        const okG = (userG === trueG);
+        const okL = (userL === trueL);
+
+        const fa = factorize(state.a);
+        const fb = factorize(state.b);
+        const allPrimes = Array.from(new Set([
+          ...Object.keys(fa).map(Number),
+          ...Object.keys(fb).map(Number)
+        ])).sort((x, y) => x - y);
+        const commonPrimes = allPrimes.filter(p => fa[p] && fb[p]);
+
+        const gcdExplain = commonPrimes.length === 0
+          ? "không có thừa số nguyên tố chung nên ƯCLN = 1"
+          : `chọn thừa số chung với số mũ nhỏ nhất: ${commonPrimes.map(p => {
+              const e = Math.min(fa[p], fb[p]);
+              return e > 1 ? `${p}<sup>${e}</sup>` : `${p}`;
+            }).join(" · ")} = ${trueG}`;
+
+        const lcmExplain = `chọn thừa số chung và riêng với số mũ lớn nhất: ${allPrimes.map(p => {
+          const e = Math.max(fa[p] || 0, fb[p] || 0);
+          return e > 1 ? `${p}<sup>${e}</sup>` : `${p}`;
+        }).join(" · ")} = ${trueL}`;
+
+        if (okG && okL) {
+          el.feedbackBox.className = "feedback-box show all-ok";
+        } else if (okG || okL) {
+          el.feedbackBox.className = "feedback-box show partial";
+        } else {
+          el.feedbackBox.className = "feedback-box show wrong";
+        }
+
+        el.feedbackBox.innerHTML = `
+          <div class="feedback-line">${okG ? "✅" : "❌"} <strong>ƯCLN(${state.a}, ${state.b})</strong>: Bạn nhập <strong>${userG}</strong> — ${okG ? "Chính xác!" : `Chưa đúng (đáp án đúng là <strong>${trueG}</strong>).`}</div>
+          <div class="feedback-line">${okL ? "✅" : "❌"} <strong>BCNN(${state.a}, ${state.b})</strong>: Bạn nhập <strong>${userL}</strong> — ${okL ? "Chính xác!" : `Chưa đúng (đáp án đúng là <strong>${trueL}</strong>).`}</div>
+          <div class="solution-steps">
+            <div><strong>Hướng dẫn giải chi tiết:</strong></div>
+            <div>• Phân tích ra thừa số nguyên tố: ${state.a} = ${formatFactorHTML(fa)}; ${state.b} = ${formatFactorHTML(fb)}.</div>
+            <div>• ƯCLN(${state.a}, ${state.b}): ${gcdExplain}.</div>
+            <div>• BCNN(${state.a}, ${state.b}): ${lcmExplain}.</div>
+            <div>• Kiểm tra lại: ${state.a} · ${state.b} = ${state.a * state.b} và ${trueG} · ${trueL} = ${trueG * trueL}.</div>
+          </div>
+        `;
+      }
+
+      // Gắn sự kiện
+      el.sliderA.addEventListener("input", () => onPairChanged(Number(el.sliderA.value), state.b));
+      el.sliderB.addEventListener("input", () => onPairChanged(state.a, Number(el.sliderB.value)));
+      el.sliderD.addEventListener("input", () => {
+        state.d = Number(el.sliderD.value);
+        renderAll();
+      });
+
+      el.chkHide.addEventListener("change", () => {
+        state.hideResult = el.chkHide.checked;
+        if (state.hideResult) {
+          state.d = 1;
+          state.ka = 1;
+          state.kb = 1;
+        }
+        renderAll();
+      });
+
+      el.btnRandom.addEventListener("click", () => {
+        const pair = pickDifferent(PRESET_PAIRS);
+        onPairChanged(pair[0], pair[1]);
+      });
+
+      el.btnCoprime.addEventListener("click", () => {
+        const pair = pickDifferent(COPRIME_PAIRS);
+        onPairChanged(pair[0], pair[1]);
+      });
+
+      el.tabGcd.addEventListener("click", () => setTab("gcd"));
+      el.tabLcm.addEventListener("click", () => setTab("lcm"));
+
+      el.btnSnapGcd.addEventListener("click", () => {
+        state.d = gcd(state.a, state.b);
+        renderAll();
+      });
+
+      el.btnAddA.addEventListener("click", () => {
+        if (state.ka * state.a < lcm(state.a, state.b) * 3) {
+          state.ka += 1;
+          drawLcmBars();
+        }
+      });
+
+      el.btnAddB.addEventListener("click", () => {
+        if (state.kb * state.b < lcm(state.a, state.b) * 3) {
+          state.kb += 1;
+          drawLcmBars();
+        }
+      });
+
+      el.btnStepLcm.addEventListener("click", () => {
+        const lenA = state.ka * state.a;
+        const lenB = state.kb * state.b;
+        const cap = lcm(state.a, state.b) * 3;
+        if (lenA <= lenB && lenA < cap) {
+          state.ka += 1;
+        } else if (lenB < cap) {
+          state.kb += 1;
+        }
+        drawLcmBars();
+      });
+
+      el.btnResetLcm.addEventListener("click", () => {
+        state.ka = 1;
+        state.kb = 1;
+        drawLcmBars();
+      });
+
+      el.btnAutoLcm.addEventListener("click", () => {
+        const L = lcm(state.a, state.b);
+        state.ka = L / state.a;
+        state.kb = L / state.b;
+        drawLcmBars();
+      });
+
+      el.btnCheck.addEventListener("click", checkAnswers);
+      el.btnClear.addEventListener("click", () => {
+        el.inpGcd.value = "";
+        el.inpLcm.value = "";
+        resetFeedback();
+      });
+
+      [el.inpGcd, el.inpLcm].forEach(inp => {
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") checkAnswers();
+        });
+      });
+
+      // Khởi tạo lần đầu
+      renderAll();
+
+      // Khởi tạo tiêu đề và gợi ý 3 tầng theo chuẩn HLTT
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Mô phỏng ƯCLN và BCNN bằng sơ đồ thanh", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+          "<strong>Gợi ý 1 (Ý nghĩa hình học):</strong><br>• <em>ƯCLN(a, b)</em> là độ dài đoạn chia lớn nhất để chia cả thanh <em>a</em> và thanh <em>b</em> không dư (cũng là cạnh hình vuông lớn nhất lát kín hình chữ nhật <em>a × b</em>).<br>• <em>BCNN(a, b)</em> là độ dài ngắn nhất khác 0 khi ghép liên tiếp các thanh <em>a</em> và các thanh <em>b</em> sao cho hai đầu mút thẳng hàng lần đầu tiên.",
+          "<strong>Gợi ý 2 (Quy tắc tìm bằng thừa số nguyên tố):</strong><br>Bước 1: Phân tích cả <em>a</em> và <em>b</em> ra thừa số nguyên tố.<br>Bước 2: Để tìm <strong>ƯCLN</strong>, chọn các thừa số nguyên tố <em>chung</em> với số mũ <em>nhỏ nhất</em> rồi nhân lại (nếu không có thừa số chung thì ƯCLN = 1).<br>Bước 3: Để tìm <strong>BCNN</strong>, chọn các thừa số nguyên tố <em>chung và riêng</em> với số mũ <em>lớn nhất</em> rồi nhân lại.",
+          "<strong>Gợi ý 3 (Cách tự kiểm tra nhanh):</strong><br>• Luôn có hệ thức: <strong>a · b = ƯCLN(a, b) · BCNN(a, b)</strong>.<br>• Luôn đúng điều kiện: <strong>ƯCLN(a, b) ≤ min(a, b) ≤ max(a, b) ≤ BCNN(a, b)</strong>.<br>• Khi <em>a</em> và <em>b</em> nguyên tố cùng nhau thì ƯCLN(a, b) = 1 và BCNN(a, b) = a · b."
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>

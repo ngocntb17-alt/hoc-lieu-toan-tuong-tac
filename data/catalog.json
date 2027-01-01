@@ -134,6 +134,15 @@
       "path": "lessons/lop-09/09_HH_MP_C4_TH_05.html"
     },
     {
+      "id": "09_HH_MP_C4_VD_06",
+      "title": "09_C4_VD_06 PRO v3 — Góc hạ từ tòa nhà nhìn hai ô tô (Toán 9 Ôn thi vào 10) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 9,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-09/09_HH_MP_C4_VD_06.html"
+    },
+    {
       "id": "09_HH_MP_C5_TH_03",
       "title": "09_C5_TH_03 PRO v3 — Hai tiếp tuyến cắt nhau và độ dài dây cung AB | cô Ngọc Toán trường Nguyễn Du",
       "grade": 9,
@@ -384,6 +393,86 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-12/12_HH_MP_old_12_c5_vd_daycapmainha_oxyz.html"
+    },
+    {
+      "id": "VMO_BDT_VMO_CucTriHoanViCanBacBa",
+      "title": "VMO 2026–2027 Câu 1: Cực trị tổng căn bậc ba hoán vị",
+      "grade": "VMO",
+      "topic": "BDT",
+      "type": "VMO",
+      "description": "Khám phá cực trị T(σ) = Σ∛|xᵢ−i| với k=3 và k=54 (HSG QG Toán 2026–2027): hoán vị, minh họa Jensen và kiểm tra đáp số.",
+      "path": "lessons/vmo/VMO_BDT_VMO_CucTriHoanViCanBacBa.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_HH_VMO_TramPhatSongOxyz3D",
+      "title": "VMO 2026–2027 Câu 2 [3D]: Trạm phát sóng Oxyz",
+      "grade": "VMO",
+      "topic": "HH",
+      "type": "VMO",
+      "description": "Mô hình 3D xoay tương tác Oxyz (HSG QG Toán 2026–2027 Câu 2): kéo trạm phát sóng I, xem mặt cầu phủ sóng và tối ưu R nhỏ nhất.",
+      "path": "lessons/vmo/VMO_HH_VMO_TramPhatSongOxyz3D.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_DS_VMO_CucDaiDaThucTrenCacDoan",
+      "title": "VMO 2026–2027 Câu 3: Cực đại đa thức trên các đoạn",
+      "grade": "VMO",
+      "topic": "DS",
+      "type": "VMO",
+      "description": "Mô phỏng hai parabol và dựng đa thức Lagrange P_c(x) = L(x) + c·h(x) (HSG QG Toán 2026–2027 Câu 3) có thanh trượt và tự kiểm tra.",
+      "path": "lessons/vmo/VMO_DS_VMO_CucDaiDaThucTrenCacDoan.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_TH_VMO_TroChoiCapSoBatBienMod13",
+      "title": "VMO 2026–2027 Câu 4: Trò chơi cặp số & Bất biến mod 13",
+      "grade": "VMO",
+      "topic": "TH",
+      "type": "VMO",
+      "description": "Chơi trực tiếp biến đổi T1, T2 từ (1;15) (HSG QG Toán 2026–2027 Câu 4), theo dõi bất biến (y−2x) mod 13 và kiểm tra (2026;2030).",
+      "path": "lessons/vmo/VMO_TH_VMO_TroChoiCapSoBatBienMod13.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_BDT_VMO_ToiUuHoanViCanBacBa",
+      "title": "VMO Câu 1: Tối ưu hoán vị căn bậc ba",
+      "grade": "VMO",
+      "topic": "BDT",
+      "type": "VMO",
+      "description": "Tối ưu tổng căn bậc ba hoán vị VMO 2026-2027: khám phá k=3, dịch vòng k=54 và bất đẳng thức Jensen.",
+      "path": "lessons/vmo/VMO_BDT_VMO_ToiUuHoanViCanBacBa.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_HH_VMO_TramPhatSongOxyz3D",
+      "title": "VMO Câu 2 (3D Oxyz): Trạm phát sóng phủ 3 điểm",
+      "grade": "VMO",
+      "topic": "HH",
+      "type": "VMO",
+      "description": "Mô hình 3D Oxyz tìm vị trí trạm phát sóng I cách mặt đất 40m có bán kính phủ sóng R nhỏ nhất (VMO 2026-2027).",
+      "path": "lessons/vmo/VMO_HH_VMO_TramPhatSongOxyz3D.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_DS_VMO_DaThucCucDaiTrenNhieuDoan",
+      "title": "VMO Câu 3: Đa thức cực đại trên nhiều đoạn",
+      "grade": "VMO",
+      "topic": "DS",
+      "type": "VMO",
+      "description": "Trực quan hóa Câu 3 VMO 2026-2027: cực đại đa thức trên nhiều đoạn rời nhau và cách dựng P(x), Q(x) bằng nội suy Lagrange.",
+      "path": "lessons/vmo/VMO_DS_VMO_DaThucCucDaiTrenNhieuDoan.html",
+      "level": "Nâng cao HSG"
+    },
+    {
+      "id": "VMO_TH_VMO_TroChoiCapSoBatBienMod13",
+      "title": "VMO Câu 4: Trò chơi cặp số &amp; Bất biến mod 13",
+      "grade": "VMO",
+      "topic": "TH",
+      "type": "VMO",
+      "description": "Mô phỏng trò chơi cặp số Câu 4 VMO 2026-2027: thực hành T1, T2 để tạo (128;-524) và chứng minh bất biến mod 13.",
+      "path": "lessons/vmo/VMO_TH_VMO_TroChoiCapSoBatBienMod13.html",
+      "level": "Nâng cao HSG"
     }
   ]
 }

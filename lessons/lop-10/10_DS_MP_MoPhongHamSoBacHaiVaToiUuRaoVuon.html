@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng hàm số bậc hai và tối ưu rào vườn | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Khám phá đồ thị parabol y = ax² + bx + c, đỉnh, trục đối xứng, nghiệm và giải bài toán tối ưu diện tích rào vườn." />
+  <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --accent-vertex: #e11d48;
+      --accent-root: #059669;
+      --accent-yint: #d97706;
+      --accent-sym: #7c3aed;
+      --accent-garden: #10b981;
+      --accent-ok-bg: rgba(16, 185, 129, 0.14);
+      --accent-ok-bd: #10b981;
+      --accent-err-bg: rgba(225, 29, 72, 0.12);
+      --accent-err-bd: #e11d48;
+      --accent-warn-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding-bottom: 2.5rem;
+      line-height: 1.5;
+    }
+
+    .lesson-wrap {
+      padding-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .intro-card,
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .intro-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .intro-text h2 {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.25rem;
+    }
+
+    .intro-text p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .mode-tab {
+      flex: 1 1 220px;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .mode-tab:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .section-hidden {
+      display: none !important;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 370px) minmax(0, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .eq-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      border: 2px solid var(--primary);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      min-height: 52px;
+    }
+
+    .eq-banner .math-var {
+      font-style: italic;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .val-pill {
+      display: inline-block;
+      min-width: 56px;
+      text-align: center;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .preset-row,
+    .action-row,
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .chip-btn {
+      padding: 0.35rem 0.62rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover,
+    .chip-btn.active {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      user-select: none;
+    }
+
+    .check-label input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .props-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.48rem;
+      margin-top: 0.4rem;
+    }
+
+    .prop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.48rem 0.68rem;
+      border-radius: 8px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-size: 0.88rem;
+    }
+
+    .prop-key {
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .prop-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .masked-text {
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .dot-v { color: var(--accent-vertex); }
+    .dot-r { color: var(--accent-root); }
+    .dot-y { color: var(--accent-yint); }
+    .dot-s { color: var(--accent-sym); }
+
+    .svg-box {
+      width: 100%;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.5rem;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 0.6rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .bbt-card {
+      margin-top: 0.85rem;
+      padding: 0.75rem;
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+    }
+
+    .bbt-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Garden mode */
+    .garden-visuals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .garden-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+    }
+
+    .stat-tile {
+      padding: 0.62rem 0.7rem;
+      border-radius: 8px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .stat-tile .st-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-tile .st-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 0.12rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-tile.highlight {
+      border-color: var(--accent-root);
+      background: var(--accent-ok-bg);
+    }
+
+    .garden-story {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      background: var(--bg-body);
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+      margin-bottom: 0.85rem;
+    }
+
+    /* Practice & Check */
+    .practice-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .practice-header h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .problem-stem {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-size: 0.98rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-box label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field-box input {
+      width: 100%;
+      padding: 0.56rem 0.72rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-box input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .field-box input.is-ok {
+      border-color: var(--accent-ok-bd);
+      background: var(--accent-ok-bg);
+    }
+
+    .field-box input.is-err {
+      border-color: var(--accent-err-bd);
+      background: var(--accent-err-bg);
+    }
+
+    .feedback-box {
+      margin-top: 0.75rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+      border: 1px solid var(--border-color);
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok {
+      background: var(--accent-ok-bg);
+      border-color: var(--accent-ok-bd);
+    }
+    .feedback-box.err {
+      background: var(--accent-err-bg);
+      border-color: var(--accent-err-bd);
+    }
+
+    .hint-area {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    #hint-box {
+      width: 100%;
+      font-size: 0.92rem;
+    }
+
+    .math-inline {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    .coord-readout {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: right;
+      min-height: 1.2em;
+      font-variant-numeric: tabular-nums;
+      margin-top: 0.25rem;
+    }
+
+    .svg-grid-line { stroke: var(--border-color); stroke-width: 1; opacity: 0.55; }
+    .svg-axis-line { stroke: var(--text-main); stroke-width: 1.8; }
+    .svg-axis-text { fill: var(--text-muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .svg-axis-name { fill: var(--text-main); font-size: 13px; font-weight: 700; font-style: italic; }
+    .svg-label-bg { fill: var(--bg-surface); opacity: 0.88; stroke: var(--border-color); stroke-width: 0.6; }
+
+    @media (max-width: 900px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .garden-visuals {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .intro-card, .panel { padding: 0.9rem; }
+      .eq-banner { font-size: 1.08rem; }
+      .prop-row { flex-direction: column; gap: 0.15rem; }
+      .prop-val { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <section class="intro-card">
+      <div class="intro-row">
+        <div class="intro-text">
+          <h2>Hàm số bậc hai &amp; Đồ thị parabol <span class="math-inline">y = ax² + bx + c</span></h2>
+          <p>Điều chỉnh hệ số <strong>a, b, c</strong> để quan sát đỉnh, trục đối xứng, nghiệm, bảng biến thiên và vận dụng giải bài toán tối ưu diện tích rào vườn.</p>
+        </div>
+        <div class="badge-row">
+          <span class="tag">Lớp 10 • Đại số</span>
+          <span class="tag">GDPT 2018</span>
+          <span class="tag">Mô phỏng tương tác</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="mode-tabs" role="tablist" aria-label="Chọn chế độ mô phỏng">
+      <button type="button" class="mode-tab active" data-tab="parabol" role="tab" aria-selected="true">
+        📈 1. Khảo sát parabol y = ax² + bx + c
+      </button>
+      <button type="button" class="mode-tab" data-tab="garden" role="tab" aria-selected="false">
+        🏡 2. Ứng dụng: Tối ưu diện tích rào vườn
+      </button>
+    </div>
+
+    <!-- ==================== TAB 1: PARABOL ==================== -->
+    <section id="tab-parabol" class="panel">
+      <div class="sim-grid">
+        <div>
+          <div id="eq-display" class="eq-banner" aria-live="polite">y = x² − 2x − 3</div>
+
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-a">Hệ số <span class="math-inline">a</span> (bề lõm, <em>a ≠ 0</em>)</label>
+                <span id="val-a" class="val-pill">1</span>
+              </div>
+              <input id="slider-a" type="range" min="-4" max="4" step="0.5" value="1" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-b">Hệ số <span class="math-inline">b</span></label>
+                <span id="val-b" class="val-pill">-2</span>
+              </div>
+              <input id="slider-b" type="range" min="-10" max="10" step="0.5" value="-2" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-c">Hệ số <span class="math-inline">c</span> (giao trục tung)</label>
+                <span id="val-c" class="val-pill">-3</span>
+              </div>
+              <input id="slider-c" type="range" min="-10" max="10" step="0.5" value="-3" />
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Ví dụ nhanh">
+            <button type="button" class="chip-btn" data-preset="1,-2,-3">2 nghiệm</button>
+            <button type="button" class="chip-btn" data-preset="1,-4,4">Nghiệm kép</button>
+            <button type="button" class="chip-btn" data-preset="1,2,3">Vô nghiệm</button>
+            <button type="button" class="chip-btn" data-preset="-1,4,-1">Úp xuống (a &lt; 0)</button>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-rand-parabol" class="btn">🎲 Đổi số liệu ngẫu nhiên</button>
+            <button type="button" id="btn-hide-parabol" class="btn">🙈 Ẩn kết quả để tự tính</button>
+          </div>
+
+          <div class="props-list" id="parabol-props" aria-live="polite">
+            <div class="prop-row">
+              <span class="prop-key"><span class="dot-v">●</span> Bề lõm &amp; Cực trị</span>
+              <span class="prop-val" id="prop-shape">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key"><span class="dot-s">●</span> Trục đối xứng</span>
+              <span class="prop-val" id="prop-axis">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key"><span class="dot-v">●</span> Tọa độ đỉnh <em>I</em></span>
+              <span class="prop-val" id="prop-vertex">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key">Biệt thức Δ = b² − 4ac</span>
+              <span class="prop-val" id="prop-delta">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key"><span class="dot-y">●</span> Giao trục tung <em>Oy</em></span>
+              <span class="prop-val" id="prop-yint">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key"><span class="dot-r">●</span> Giao trục hoành <em>Ox</em></span>
+              <span class="prop-val" id="prop-roots">—</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key">Đồng biến / Nghịch biến</span>
+              <span class="prop-val" id="prop-mono">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="toggle-row">
+            <label class="check-label"><input type="checkbox" id="chk-sym" checked /> Trục đối xứng</label>
+            <label class="check-label"><input type="checkbox" id="chk-pts" checked /> Đỉnh &amp; giao điểm</label>
+            <label class="check-label"><input type="checkbox" id="chk-auto-view" checked /> Tự căn chỉnh khung nhìn</label>
+            <label class="check-label"><input type="checkbox" id="chk-bbt" checked /> Bảng biến thiên</label>
+          </div>
+
+          <div class="svg-box">
+            <svg id="svg-parabol" viewBox="0 0 600 440" role="img" aria-label="Đồ thị hàm số bậc hai parabol">
+              <defs>
+                <clipPath id="plot-clip">
+                  <rect x="44" y="20" width="532" height="390"></rect>
+                </clipPath>
+                <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--text-main)"></path>
+                </marker>
+              </defs>
+              <g id="parabol-grid"></g>
+              <g id="parabol-axes"></g>
+              <g id="parabol-clipped" clip-path="url(#plot-clip)">
+                <line id="parabol-sym-line" stroke="var(--accent-sym)" stroke-width="2" stroke-dasharray="6 5" />
+                <path id="parabol-curve" fill="none" stroke="var(--primary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+              <g id="parabol-points"></g>
+              <g id="parabol-hover" style="display:none; pointer-events:none;">
+                <circle id="hover-dot" r="5" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="2.2"></circle>
+              </g>
+              <rect id="parabol-hit" x="44" y="20" width="532" height="390" fill="transparent" style="cursor:crosshair;"></rect>
+            </svg>
+          </div>
+
+          <div class="coord-readout" id="hover-readout">Rê chuột hoặc chạm trên đồ thị để xem tọa độ điểm thuộc parabol.</div>
+
+          <div class="legend-bar">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--primary)"></span>Đồ thị parabol</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-vertex)"></span>Đỉnh <em>I</em></span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-sym)"></span>Trục đối xứng</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-yint)"></span>Giao <em>Oy</em> (0; c)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent-root)"></span>Giao <em>Ox</em> (nghiệm)</span>
+          </div>
+
+          <div class="bbt-card" id="bbt-wrapper">
+            <div class="bbt-title">
+              <span>Bảng biến thiên</span>
+              <span id="bbt-note" style="font-weight:500;"></span>
+            </div>
+            <svg id="svg-bbt" viewBox="0 0 540 128" role="img" aria-label="Bảng biến thiên của hàm số bậc hai"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GARDEN ==================== -->
+    <section id="tab-garden" class="panel section-hidden">
+      <div class="sim-grid">
+        <div>
+          <div class="garden-story" id="garden-story"></div>
+
+          <div class="preset-row" role="group" aria-label="Kiểu hàng rào">
+            <button type="button" class="chip-btn active" id="fence-wall">Rào 3 cạnh (dựa tường)</button>
+            <button type="button" class="chip-btn" id="fence-closed">Rào kín cả 4 cạnh</button>
+          </div>
+
+          <div class="eq-banner" id="garden-eq">S(x) = -2x² + 40x</div>
+
+          <div class="slider-group">
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-L">Tổng chiều dài lưới rào <span class="math-inline">L</span> (m)</label>
+                <span id="val-L" class="val-pill">40 m</span>
+              </div>
+              <input id="slider-L" type="range" min="20" max="100" step="4" value="40" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-head">
+                <label for="slider-x">Chiều rộng <span class="math-inline">x</span> (m)</label>
+                <span id="val-x" class="val-pill">6 m</span>
+              </div>
+              <input id="slider-x" type="range" min="1" max="19" step="0.5" value="6" />
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="btn-garden-opt" class="btn btn-primary">🎯 Đưa về diện tích lớn nhất</button>
+            <button type="button" id="btn-garden-rand" class="btn">🎲 Đổi chiều dài L</button>
+            <button type="button" id="btn-hide-garden" class="btn">🙈 Ẩn kết quả tối ưu</button>
+          </div>
+
+          <div class="garden-stats">
+            <div class="stat-tile">
+              <div class="st-label">Chiều rộng x</div>
+              <div class="st-num" id="g-stat-x">6 m</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-label">Chiều còn lại y</div>
+              <div class="st-num" id="g-stat-y">28 m</div>
+            </div>
+            <div class="stat-tile">
+              <div class="st-label">Diện tích S(x)</div>
+              <div class="st-num" id="g-stat-s" style="color:var(--primary)">168 m²</div>
+            </div>
+            <div class="stat-tile highlight">
+              <div class="st-label">GTLN S<sub>max</sub> (đỉnh)</div>
+              <div class="st-num" id="g-stat-max" style="color:var(--accent-root)">—</div>
+            </div>
+          </div>
+
+          <div class="props-list" style="margin-top:0.7rem;">
+            <div class="prop-row">
+              <span class="prop-key">Điều kiện xác định</span>
+              <span class="prop-val" id="g-domain">0 &lt; x &lt; 20</span>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key">Kích thước tối ưu (x; y)</span>
+              <span class="prop-val" id="g-opt-dim">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="garden-visuals">
+          <div class="svg-box">
+            <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);padding:0.15rem 0.3rem 0.4rem;">
+              Mô hình khu vườn nhìn từ trên xuống
+            </div>
+            <svg id="svg-garden-plan" viewBox="0 0 380 300" role="img" aria-label="Sơ đồ hình chữ nhật khu vườn"></svg>
+          </div>
+
+          <div class="svg-box">
+            <div style="font-size:0.84rem;font-weight:700;color:var(--text-muted);padding:0.15rem 0.3rem 0.4rem;">
+              Đồ thị hàm số diện tích S(x)
+            </div>
+            <svg id="svg-garden-graph" viewBox="0 0 380 300" role="img" aria-label="Đồ thị parabol diện tích S(x)">
+              <defs>
+                <marker id="arrow-garden" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--text-main)"></path>
+                </marker>
+              </defs>
+              <g id="garden-graph-content"></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PRACTICE & SELF CHECK ==================== -->
+    <section class="panel" id="practice-section">
+      <div class="practice-header">
+        <h3>✍️ Tự luyện &amp; Kiểm tra đáp số</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+          <button type="button" class="chip-btn active" id="chal-parabol">Thử thách Parabol</button>
+          <button type="button" class="chip-btn" id="chal-garden">Thử thách Rào vườn</button>
+          <button type="button" class="btn" id="btn-new-chal">🔄 Đổi bài mới</button>
+        </div>
+      </div>
+
+      <div class="problem-stem" id="chal-stem"></div>
+
+      <div class="inputs-grid" id="chal-inputs"></div>
+
+      <div class="action-row" style="margin-bottom:0;">
+        <button type="button" class="btn btn-primary" id="btn-check-ans">✅ Kiểm tra đáp án</button>
+        <button type="button" class="btn" id="btn-show-sol">📖 Xem lời giải chi tiết</button>
+      </div>
+
+      <div class="feedback-box" id="chal-feedback" aria-live="polite"></div>
+
+      <div class="hint-area">
+        <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+        <div id="hint-box" class="hint-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const EPS = 1e-9;
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      function createEl(tag, attrs, parent) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            el.setAttribute(k, String(v));
+          }
+        }
+        if (parent) parent.appendChild(el);
+        return el;
+      }
+
+      function cleanZero(v) {
+        return Math.abs(v) < EPS ? 0 : v;
+      }
+
+      function fmtVN(v, maxDecimals = 2) {
+        const n = cleanZero(v);
+        if (!Number.isFinite(n)) return "—";
+        const factor = Math.pow(10, maxDecimals);
+        const rounded = Math.round(n * factor) / factor;
+        const fixed = cleanZero(rounded);
+        let s = Number.isInteger(fixed) ? String(fixed) : fixed.toFixed(maxDecimals).replace(/\.?0+$/, "");
+        return s.replace(".", ",");
+      }
+
+      function fmtEq(a, b, c, varName = "x", fnName = "y") {
+        const parts = [];
+        const ac = cleanZero(a);
+        const bc = cleanZero(b);
+        const cc = cleanZero(c);
+
+        if (ac !== 0) {
+          if (ac === 1) parts.push(`${varName}²`);
+          else if (ac === -1) parts.push(`-${varName}²`);
+          else parts.push(`${fmtVN(ac)}${varName}²`);
+        }
+
+        if (bc !== 0) {
+          const absB = Math.abs(bc);
+          const coef = absB === 1 ? "" : fmtVN(absB);
+          if (parts.length === 0) {
+            parts.push(`${bc < 0 ? "-" : ""}${coef}${varName}`);
+          } else {
+            parts.push(`${bc < 0 ? " − " : " + "}${coef}${varName}`);
+          }
+        }
+
+        if (cc !== 0 || parts.length === 0) {
+          const absC = Math.abs(cc);
+          if (parts.length === 0) {
+            parts.push(`${cc < 0 ? "-" : ""}${fmtVN(absC)}`);
+          } else {
+            parts.push(`${cc < 0 ? " − " : " + "}${fmtVN(absC)}`);
+          }
+        }
+
+        return `${fnName} = ${parts.join("")}`;
+      }
+
+      function parseUserNumber(raw) {
+        if (typeof raw !== "string") return NaN;
+        const s = raw.trim().replace(/\s+/g, "").replace(",", ".").replace("−", "-");
+        if (!s) return NaN;
+        if (/^[+-]?\d+(\.\d+)?\/[+-]?\d+(\.\d+)?$/.test(s)) {
+          const [num, den] = s.split("/").map(Number);
+          if (Math.abs(den) < EPS) return NaN;
+          return num / den;
+        }
+        const val = Number(s);
+        return Number.isFinite(val) ? val : NaN;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      /* ===================== STATE ===================== */
+      const state = {
+        a: 1,
+        b: -2,
+        c: -3,
+        prevASign: 1,
+        hideParabol: false,
+        showSym: true,
+        showPts: true,
+        autoView: true,
+        showBBT: true,
+        plotRange: { xMin: -6, xMax: 6, yMin: -6, yMax: 6 },
+
+        fenceMode: "wall", // "wall" | "closed"
+        L: 40,
+        gx: 6,
+        hideGarden: false,
+
+        chalType: "parabol", // "parabol" | "garden"
+        chalData: null
+      };
+
+      /* ===================== TABS ===================== */
+      const tabBtns = document.querySelectorAll(".mode-tab");
+      const secParabol = document.getElementById("tab-parabol");
+      const secGarden = document.getElementById("tab-garden");
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          secParabol.classList.toggle("section-hidden", target !== "parabol");
+          secGarden.classList.toggle("section-hidden", target !== "garden");
+        });
+      });
+
+      /* ===================== TAB 1: PARABOL LOGIC ===================== */
+      const sliderA = document.getElementById("slider-a");
+      const sliderB = document.getElementById("slider-b");
+      const sliderC = document.getElementById("slider-c");
+      const valA = document.getElementById("val-a");
+      const valB = document.getElementById("val-b");
+      const valC = document.getElementById("val-c");
+      const eqDisplay = document.getElementById("eq-display");
+
+      function computeParabol(a, b, c) {
+        const delta = cleanZero(b * b - 4 * a * c);
+        const xi = cleanZero(-b / (2 * a));
+        const yi = cleanZero(a * xi * xi + b * xi + c);
+        let roots = [];
+        if (Math.abs(delta) <= EPS) {
+          roots = [xi];
+        } else if (delta > EPS) {
+          const sd = Math.sqrt(delta);
+          const r1 = cleanZero((-b - sd) / (2 * a));
+          const r2 = cleanZero((-b + sd) / (2 * a));
+          roots = [Math.min(r1, r2), Math.max(r1, r2)];
+        }
+        return { a, b, c, delta, xi, yi, roots };
+      }
+
+      function chooseStep(span) {
+        const raw = span / 8;
+        if (raw <= 1) return 1;
+        if (raw <= 2) return 2;
+        if (raw <= 5) return 5;
+        if (raw <= 10) return 10;
+        return 20;
+      }
+
+      function computePlotRange(info) {
+        if (!state.autoView) {
+          return { xMin: -7, xMax: 7, yMin: -8, yMax: 8 };
+        }
+        let xMin = -6, xMax = 6, yMin = -6, yMax = 6;
+        const ptsX = [0, info.xi, ...info.roots];
+        const ptsY = [0, info.c, info.yi];
+
+        const minX = Math.min(...ptsX);
+        const maxX = Math.max(...ptsX);
+        const minY = Math.min(...ptsY);
+        const maxY = Math.max(...ptsY);
+
+        if (minX < xMin + 1 || maxX > xMax - 1) {
+          const halfX = Math.max(5, Math.ceil(Math.max(Math.abs(minX - info.xi), Math.abs(maxX - info.xi), 4)) + 2);
+          xMin = Math.floor(info.xi - halfX);
+          xMax = Math.ceil(info.xi + halfX);
+        }
+        // Always include origin comfortably
+        xMin = Math.min(xMin, -2);
+        xMax = Math.max(xMax, 2);
+
+        if (minY < yMin + 1 || maxY > yMax - 1) {
+          const padY = Math.max(4, Math.ceil((maxY - minY) * 0.35) + 2);
+          yMin = Math.floor(Math.min(minY, -2) - (info.a > 0 ? 2 : padY));
+          yMax = Math.ceil(Math.max(maxY, 2) + (info.a > 0 ? padY : 2));
+        }
+
+        // Limit extreme heights
+        if (yMax - yMin > 40) {
+          const centerY = info.yi;
+          yMin = Math.floor(centerY - 16);
+          yMax = Math.ceil(centerY + 16);
+        }
+        if (xMax - xMin > 28) {
+          xMin = Math.floor(info.xi - 10);
+          xMax = Math.ceil(info.xi + 10);
+        }
+        return { xMin, xMax, yMin, yMax };
+      }
+
+      const PLOT = { x: 44, y: 20, w: 532, h: 390 };
+
+      function toPxX(x, r) {
+        return PLOT.x + ((x - r.xMin) / (r.xMax - r.xMin)) * PLOT.w;
+      }
+
+      function toPxY(y, r) {
+        return PLOT.y + PLOT.h - ((y - r.yMin) / (r.yMax - r.yMin)) * PLOT.h;
+      }
+
+      function fromPxX(px, r) {
+        return r.xMin + ((px - PLOT.x) / PLOT.w) * (r.xMax - r.xMin);
+      }
+
+      function drawTag(parent, x, y, text, color, align = "left") {
+        const g = createEl("g", {}, parent);
+        const charW = 6.6;
+        const padX = 5;
+        const boxW = Math.max(26, text.length * charW + padX * 2);
+        const boxH = 19;
+        let rx = align === "right" ? x - boxW : align === "center" ? x - boxW / 2 : x;
+        rx = Math.max(PLOT.x + 2, Math.min(PLOT.x + PLOT.w - boxW - 2, rx));
+        let ry = Math.max(PLOT.y + 2, Math.min(PLOT.y + PLOT.h - boxH - 2, y - boxH / 2));
+
+        createEl("rect", {
+          x: rx, y: ry, width: boxW, height: boxH, rx: 4,
+          class: "svg-label-bg"
+        }, g);
+        const t = createEl("text", {
+          x: rx + boxW / 2, y: ry + 13.5,
+          "text-anchor": "middle",
+          fill: color,
+          "font-size": "11.5",
+          "font-weight": "700"
+        }, g);
+        t.textContent = text;
+      }
+
+      function renderParabolSVG(info) {
+        const r = computePlotRange(info);
+        state.plotRange = r;
+
+        const gridG = document.getElementById("parabol-grid");
+        const axesG = document.getElementById("parabol-axes");
+        const ptsG = document.getElementById("parabol-points");
+        const symLine = document.getElementById("parabol-sym-line");
+        const curvePath = document.getElementById("parabol-curve");
+
+        gridG.innerHTML = "";
+        axesG.innerHTML = "";
+        ptsG.innerHTML = "";
+
+        const stepX = chooseStep(r.xMax - r.xMin);
+        const stepY = chooseStep(r.yMax - r.yMin);
+
+        // Border frame
+        createEl("rect", {
+          x: PLOT.x, y: PLOT.y, width: PLOT.w, height: PLOT.h,
+          fill: "var(--bg-surface)", stroke: "var(--border-color)", "stroke-width": 1
+        }, gridG);
+
+        // Grid X
+        const firstX = Math.ceil(r.xMin / stepX) * stepX;
+        for (let xv = firstX; xv <= r.xMax + EPS; xv += stepX) {
+          const px = toPxX(xv, r);
+          createEl("line", {
+            x1: px, y1: PLOT.y, x2: px, y2: PLOT.y + PLOT.h,
+            class: "svg-grid-line"
+          }, gridG);
+        }
+
+        // Grid Y
+        const firstY = Math.ceil(r.yMin / stepY) * stepY;
+        for (let yv = firstY; yv <= r.yMax + EPS; yv += stepY) {
+          const py = toPxY(yv, r);
+          createEl("line", {
+            x1: PLOT.x, y1: py, x2: PLOT.x + PLOT.w, y2: py,
+            class: "svg-grid-line"
+          }, gridG);
+        }
+
+        // Axes clamped to frame if origin outside
+        const xAxisY = Math.max(PLOT.y, Math.min(PLOT.y + PLOT.h, toPxY(0, r)));
+        const yAxisX = Math.max(PLOT.x, Math.min(PLOT.x + PLOT.w, toPxX(0, r)));
+
+        createEl("line", {
+          x1: PLOT.x, y1: xAxisY, x2: PLOT.x + PLOT.w + 8, y2: xAxisY,
+          class: "svg-axis-line", "marker-end": "url(#arrow-axis)"
+        }, axesG);
+        createEl("line", {
+          x1: yAxisX, y1: PLOT.y + PLOT.h, x2: yAxisX, y2: PLOT.y - 8,
+          class: "svg-axis-line", "marker-end": "url(#arrow-axis)"
+        }, axesG);
+
+        const oxLabel = createEl("text", { x: PLOT.x + PLOT.w + 11, y: xAxisY + 4, class: "svg-axis-name" }, axesG);
+        oxLabel.textContent = "x";
+        const oyLabel = createEl("text", { x: yAxisX + 6, y: PLOT.y - 2, class: "svg-axis-name" }, axesG);
+        oyLabel.textContent = "y";
+
+        // Tick labels
+        for (let xv = firstX; xv <= r.xMax + EPS; xv += stepX) {
+          if (Math.abs(xv) < EPS) continue;
+          const px = toPxX(xv, r);
+          if (px < PLOT.x + 12 || px > PLOT.x + PLOT.w - 14) continue;
+          const ty = xAxisY + 14 <= PLOT.y + PLOT.h + 15 ? xAxisY + 14 : xAxisY - 6;
+          const t = createEl("text", { x: px, y: ty, "text-anchor": "middle", class: "svg-axis-text" }, axesG);
+          t.textContent = fmtVN(xv);
+        }
+
+        for (let yv = firstY; yv <= r.yMax + EPS; yv += stepY) {
+          if (Math.abs(yv) < EPS) continue;
+          const py = toPxY(yv, r);
+          if (py < PLOT.y + 10 || py > PLOT.y + PLOT.h - 10) continue;
+          const tx = yAxisX >= PLOT.x + 28 ? yAxisX - 6 : yAxisX + 6;
+          const anchor = yAxisX >= PLOT.x + 28 ? "end" : "start";
+          const t = createEl("text", { x: tx, y: py + 4, "text-anchor": anchor, class: "svg-axis-text" }, axesG);
+          t.textContent = fmtVN(yv);
+        }
+
+        if (r.xMin <= 0 && r.xMax >= 0 && r.yMin <= 0 && r.yMax >= 0) {
+          const oT = createEl("text", { x: yAxisX - 6, y: xAxisY + 14, "text-anchor": "end", class: "svg-axis-text" }, axesG);
+          oT.textContent = "O";
+        }
+
+        // Symmetry line
+        if (state.showSym && !state.hideParabol) {
+          const sx = toPxX(info.xi, r);
+          symLine.setAttribute("x1", sx);
+          symLine.setAttribute("x2", sx);
+          symLine.setAttribute("y1", PLOT.y);
+          symLine.setAttribute("y2", PLOT.y + PLOT.h);
+          symLine.style.display = "";
+          if (sx >= PLOT.x && sx <= PLOT.x + PLOT.w) {
+            drawTag(ptsG, sx + 4, PLOT.y + 16, `x = ${fmtVN(info.xi)}`, "var(--accent-sym)", "left");
+          }
+        } else {
+          symLine.style.display = "none";
+        }
+
+        // Parabola curve
+        const samples = 240;
+        let d = "";
+        for (let i = 0; i <= samples; i++) {
+          const xv = r.xMin + (i / samples) * (r.xMax - r.xMin);
+          const yv = info.a * xv * xv + info.b * xv + info.c;
+          const px = toPxX(xv, r);
+          const py = Math.max(PLOT.y - 400, Math.min(PLOT.y + PLOT.h + 400, toPxY(yv, r)));
+          d += (i === 0 ? "M" : "L") + px.toFixed(2) + " " + py.toFixed(2) + " ";
+        }
+        curvePath.setAttribute("d", d.trim());
+
+        // Key points
+        if (state.showPts && !state.hideParabol) {
+          // y-intercept
+          const cx = toPxX(0, r);
+          const cy = toPxY(info.c, r);
+          if (cx >= PLOT.x && cx <= PLOT.x + PLOT.w && cy >= PLOT.y && cy <= PLOT.y + PLOT.h) {
+            createEl("circle", {
+              cx, cy, r: 5, fill: "var(--accent-yint)", stroke: "var(--bg-surface)", "stroke-width": 1.8
+            }, ptsG);
+            if (Math.hypot(cx - toPxX(info.xi, r), cy - toPxY(info.yi, r)) > 16) {
+              drawTag(ptsG, cx + 8, cy, `(0; ${fmtVN(info.c)})`, "var(--accent-yint)", "left");
+            }
+          }
+
+          // Roots
+          if (info.roots.length > 0 && r.yMin <= 0 && r.yMax >= 0) {
+            const ry = toPxY(0, r);
+            info.roots.forEach((rt, idx) => {
+              const rx = toPxX(rt, r);
+              if (rx < PLOT.x || rx > PLOT.x + PLOT.w) return;
+              createEl("circle", {
+                cx: rx, cy: ry, r: 5.5, fill: "var(--accent-root)", stroke: "var(--bg-surface)", "stroke-width": 1.8
+              }, ptsG);
+              const skipLabel = info.roots.length === 1 && Math.abs(info.yi) < EPS;
+              if (!skipLabel) {
+                const label = info.roots.length === 1 ? `x = ${fmtVN(rt)}` : `x${idx + 1} = ${fmtVN(rt)}`;
+                const align = info.roots.length === 2 ? (idx === 0 ? "right" : "left") : "center";
+                const dx = info.roots.length === 2 ? (idx === 0 ? -8 : 8) : 0;
+                drawTag(ptsG, rx + dx, ry - 18, label, "var(--accent-root)", align);
+              }
+            });
+          }
+
+          // Vertex
+          const vx = toPxX(info.xi, r);
+          const vy = toPxY(info.yi, r);
+          if (vx >= PLOT.x && vx <= PLOT.x + PLOT.w && vy >= PLOT.y && vy <= PLOT.y + PLOT.h) {
+            createEl("circle", {
+              cx: vx, cy: vy, r: 6.5, fill: "var(--accent-vertex)", stroke: "var(--bg-surface)", "stroke-width": 2
+            }, ptsG);
+            const vOffY = info.a > 0 ? 20 : -20;
+            drawTag(ptsG, vx, vy + vOffY, `I(${fmtVN(info.xi)}; ${fmtVN(info.yi)})`, "var(--accent-vertex)", "center");
+          }
+        }
+      }
+
+      function renderBBT(info) {
+        const wrap = document.getElementById("bbt-wrapper");
+        const svg = document.getElementById("svg-bbt");
+        const note = document.getElementById("bbt-note");
+        if (!state.showBBT) {
+          wrap.classList.add("section-hidden");
+          return;
+        }
+        wrap.classList.remove("section-hidden");
+        svg.innerHTML = "";
+
+        if (state.hideParabol) {
+          note.textContent = "Đang ẩn kết quả";
+          const t = createEl("text", {
+            x: 270, y: 68, "text-anchor": "middle",
+            fill: "var(--text-muted)", "font-size": "14", "font-style": "italic"
+          }, svg);
+          t.textContent = "Hãy tự lập bảng biến thiên, sau đó nhấn \"Hiện kết quả\" để đối chiếu.";
+          return;
+        }
+
+        note.textContent = info.a > 0 ? "a > 0: đi xuống rồi đi lên" : "a < 0: đi lên rồi đi xuống";
+
+        // Table grid
+        createEl("rect", {
+          x: 6, y: 6, width: 528, height: 116, rx: 6,
+          fill: "var(--bg-surface)", stroke: "var(--border-color)", "stroke-width": 1.2
+        }, svg);
+        createEl("line", { x1: 68, y1: 6, x2: 68, y2: 122, stroke: "var(--border-color)", "stroke-width": 1.2 }, svg);
+        createEl("line", { x1: 6, y1: 42, x2: 534, y2: 42, stroke: "var(--border-color)", "stroke-width": 1.2 }, svg);
+
+        const lblX = createEl("text", { x: 37, y: 29, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "15", "font-weight": "700", "font-style": "italic" }, svg);
+        lblX.textContent = "x";
+        const lblY = createEl("text", { x: 37, y: 88, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "15", "font-weight": "700", "font-style": "italic" }, svg);
+        lblY.textContent = "y";
+
+        const xStops = [
+          { x: 106, text: "−∞" },
+          { x: 300, text: fmtVN(info.xi), color: "var(--accent-sym)" },
+          { x: 494, text: "+∞" }
+        ];
+        xStops.forEach(st => {
+          const t = createEl("text", {
+            x: st.x, y: 29, "text-anchor": "middle",
+            fill: st.color || "var(--text-main)",
+            "font-size": "14", "font-weight": "700"
+          }, svg);
+          t.textContent = st.text;
+        });
+
+        // Arrow marker
+        const defs = createEl("defs", {}, svg);
+        const mk = createEl("marker", {
+          id: "bbt-arrow", viewBox: "0 0 10 10", refX: 8, refY: 5,
+          markerWidth: 6, markerHeight: 6, orient: "auto"
+        }, defs);
+        createEl("path", { d: "M 0 1 L 9 5 L 0 9 z", fill: "var(--primary)" }, mk);
+
+        if (info.a > 0) {
+          const l1 = createEl("text", { x: 106, y: 62, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "14", "font-weight": "700" }, svg);
+          l1.textContent = "+∞";
+          const mid = createEl("text", { x: 300, y: 108, "text-anchor": "middle", fill: "var(--accent-vertex)", "font-size": "14.5", "font-weight": "800" }, svg);
+          mid.textContent = fmtVN(info.yi);
+          const l2 = createEl("text", { x: 494, y: 62, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "14", "font-weight": "700" }, svg);
+          l2.textContent = "+∞";
+
+          createEl("line", { x1: 128, y1: 60, x2: 274, y2: 99, stroke: "var(--primary)", "stroke-width": 2.2, "marker-end": "url(#bbt-arrow)" }, svg);
+          createEl("line", { x1: 326, y1: 99, x2: 472, y2: 60, stroke: "var(--primary)", "stroke-width": 2.2, "marker-end": "url(#bbt-arrow)" }, svg);
+        } else {
+          const l1 = createEl("text", { x: 106, y: 108, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "14", "font-weight": "700" }, svg);
+          l1.textContent = "−∞";
+          const mid = createEl("text", { x: 300, y: 62, "text-anchor": "middle", fill: "var(--accent-vertex)", "font-size": "14.5", "font-weight": "800" }, svg);
+          mid.textContent = fmtVN(info.yi);
+          const l2 = createEl("text", { x: 494, y: 108, "text-anchor": "middle", fill: "var(--text-main)", "font-size": "14", "font-weight": "700" }, svg);
+          l2.textContent = "−∞";
+
+          createEl("line", { x1: 128, y1: 99, x2: 274, y2: 60, stroke: "var(--primary)", "stroke-width": 2.2, "marker-end": "url(#bbt-arrow)" }, svg);
+          createEl("line", { x1: 326, y1: 60, x2: 472, y2: 99, stroke: "var(--primary)", "stroke-width": 2.2, "marker-end": "url(#bbt-arrow)" }, svg);
+        }
+      }
+
+      function renderParabolPanel() {
+        valA.textContent = fmtVN(state.a);
+        valB.textContent = fmtVN(state.b);
+        valC.textContent = fmtVN(state.c);
+        eqDisplay.textContent = fmtEq(state.a, state.b, state.c, "x", "y");
+
+        const info = computeParabol(state.a, state.b, state.c);
+        const setProp = (id, html, masked) => {
+          const el = document.getElementById(id);
+          if (masked) {
+            el.innerHTML = `<span class="masked-text">••• (đã ẩn)</span>`;
+          } else {
+            el.innerHTML = html;
+          }
+        };
+
+        const m = state.hideParabol;
+        setProp(
+          "prop-shape",
+          info.a > 0
+            ? `Hướng lên • GTNN = ${fmtVN(info.yi)}`
+            : `Hướng xuống • GTLN = ${fmtVN(info.yi)}`,
+          m
+        );
+        setProp("prop-axis", `x = ${fmtVN(info.xi)}`, m);
+        setProp("prop-vertex", `I(${fmtVN(info.xi)}; ${fmtVN(info.yi)})`, m);
+        setProp("prop-delta", `Δ = ${fmtVN(info.delta)}`, m);
+        setProp("prop-yint", `(0; ${fmtVN(info.c)})`, m);
+
+        let rootsHtml = "";
+        if (info.roots.length === 0) {
+          rootsHtml = `Không cắt Ox (vô nghiệm)`;
+        } else if (info.roots.length === 1) {
+          rootsHtml = `Tiếp xúc tại (${fmtVN(info.roots[0])}; 0)`;
+        } else {
+          rootsHtml = `(${fmtVN(info.roots[0])}; 0) và (${fmtVN(info.roots[1])}; 0)`;
+        }
+        setProp("prop-roots", rootsHtml, m);
+
+        const monoHtml = info.a > 0
+          ? `NB: (−∞; ${fmtVN(info.xi)}) • ĐB: (${fmtVN(info.xi)}; +∞)`
+          : `ĐB: (−∞; ${fmtVN(info.xi)}) • NB: (${fmtVN(info.xi)}; +∞)`;
+        setProp("prop-mono", monoHtml, m);
+
+        renderParabolSVG(info);
+        renderBBT(info);
+      }
+
+      sliderA.addEventListener("input", () => {
+        let v = Number(sliderA.value);
+        if (Math.abs(v) < EPS) {
+          v = state.prevASign > 0 ? -0.5 : 0.5;
+          sliderA.value = String(v);
+        }
+        state.a = v;
+        state.prevASign = v > 0 ? 1 : -1;
+        renderParabolPanel();
+      });
+
+      sliderB.addEventListener("input", () => {
+        state.b = Number(sliderB.value);
+        renderParabolPanel();
+      });
+
+      sliderC.addEventListener("input", () => {
+        state.c = Number(sliderC.value);
+        renderParabolPanel();
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [a, b, c] = btn.dataset.preset.split(",").map(Number);
+          state.a = a; state.b = b; state.c = c;
+          state.prevASign = a > 0 ? 1 : -1;
+          sliderA.value = a; sliderB.value = b; sliderC.value = c;
+          renderParabolPanel();
+        });
+      });
+
+      document.getElementById("btn-rand-parabol").addEventListener("click", () => {
+        const aPool = [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2];
+        let a, b, c;
+        do {
+          a = pick(aPool);
+          const h = randInt(-3, 3);
+          const k = randInt(-5, 5);
+          b = -2 * a * h;
+          c = a * h * h + k;
+        } while (Math.abs(b) > 10 || Math.abs(c) > 10 || !Number.isInteger(b * 2) || !Number.isInteger(c * 2));
+        state.a = a; state.b = b; state.c = c;
+        state.prevASign = a > 0 ? 1 : -1;
+        sliderA.value = a; sliderB.value = b; sliderC.value = c;
+        renderParabolPanel();
+      });
+
+      const btnHideParabol = document.getElementById("btn-hide-parabol");
+      btnHideParabol.addEventListener("click", () => {
+        state.hideParabol = !state.hideParabol;
+        btnHideParabol.textContent = state.hideParabol
+          ? "👁️ Hiện kết quả"
+          : "🙈 Ẩn kết quả để tự tính";
+        btnHideParabol.classList.toggle("btn-primary", state.hideParabol);
+        renderParabolPanel();
+      });
+
+      document.getElementById("chk-sym").addEventListener("change", e => {
+        state.showSym = e.target.checked; renderParabolPanel();
+      });
+      document.getElementById("chk-pts").addEventListener("change", e => {
+        state.showPts = e.target.checked; renderParabolPanel();
+      });
+      document.getElementById("chk-auto-view").addEventListener("change", e => {
+        state.autoView = e.target.checked; renderParabolPanel();
+      });
+      document.getElementById("chk-bbt").addEventListener("change", e => {
+        state.showBBT = e.target.checked; renderParabolPanel();
+      });
+
+      // Hover readout on parabola SVG
+      const svgParabol = document.getElementById("svg-parabol");
+      const hitRect = document.getElementById("parabol-hit");
+      const hoverG = document.getElementById("parabol-hover");
+      const hoverDot = document.getElementById("hover-dot");
+      const hoverReadout = document.getElementById("hover-readout");
+
+      function updateHover(clientX) {
+        const rect = svgParabol.getBoundingClientRect();
+        const scaleX = 600 / rect.width;
+        const px = (clientX - rect.left) * scaleX;
+        const clampedPx = Math.max(PLOT.x, Math.min(PLOT.x + PLOT.w, px));
+        const r = state.plotRange;
+        const xv = Math.round(fromPxX(clampedPx, r) * 10) / 10;
+        const yv = state.a * xv * xv + state.b * xv + state.c;
+        const dotX = toPxX(xv, r);
+        const dotY = toPxY(yv, r);
+        if (dotY >= PLOT.y && dotY <= PLOT.y + PLOT.h) {
+          hoverG.style.display = "";
+          hoverDot.setAttribute("cx", dotX);
+          hoverDot.setAttribute("cy", dotY);
+        } else {
+          hoverG.style.display = "none";
+        }
+        hoverReadout.textContent = `Điểm trên parabol: x = ${fmtVN(xv, 1)} ⇒ y = ${fmtVN(yv, 2)}`;
+      }
+
+      hitRect.addEventListener("pointermove", e => updateHover(e.clientX));
+      hitRect.addEventListener("pointerdown", e => updateHover(e.clientX));
+      hitRect.addEventListener("pointerleave", () => {
+        hoverG.style.display = "none";
+        hoverReadout.textContent = "Rê chuột hoặc chạm trên đồ thị để xem tọa độ điểm thuộc parabol.";
+      });
+
+      /* ===================== TAB 2: GARDEN LOGIC ===================== */
+      const sliderL = document.getElementById("slider-L");
+      const sliderX = document.getElementById("slider-x");
+      const valL = document.getElementById("val-L");
+      const valX = document.getElementById("val-x");
+      const gardenStory = document.getElementById("garden-story");
+      const gardenEq = document.getElementById("garden-eq");
+
+      function computeGarden(L, x, mode) {
+        const xMax = L / 2;
+        if (mode === "wall") {
+          const y = L - 2 * x;
+          const s = x * y;
+          const xOpt = L / 4;
+          const yOpt = L / 2;
+          const sMax = (L * L) / 8;
+          return { a: -2, b: L, c: 0, x, y, s, xMax, xOpt, yOpt, sMax };
+        }
+        const y = L / 2 - x;
+        const s = x * y;
+        const xOpt = L / 4;
+        const yOpt = L / 4;
+        const sMax = (L * L) / 16;
+        return { a: -1, b: L / 2, c: 0, x, y, s, xMax, xOpt, yOpt, sMax };
+      }
+
+      function renderGardenPlan(g) {
+        const svg = document.getElementById("svg-garden-plan");
+        svg.innerHTML = "";
+
+        const maxDrawW = 280;
+        const maxDrawH = 190;
+        const maxDim = Math.max(g.xMax, 1);
+        // Scale consistently for fixed L so changing x visually reshapes area proportionally
+        const scale = Math.min(maxDrawW / g.xMax, maxDrawH / g.xMax);
+        const w = Math.max(18, g.y * scale);
+        const h = Math.max(18, g.x * scale);
+        const ox = (380 - w) / 2;
+        const oy = 64 + (maxDrawH - h) / 2;
+
+        // If wall mode, draw wall at top of rectangle
+        if (state.fenceMode === "wall") {
+          const wallY = oy - 12;
+          createEl("rect", {
+            x: 34, y: wallY, width: 312, height: 12,
+            fill: "var(--text-muted)", opacity: "0.35"
+          }, svg);
+          for (let wx = 38; wx < 342; wx += 14) {
+            createEl("line", {
+              x1: wx, y1: wallY + 12, x2: wx + 8, y2: wallY,
+              stroke: "var(--text-main)", "stroke-width": 1.2, opacity: "0.55"
+            }, svg);
+          }
+          const wt = createEl("text", {
+            x: 190, y: wallY - 6, "text-anchor": "middle",
+            fill: "var(--text-muted)", "font-size": "11.5", "font-weight": "700"
+          }, svg);
+          wt.textContent = "BỨC TƯỜNG (không cần rào)";
+        } else {
+          const wt = createEl("text", {
+            x: 190, y: 36, "text-anchor": "middle",
+            fill: "var(--text-muted)", "font-size": "11.5", "font-weight": "700"
+          }, svg);
+          wt.textContent = "Rào kín cả 4 cạnh (chu vi = L)";
+        }
+
+        const isOpt = Math.abs(g.x - g.xOpt) < 0.01 && !state.hideGarden;
+        // Garden rectangle
+        createEl("rect", {
+          x: ox, y: oy, width: w, height: h,
+          fill: isOpt ? "rgba(16, 185, 129, 0.34)" : "rgba(16, 185, 129, 0.18)",
+          stroke: "var(--accent-root)",
+          "stroke-width": isOpt ? 3 : 2.2
+        }, svg);
+
+        // Top side (dashed if wall, solid fence if closed)
+        if (state.fenceMode === "wall") {
+          createEl("line", {
+            x1: ox, y1: oy, x2: ox + w, y2: oy,
+            stroke: "var(--text-main)", "stroke-width": 2.4
+          }, svg);
+        }
+
+        // Labels for sides
+        const lblLeft = createEl("text", {
+          x: ox - 8, y: oy + h / 2 + 4, "text-anchor": "end",
+          fill: "var(--primary)", "font-size": "12", "font-weight": "700"
+        }, svg);
+        lblLeft.textContent = `x = ${fmtVN(g.x)}m`;
+
+        const lblRight = createEl("text", {
+          x: ox + w + 8, y: oy + h / 2 + 4, "text-anchor": "start",
+          fill: "var(--primary)", "font-size": "12", "font-weight": "700"
+        }, svg);
+        lblRight.textContent = `x`;
+
+        const lblBottom = createEl("text", {
+          x: ox + w / 2, y: oy + h + 18, "text-anchor": "middle",
+          fill: "var(--accent-yint)", "font-size": "12", "font-weight": "700"
+        }, svg);
+        lblBottom.textContent = `y = ${fmtVN(g.y)} m`;
+
+        if (state.fenceMode === "closed") {
+          const lblTop = createEl("text", {
+            x: ox + w / 2, y: oy - 7, "text-anchor": "middle",
+            fill: "var(--accent-yint)", "font-size": "11.5", "font-weight": "700"
+          }, svg);
+          lblTop.textContent = `y`;
+        }
+
+        // Area text inside or below if tiny
+        const areaText = `${fmtVN(g.s)} m²`;
+        const inside = w > 72 && h > 34;
+        const tArea = createEl("text", {
+          x: ox + w / 2,
+          y: inside ? oy + h / 2 + 5 : oy + h + 38,
+          "text-anchor": "middle",
+          fill: isOpt ? "var(--accent-root)" : "var(--text-main)",
+          "font-size": inside ? "14.5" : "12.5",
+          "font-weight": "800"
+        }, svg);
+        tArea.textContent = isOpt ? `MAX: ${areaText}` : `S = ${areaText}`;
+      }
+
+      function renderGardenGraph(g) {
+        const container = document.getElementById("garden-graph-content");
+        container.innerHTML = "";
+
+        const gx = 52, gy = 26, gw = 304, gh = 232;
+        const yMaxPlot = g.sMax * 1.18;
+        const px = xv => gx + (xv / g.xMax) * gw;
+        const py = yv => gy + gh - (yv / yMaxPlot) * gh;
+
+        // Grid frame
+        createEl("rect", {
+          x: gx, y: gy, width: gw, height: gh,
+          fill: "var(--bg-surface)", stroke: "var(--border-color)", "stroke-width": 1
+        }, container);
+
+        // Soft horizontal grid lines
+        for (let i = 1; i <= 4; i++) {
+          const yv = (yMaxPlot * i) / 5;
+          createEl("line", {
+            x1: gx, y1: py(yv), x2: gx + gw, y2: py(yv),
+            class: "svg-grid-line"
+          }, container);
+        }
+
+        // Axes
+        createEl("line", {
+          x1: gx, y1: gy + gh, x2: gx + gw + 8, y2: gy + gh,
+          class: "svg-axis-line", "marker-end": "url(#arrow-garden)"
+        }, container);
+        createEl("line", {
+          x1: gx, y1: gy + gh, x2: gx, y2: gy - 8,
+          class: "svg-axis-line", "marker-end": "url(#arrow-garden)"
+        }, container);
+
+        const lx = createEl("text", { x: gx + gw + 10, y: gy + gh + 4, class: "svg-axis-name" }, container);
+        lx.textContent = "x";
+        const ly = createEl("text", { x: gx - 2, y: gy - 12, "text-anchor": "middle", class: "svg-axis-name" }, container);
+        ly.textContent = "S(x)";
+
+        // Endpoints labels
+        const t0 = createEl("text", { x: gx - 5, y: gy + gh + 15, "text-anchor": "end", class: "svg-axis-text" }, container);
+        t0.textContent = "0";
+        const tEnd = createEl("text", { x: gx + gw, y: gy + gh + 15, "text-anchor": "middle", class: "svg-axis-text" }, container);
+        tEnd.textContent = `${fmtVN(g.xMax)}m`;
+
+        // Parabola curve
+        let d = "";
+        const N = 120;
+        for (let i = 0; i <= N; i++) {
+          const xv = (i / N) * g.xMax;
+          const yv = g.a * xv * xv + g.b * xv;
+          d += (i === 0 ? "M" : "L") + px(xv).toFixed(2) + " " + py(yv).toFixed(2) + " ";
+        }
+        createEl("path", {
+          d: d.trim(), fill: "none", stroke: "var(--primary)", "stroke-width": 2.8, "stroke-linecap": "round"
+        }, container);
+
+        // Peak marker (if not hidden)
+        if (!state.hideGarden) {
+          const ox = px(g.xOpt), oy = py(g.sMax);
+          createEl("line", {
+            x1: ox, y1: gy + gh, x2: ox, y2: oy,
+            stroke: "var(--accent-root)", "stroke-width": 1.6, "stroke-dasharray": "5 4"
+          }, container);
+          createEl("line", {
+            x1: gx, y1: oy, x2: ox, y2: oy,
+            stroke: "var(--accent-root)", "stroke-width": 1.6, "stroke-dasharray": "5 4"
+          }, container);
+          createEl("circle", {
+            cx: ox, cy: oy, r: 5.5,
+            fill: "var(--accent-root)", stroke: "var(--bg-surface)", "stroke-width": 1.8
+          }, container);
+
+          const tOptX = createEl("text", {
+            x: ox, y: gy + gh + 15, "text-anchor": "middle",
+            fill: "var(--accent-root)", "font-size": "11", "font-weight": "700"
+          }, container);
+          tOptX.textContent = `${fmtVN(g.xOpt)}`;
+
+          const tOptY = createEl("text", {
+            x: gx - 6, y: oy + 4, "text-anchor": "end",
+            fill: "var(--accent-root)", "font-size": "11", "font-weight": "700"
+          }, container);
+          tOptY.textContent = fmtVN(g.sMax);
+
+          const tPeak = createEl("text", {
+            x: ox, y: oy - 11, "text-anchor": "middle",
+            fill: "var(--accent-root)", "font-size": "11.5", "font-weight": "700"
+          }, container);
+          tPeak.textContent = `Đỉnh (${fmtVN(g.xOpt)}; ${fmtVN(g.sMax)})`;
+        }
+
+        // Current moving point (x, S(x))
+        const cx = px(g.x), cy = py(g.s);
+        createEl("line", {
+          x1: cx, y1: gy + gh, x2: cx, y2: cy,
+          stroke: "var(--accent-vertex)", "stroke-width": 1.5, "stroke-dasharray": "3 3"
+        }, container);
+        createEl("circle", {
+          cx, cy, r: 6.2,
+          fill: "var(--accent-vertex)", stroke: "var(--bg-surface)", "stroke-width": 2
+        }, container);
+        const curLblX = cx > gx + gw - 70 ? cx - 8 : cx + 8;
+        const curAnchor = cx > gx + gw - 70 ? "end" : "start";
+        const tCur = createEl("text", {
+          x: curLblX, y: Math.max(gy + 16, cy + 4),
+          "text-anchor": curAnchor, fill: "var(--accent-vertex)",
+          "font-size": "11", "font-weight": "700"
+        }, container);
+        tCur.textContent = `(${fmtVN(g.x)}; ${fmtVN(g.s)})`;
+      }
+
+      function renderGardenPanel() {
+        const xMax = state.L / 2;
+        sliderX.max = String(xMax - 1);
+        if (state.gx >= xMax - 0.5) {
+          state.gx = Math.max(1, xMax - 1);
+        }
+        sliderX.value = String(state.gx);
+
+        const g = computeGarden(state.L, state.gx, state.fenceMode);
+
+        valL.textContent = `${state.L} m`;
+        valX.textContent = `${fmtVN(state.gx)} m`;
+        gardenEq.textContent = fmtEq(g.a, g.b, 0, "x", "S(x)");
+
+        if (state.fenceMode === "wall") {
+          gardenStory.innerHTML =
+            `Bác An có <strong>${state.L} m</strong> lưới rào để rào mảnh vườn hình chữ nhật dựa vào một bức tường thẳng (chỉ cần rào <strong>3 cạnh</strong>). ` +
+            `Đặt chiều rộng vuông góc với tường là <em>x</em> (m), cạnh song song tường là <em>y = ${state.L} − 2x</em> (m).`;
+        } else {
+          gardenStory.innerHTML =
+            `Bác An có <strong>${state.L} m</strong> lưới rào để rào kín cả <strong>4 cạnh</strong> của một mảnh vườn hình chữ nhật (chu vi = ${state.L} m). ` +
+            `Đặt chiều rộng là <em>x</em> (m), chiều còn lại là <em>y = ${state.L / 2} − x</em> (m).`;
+        }
+
+        document.getElementById("g-stat-x").textContent = `${fmtVN(g.x)} m`;
+        document.getElementById("g-stat-y").textContent = `${fmtVN(g.y)} m`;
+        document.getElementById("g-stat-s").textContent = `${fmtVN(g.s)} m²`;
+        document.getElementById("g-domain").textContent = `0 < x < ${fmtVN(g.xMax)}`;
+
+        if (state.hideGarden) {
+          document.getElementById("g-stat-max").innerHTML = `<span class="masked-text">•••</span>`;
+          document.getElementById("g-opt-dim").innerHTML = `<span class="masked-text">••• (đã ẩn)</span>`;
+        } else {
+          document.getElementById("g-stat-max").textContent = `${fmtVN(g.sMax)} m²`;
+          document.getElementById("g-opt-dim").textContent = `x = ${fmtVN(g.xOpt)} m; y = ${fmtVN(g.yOpt)} m`;
+        }
+
+        renderGardenPlan(g);
+        renderGardenGraph(g);
+      }
+
+      document.getElementById("fence-wall").addEventListener("click", () => {
+        state.fenceMode = "wall";
+        document.getElementById("fence-wall").classList.add("active");
+        document.getElementById("fence-closed").classList.remove("active");
+        renderGardenPanel();
+      });
+
+      document.getElementById("fence-closed").addEventListener("click", () => {
+        state.fenceMode = "closed";
+        document.getElementById("fence-closed").classList.add("active");
+        document.getElementById("fence-wall").classList.remove("active");
+        renderGardenPanel();
+      });
+
+      sliderL.addEventListener("input", () => {
+        state.L = Number(sliderL.value);
+        renderGardenPanel();
+      });
+
+      sliderX.addEventListener("input", () => {
+        state.gx = Number(sliderX.value);
+        renderGardenPanel();
+      });
+
+      document.getElementById("btn-garden-opt").addEventListener("click", () => {
+        state.gx = state.L / 4;
+        renderGardenPanel();
+      });
+
+      document.getElementById("btn-garden-rand").addEventListener("click", () => {
+        const L = randInt(6, 24) * 4;
+        state.L = L;
+        state.gx = Math.max(2, Math.round(L / 6));
+        sliderL.value = String(L);
+        renderGardenPanel();
+      });
+
+      const btnHideGarden = document.getElementById("btn-hide-garden");
+      btnHideGarden.addEventListener("click", () => {
+        state.hideGarden = !state.hideGarden;
+        btnHideGarden.textContent = state.hideGarden
+          ? "👁️ Hiện kết quả tối ưu"
+          : "🙈 Ẩn kết quả tối ưu";
+        btnHideGarden.classList.toggle("btn-primary", state.hideGarden);
+        renderGardenPanel();
+      });
+
+      /* ===================== PRACTICE & HINTS ===================== */
+      function buildParabolChallenge() {
+        let a, h, k, b, c;
+        do {
+          a = pick([-2, -1, 1, 2]);
+          h = randInt(-3, 3);
+          k = randInt(-5, 5);
+          b = -2 * a * h;
+          c = a * h * h + k;
+        } while (Math.abs(c) > 12 || (b === 0 && c === 0));
+
+        const info = computeParabol(a, b, c);
+        const eq = fmtEq(a, b, c, "x", "y");
+        const numRoots = info.roots.length;
+
+        const hints = [
+          `Xác định đúng ba hệ số: a = ${fmtVN(a)}, b = ${fmtVN(b)}, c = ${fmtVN(c)}.`,
+          `Áp dụng công thức hoành độ đỉnh x_I = −b / (2a) và biệt thức Δ = b² − 4ac.`,
+          `Tính: x_I = −(${fmtVN(b)}) / (2·${fmtVN(a)}) = ${fmtVN(info.xi)}, sau đó thay vào hàm số để tìm y_I = ${fmtVN(info.yi)}. Dấu của Δ cho biết số giao điểm với trục hoành Ox.`
+        ];
+
+        const solution =
+          `Với ${eq}: a = ${fmtVN(a)}, b = ${fmtVN(b)}, c = ${fmtVN(c)}.\n` +
+          `• Hoành độ đỉnh: x_I = −b/(2a) = −(${fmtVN(b)})/(2·${fmtVN(a)}) = ${fmtVN(info.xi)}.\n` +
+          `• Tung độ đỉnh: y_I = f(${fmtVN(info.xi)}) = ${fmtVN(info.yi)}. Vậy I(${fmtVN(info.xi)}; ${fmtVN(info.yi)}).\n` +
+          `• Biệt thức: Δ = (${fmtVN(b)})² − 4·(${fmtVN(a)})·(${fmtVN(c)}) = ${fmtVN(info.delta)}.\n` +
+          `• Số giao điểm với Ox: ` +
+          (numRoots === 0 ? "0 (vì Δ < 0)." : numRoots === 1 ? "1 (vì Δ = 0)." : "2 (vì Δ > 0).");
+
+        return {
+          type: "parabol",
+          stem: `Cho hàm số bậc hai <strong>${eq}</strong> có đồ thị là parabol <em>(P)</em>. Hãy xác định tọa độ đỉnh <em>I(x<sub>I</sub>; y<sub>I</sub>)</em>, biệt thức <em>Δ</em> và số giao điểm của <em>(P)</em> với trục hoành <em>Ox</em>.`,
+          fields: [
+            { id: "ans-xi", label: "Hoành độ đỉnh x_I", expected: info.xi, placeholder: "Ví dụ: 1" },
+            { id: "ans-yi", label: "Tung độ đỉnh y_I", expected: info.yi, placeholder: "Ví dụ: -4" },
+            { id: "ans-delta", label: "Biệt thức Δ = b² − 4ac", expected: info.delta, placeholder: "Ví dụ: 16" },
+            { id: "ans-nroots", label: "Số giao điểm với Ox (0, 1 hoặc 2)", expected: numRoots, placeholder: "0, 1 hoặc 2" }
+          ],
+          hints,
+          solution
+        };
+      }
+
+      function buildGardenChallenge() {
+        const mode = pick(["wall", "closed"]);
+        const L = randInt(7, 22) * 4; // 28..88, divisible by 4 -> integer optima
+        const g = computeGarden(L, L / 4, mode);
+        const eq = fmtEq(g.a, g.b, 0, "x", "S(x)");
+
+        const stem = mode === "wall"
+          ? `Một hộ nông dân dùng <strong>${L} m</strong> lưới rào để rào một khu đất hình chữ nhật dựa vào một bờ tường thẳng (chỉ rào <strong>3 cạnh</strong>). Gọi <em>x</em> (m) là chiều rộng vuông góc với bờ tường. Tìm <em>x</em>, cạnh còn lại <em>y</em> và diện tích lớn nhất <em>S<sub>max</sub></em> của khu đất.`
+          : `Một hộ nông dân dùng <strong>${L} m</strong> lưới rào để rào kín cả <strong>4 cạnh</strong> của một mảnh vườn hình chữ nhật. Gọi <em>x</em> (m) là chiều rộng mảnh vườn. Tìm <em>x</em>, chiều dài <em>y</em> và diện tích lớn nhất <em>S<sub>max</sub></em> của mảnh vườn.`;
+
+        const exprY = mode === "wall" ? `${L} − 2x` : `${L / 2} − x`;
+        const hints = [
+          `Biểu diễn cạnh còn lại theo x: y = ${exprY} (điều kiện: 0 < x < ${fmtVN(g.xMax)}).`,
+          `Lập hàm số bậc hai biểu thị diện tích: ${eq}. Vì hệ số a = ${fmtVN(g.a)} < 0 nên S(x) đạt GTLN tại đỉnh parabol.`,
+          `Tính x = −b / (2a) = −${fmtVN(g.b)} / (2·(${fmtVN(g.a)})) = ${fmtVN(g.xOpt)} (m), suy ra y = ${fmtVN(g.yOpt)} (m) và S_max = x·y.`
+        ];
+
+        const solution =
+          `Điều kiện: 0 < x < ${fmtVN(g.xMax)}. Cạnh còn lại là y = ${exprY} (m).\n` +
+          `• Hàm diện tích: S(x) = x(${exprY}) ⇒ ${eq}.\n` +
+          `• Vì a = ${fmtVN(g.a)} < 0 nên S(x) đạt GTLN tại x = −b/(2a) = ${fmtVN(g.xOpt)} (m).\n` +
+          `• Khi đó cạnh còn lại y = ${fmtVN(g.yOpt)} (m) và S_max = ${fmtVN(g.xOpt)}·${fmtVN(g.yOpt)} = ${fmtVN(g.sMax)} (m²).`;
+
+        return {
+          type: "garden",
+          stem,
+          fields: [
+            { id: "ans-gx", label: "Chiều rộng x (m)", expected: g.xOpt, placeholder: "Đáp số (m)" },
+            { id: "ans-gy", label: "Cạnh còn lại y (m)", expected: g.yOpt, placeholder: "Đáp số (m)" },
+            { id: "ans-gs", label: "Diện tích lớn nhất S_max (m²)", expected: g.sMax, placeholder: "Đáp số (m²)" }
+          ],
+          hints,
+          solution
+        };
+      }
+
+      function bindHints(hints, isInitial) {
+        const box = document.getElementById("hint-box");
+        if (!isInitial) {
+          const oldBtn = document.getElementById("btn-hint");
+          const newBtn = oldBtn.cloneNode(false);
+          newBtn.textContent = "💡 Xem gợi ý (0/3)";
+          oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+          box.innerHTML = "";
+          box.classList.remove("show", "open", "active", "visible");
+          box.style.display = "";
+        }
+        if (window.HLTT && typeof HLTT.setupThreeTierHint === "function") {
+          HLTT.setupThreeTierHint("btn-hint", "hint-box", hints);
+        }
+      }
+
+      function renderChallenge(isInitial = false) {
+        const ch = state.chalType === "parabol" ? buildParabolChallenge() : buildGardenChallenge();
+        state.chalData = ch;
+
+        document.getElementById("chal-stem").innerHTML = ch.stem;
+        const grid = document.getElementById("chal-inputs");
+        grid.innerHTML = "";
+
+        ch.fields.forEach(f => {
+          const div = document.createElement("div");
+          div.className = "field-box";
+          div.innerHTML = `<label for="${f.id}">${f.label}</label><input id="${f.id}" type="text" inputmode="decimal" placeholder="${f.placeholder}" autocomplete="off" />`;
+          grid.appendChild(div);
+        });
+
+        const fb = document.getElementById("chal-feedback");
+        fb.className = "feedback-box";
+        fb.innerHTML = "";
+
+        bindHints(ch.hints, isInitial);
+      }
+
+      document.getElementById("chal-parabol").addEventListener("click", () => {
+        state.chalType = "parabol";
+        document.getElementById("chal-parabol").classList.add("active");
+        document.getElementById("chal-garden").classList.remove("active");
+        renderChallenge(false);
+      });
+
+      document.getElementById("chal-garden").addEventListener("click", () => {
+        state.chalType = "garden";
+        document.getElementById("chal-garden").classList.add("active");
+        document.getElementById("chal-parabol").classList.remove("active");
+        renderChallenge(false);
+      });
+
+      document.getElementById("btn-new-chal").addEventListener("click", () => renderChallenge(false));
+
+      document.getElementById("btn-check-ans").addEventListener("click", () => {
+        const ch = state.chalData;
+        const fb = document.getElementById("chal-feedback");
+        let correctCount = 0;
+        const wrongLabels = [];
+
+        ch.fields.forEach(f => {
+          const inp = document.getElementById(f.id);
+          const val = parseUserNumber(inp.value);
+          inp.classList.remove("is-ok", "is-err");
+          if (Number.isFinite(val) && Math.abs(val - f.expected) < 0.011) {
+            inp.classList.add("is-ok");
+            correctCount++;
+          } else {
+            inp.classList.add("is-err");
+            wrongLabels.push(f.label);
+          }
+        });
+
+        fb.classList.remove("ok", "err");
+        fb.classList.add("show");
+        if (correctCount === ch.fields.length) {
+          fb.classList.add("ok");
+          fb.innerHTML = `<strong>✓ Chính xác hoàn toàn (${correctCount}/${ch.fields.length})!</strong> Em đã nắm vững kiến thức về hàm số bậc hai. Hãy nhấn <em>Đổi bài mới</em> để luyện thêm.`;
+        } else {
+          fb.classList.add("err");
+          fb.innerHTML = `<strong>✗ Đúng ${correctCount}/${ch.fields.length} ý.</strong> Em hãy kiểm tra lại: <em>${wrongLabels.join(", ")}</em>. Có thể dùng nút <strong>Xem gợi ý</strong> bên dưới.`;
+        }
+      });
+
+      document.getElementById("btn-show-sol").addEventListener("click", () => {
+        const ch = state.chalData;
+        const fb = document.getElementById("chal-feedback");
+        fb.className = "feedback-box show ok";
+        fb.innerHTML = `<strong>📖 Lời giải chi tiết:</strong><br/>${ch.solution.replace(/\n/g, "<br/>")}`;
+      });
+
+      /* ===================== INIT ===================== */
+      renderParabolPanel();
+      renderGardenPanel();
+
+      window.addEventListener("load", () => {
+        if (window.HLTT && typeof HLTT.initLessonHeader === "function") {
+          HLTT.initLessonHeader("Hàm số bậc hai và parabol", "../../index.html");
+        }
+        renderChallenge(true);
+      });
+    })();
+  </script>
+</body>
+</html>

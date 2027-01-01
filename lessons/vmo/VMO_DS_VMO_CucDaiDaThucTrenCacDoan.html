@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VMO 2026–2027 Câu 3: Cực đại đa thức trên các đoạn | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Mô phỏng hai parabol và dựng đa thức Lagrange P_c(x) = L(x) + c·h(x) (HSG QG Toán 2026–2027 Câu 3) có thanh trượt và tự kiểm tra." />
+  <meta name="hltt-level" content="Nâng cao HSG" />
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --d2: #be123c;
+      --inter: #6d28d9;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --grid: #e2e8f0;
+      --axis: #1e293b;
+      --border-color: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+      --font-size-base: 15.5px;
+    }
+    html[data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1b2742;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a5f;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --d2: #fb7185;
+      --inter: #c084fc;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --bad: #f87171;
+      --bad-bg: #450a0a;
+      --grid: #253452;
+      --axis: #e2e8f0;
+      --border-color: #334155;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    html.projector {
+      --bg-body: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #000000;
+      --text-muted: #1e293b;
+      --primary: #0038a8;
+      --primary-hover: #00236b;
+      --primary-soft: #dbeafe;
+      --accent: #005c53;
+      --accent-soft: #d1fae5;
+      --d2: #b91c1c;
+      --inter: #5b21b6;
+      --grid: #cbd5e1;
+      --axis: #000000;
+      --border-color: #000000;
+      --shadow: none;
+      --font-size-base: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.55;
+      background: var(--bg-body);
+      color: var(--text-main);
+      transition: background 0.2s, color 0.2s;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-color);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 1240px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
+    }
+    .brand-group, .toolbar-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .btn-home {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-main); text-decoration: none;
+      font-weight: 700; font-size: 0.86em;
+    }
+    .btn-home:hover { border-color: var(--primary); color: var(--primary); }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 700; font-size: 0.82em;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px 14px 40px; }
+    .hero {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 16px 20px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: flex-start;
+      justify-content: space-between; gap: 12px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.42em; line-height: 1.25; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 0.94em; max-width: 820px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78em; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .tag.vmo { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    html.projector .card { border-width: 2px; }
+    .card-title {
+      margin: 0 0 12px; font-size: 1.07em; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .main-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 16px; align-items: start;
+    }
+    .section-gap { margin-top: 16px; }
+    .btn {
+      appearance: none; border: 1px solid var(--border-color);
+      background: var(--bg-surface); color: var(--text-main);
+      border-radius: 10px; padding: 7px 12px;
+      font: inherit; font-size: 0.86em; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.82em; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .math { font-family: "Cambria Math", "Times New Roman", Georgia, serif; }
+    .prob-box {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-subtle); border-left: 5px solid var(--primary);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px; font-size: 0.96em;
+    }
+    .hint-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .hint-item {
+      padding: 8px 12px; border-radius: 8px;
+      background: var(--warn-bg); color: var(--text-main);
+      border-left: 4px solid var(--warn); font-size: 0.9em;
+    }
+    .sol-wrap {
+      margin-top: 12px; border: 1px dashed var(--border-color);
+      border-radius: 10px; padding: 12px; background: var(--bg-surface);
+    }
+    .sol-locked { text-align: center; color: var(--text-muted); font-weight: 600; padding: 10px 6px; }
+    .sol-content { display: none; line-height: 1.7; font-size: 0.95em; }
+    .sol-content.open { display: block; }
+    .feedback {
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+      font-weight: 700; font-size: 0.92em; display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .answer-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .answer-input {
+      flex: 1 1 200px; padding: 8px 12px; border-radius: 10px;
+      border: 2px solid var(--border-color); background: var(--bg-surface);
+      color: var(--text-main); font: inherit; font-weight: 600;
+    }
+    .answer-input:focus { outline: none; border-color: var(--primary); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px; margin-bottom: 10px;
+    }
+    .kpi-box {
+      padding: 10px; border-radius: 10px; background: var(--bg-subtle);
+      border: 1px solid var(--border-color); text-align: center;
+    }
+    .kpi-val { font-size: 1.2em; font-weight: 800; color: var(--primary); }
+    .kpi-lbl { font-size: 0.77em; color: var(--text-muted); font-weight: 600; }
+    .blur-val { filter: blur(6px); user-select: none; }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      font-family: ui-monospace, monospace; font-size: 0.85em;
+    }
+    .note-footer { text-align: center; margin-top: 24px; font-size: 0.85em; color: var(--text-muted); }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .hero { padding: 14px; } .hero h1 { font-size: 1.22em; }
+      .card { padding: 12px; } .btn { font-size: 0.82em; padding: 6px 9px; }
+    }
+
+    
+    .svg-box {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: 12px; overflow: hidden; margin-top: 8px;
+    }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .slider-row { margin-bottom: 9px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 0.88em; font-weight: 700; margin-bottom: 2px; }
+    input[type="range"] { width: 100%; height: 26px; accent-color: var(--primary); cursor: pointer; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 0.85em; margin-top: 8px; }
+    table.tbl th, table.tbl td { border: 1px solid var(--border-color); padding: 6px 7px; text-align: center; }
+    table.tbl th { background: var(--bg-subtle); }
+    .pill-ok { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--ok-bg); color:var(--ok); font-weight:700; font-size:0.8em; }
+    .pill-bad { display:inline-block; padding:2px 8px; border-radius:999px; background:var(--bad-bg); color:var(--bad); font-weight:700; font-size:0.8em; }
+    .m-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .m-inputs label { font-size: 0.8em; font-weight: 700; color: var(--text-muted); display: block; }
+    .m-inputs input { width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-main); font: inherit; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="btn-home" href="../../index.html">← Trang chủ</a>
+        <span class="brand-badge">🎓 Cô Ngọc Toán trường Nguyễn Du</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-theme" class="btn btn-sm" type="button">🌙 Nền tối</button>
+        <button id="btn-projector" class="btn btn-sm" type="button">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
+        <button id="btn-lock-sol" class="btn btn-sm" type="button">🔒 Khóa GV (<span class="kbd">G</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>HSG QG Toán 2026–2027 (Ngày 1) — Câu 3: Cực đại đa thức trên các đoạn</h1>
+        <p>Khám phá hai parabol có cùng giá trị lớn nhất trên hai đoạn rời nhau, sau đó kéo thanh trượt hệ số dẫn <span class="math">c₁, c₂</span> trong phép dựng <strong>nội suy Lagrange + c·∏(x−xᵢ)</strong> ở mô hình <span class="math">n = 3</span> để thấy trực quan cách xây dựng cho <span class="math">n ≥ 2026</span>.</p>
+      </div>
+      <div class="tags">
+        <span class="tag vmo">VMO / HSG QG</span>
+        <span class="tag">Đại số • Đa thức</span>
+        <span class="tag">5,0 điểm</span>
+      </div>
+    </section>
+
+    <div class="prob-box">
+      <strong>Đề bài gốc (Ngày thi thứ nhất — 30/12/2026):</strong><br/>
+      <strong>a)</strong> Cho <span class="math">f(x) = 2x² + x + 5</span> và <span class="math">g(x) = x² + 6x + 1</span>. Chứng minh <span class="math">max<sub>[0; 1]</sub> f(x) = max<sub>[0; 1]</sub> g(x)</span> và <span class="math">max<sub>[2; 4]</sub> f(x) = max<sub>[2; 4]</sub> g(x)</span>.<br/>
+      <strong>b)</strong> Cho <span class="math">n ≥ 2026</span>, <span class="math">n</span> đoạn <span class="math">[a₁; b₁], …, [aₙ; bₙ]</span> đôi một không có điểm chung trên <span class="math">Ox</span> và <span class="math">n</span> số thực tùy ý <span class="math">M₁, …, Mₙ</span>. <strong>Có hay không</strong> hai đa thức phân biệt <span class="math">P(x), Q(x)</span> hệ số thực cùng bậc <span class="math">n</span> sao cho <span class="math">max<sub>[aᵢ; bᵢ]</sub> P(x) = max<sub>[aᵢ; bᵢ]</sub> Q(x) = Mᵢ</span>, <span class="math">∀i = 1, …, n</span>?
+    </div>
+
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-title">
+          <span>📈 Đồ thị tương tác SVG</span>
+          <div class="btn-row" style="margin:0;">
+            <button id="tab-a" class="btn btn-sm active" type="button">Ý a: f(x) &amp; g(x)</button>
+            <button id="tab-b" class="btn btn-sm" type="button">Ý b: Dựng P(x), Q(x) (n = 3)</button>
+          </div>
+        </div>
+
+        <div id="panel-a">
+          <div class="btn-row" style="margin-bottom:8px;">
+            <button class="btn btn-sm active" data-zoom="all" type="button">Toàn cảnh [−0,3; 4,3]</button>
+            <button class="btn btn-sm" data-zoom="i1" type="button">Phóng to [0; 1]</button>
+            <button class="btn btn-sm" data-zoom="i2" type="button">Phóng to [2; 4]</button>
+            <label style="font-size:0.82em;font-weight:700;display:inline-flex;align-items:center;gap:4px;margin-left:auto;cursor:pointer;">
+              <input id="chk-hide-max" type="checkbox" /> Ẩn giá trị max
+            </label>
+          </div>
+          <div class="svg-box"><svg id="svg-3a" viewBox="0 0 640 340"></svg></div>
+          <div class="slider-row" style="margin-top:10px;">
+            <label><span>Di chuyển điểm thử x</span><span id="val-x3a">1</span></label>
+            <input id="sl-x3a" type="range" min="0" max="4" step="0.05" value="1" />
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-box"><div id="k-fa" class="kpi-val" style="color:var(--primary);">8,00</div><div class="kpi-lbl">f(x) = 2x²+x+5</div></div>
+            <div class="kpi-box"><div id="k-ga" class="kpi-val" style="color:var(--d2);">8,00</div><div class="kpi-lbl">g(x) = x²+6x+1</div></div>
+            <div class="kpi-box"><div id="k-diff" class="kpi-val" style="color:var(--accent);">0,00</div><div class="kpi-lbl">f(x)−g(x) = (x−1)(x−4)</div></div>
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Đoạn</th><th>f(x) tại hai mút</th><th>g(x) tại hai mút</th><th>Giá trị lớn nhất</th></tr></thead>
+            <tbody>
+              <tr><td><strong>[0; 1]</strong></td><td>f(0)=5; f(1)=8</td><td>g(0)=1; g(1)=8</td><td id="max-i1"><strong>8</strong> (tại x = 1)</td></tr>
+              <tr><td><strong>[2; 4]</strong></td><td>f(2)=15; f(4)=41</td><td>g(2)=17; g(4)=41</td><td id="max-i2"><strong>41</strong> (tại x = 4)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="panel-b" style="display:none;">
+          <div style="font-size:0.88em;color:var(--text-muted);margin-bottom:8px;">
+            Mô phỏng <strong>n = 3</strong> trên ba đoạn rời nhau <strong>[0; 1]</strong>, <strong>[2; 3]</strong>, <strong>[4,5; 5,5]</strong>. Điểm chọn xen kẽ dấu <span class="math">(−1)<sup>n−i</sup></span>: <span class="math">x₁ = b₁ = 1</span>, <span class="math">x₂ = a₂ = 2</span>, <span class="math">x₃ = b₃ = 5,5</span> ⇒ <span class="math">h(x) = (x−1)(x−2)(x−5,5) &lt; 0</span> trên mọi <span class="math">[aᵢ; bᵢ] \ {xᵢ}</span>!
+          </div>
+          <div class="m-inputs">
+            <div><label>Mục tiêu M₁ trên [0; 1]</label><input id="in-m1" type="number" step="0.5" value="6" /></div>
+            <div><label>Mục tiêu M₂ trên [2; 3]</label><input id="in-m2" type="number" step="0.5" value="1" /></div>
+            <div><label>Mục tiêu M₃ trên [4,5; 5,5]</label><input id="in-m3" type="number" step="0.5" value="8" /></div>
+          </div>
+          <div class="slider-row">
+            <label><span style="color:var(--primary);">Hệ số dẫn c₁ của P(x) = L(x) + c₁·h(x)</span><span id="val-c1">2,0</span></label>
+            <input id="sl-c1" type="range" min="0" max="5" step="0.1" value="2" />
+          </div>
+          <div class="slider-row">
+            <label><span style="color:var(--d2);">Hệ số dẫn c₂ của Q(x) = L(x) + c₂·h(x)</span><span id="val-c2">4,0</span></label>
+            <input id="sl-c2" type="range" min="0" max="5" step="0.1" value="4" />
+          </div>
+          <div class="btn-row" style="margin-bottom:6px;">
+            <button id="btn-c-fail" class="btn btn-sm" type="button">⚠️ Thử c₁ = 0,5 (chưa đủ lớn)</button>
+            <button id="btn-c-ok" class="btn btn-sm btn-accent" type="button">✅ Thử c₁ = 2 &amp; c₂ = 4 (Đạt chuẩn!)</button>
+          </div>
+          <div class="svg-box"><svg id="svg-3b" viewBox="0 0 640 330"></svg></div>
+          <table class="tbl" id="tbl-3b">
+            <thead><tr><th>Đoạn [aᵢ; bᵢ]</th><th>Mục tiêu Mᵢ</th><th>max P(x)</th><th>max Q(x)</th><th>Đạt?</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">✍️ Tự kiểm tra đáp số</h2>
+        <div style="margin-bottom:10px;">
+          <label style="font-weight:700;font-size:0.89em;">a) Cặp giá trị (max trên [0;1]; max trên [2;4]):</label>
+          <div class="answer-row" style="margin-top:6px;">
+            <input id="ans-3a" class="answer-input" type="text" placeholder="Ví dụ: 8; 41" />
+            <button id="chk-3a" class="btn btn-primary btn-sm" type="button">Kiểm tra</button>
+          </div>
+          <div id="fb-3a" class="feedback"></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="font-weight:700;font-size:0.89em;">b) Có tồn tại hai đa thức P(x), Q(x) phân biệt bậc n không?</label>
+          <div class="btn-row">
+            <button id="ans-3b-yes" class="btn btn-sm" type="button">CÓ tồn tại</button>
+            <button id="ans-3b-no" class="btn btn-sm" type="button">KHÔNG tồn tại</button>
+          </div>
+          <div id="fb-3b" class="feedback"></div>
+        </div>
+
+        <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+        <div id="hint-box" class="hint-box"></div>
+
+        <div class="sol-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong>📘 Lời giải chuẩn HSG QG</strong>
+            <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+          </div>
+          <div id="sol-locked" class="sol-locked">🔒 Đang khóa để chống học vẹt. Gửi đáp án hoặc nhấn <span class="kbd">G</span> để mở.</div>
+          <div id="sol-content" class="sol-content">
+            <strong>a) Hai parabol:</strong><br/>
+            • <span class="math">f'(x) = 4x + 1 &gt; 0</span> và <span class="math">g'(x) = 2x + 6 &gt; 0</span> với mọi <span class="math">x ≥ 0</span>, nên cả hai hàm <strong>đồng biến nghiêm ngặt</strong> trên <span class="math">[0; 1]</span> và <span class="math">[2; 4]</span>.<br/>
+            • Trên <span class="math">[0; 1]</span>: <span class="math">max f = f(1) = 8 = g(1) = max g</span>.<br/>
+            • Trên <span class="math">[2; 4]</span>: <span class="math">max f = f(4) = 41 = g(4) = max g</span>.<br/>
+            (Đặc biệt <span class="math">f(x) − g(x) = (x−1)(x−4)</span> triệt tiêu đúng tại hai mút phải!)<br/><br/>
+            <strong>b) Đáp án: CÓ</strong> (đúng với mọi <span class="math">n ≥ 1</span>, kể cả <span class="math">n ≥ 2026</span>).<br/>
+            • Sắp thứ tự các đoạn rời nhau: <span class="math">a₁ ≤ b₁ &lt; a₂ ≤ b₂ &lt; … &lt; aₙ ≤ bₙ</span>.<br/>
+            • Chọn mốc <span class="math">xᵢ ∈ [aᵢ; bᵢ]</span> luân phiên: nếu <span class="math">n − i</span> <strong>chẵn</strong> chọn <span class="math">xᵢ = bᵢ</span>; nếu <span class="math">n − i</span> <strong>lẻ</strong> chọn <span class="math">xᵢ = aᵢ</span>.<br/>
+            • Gọi <span class="math">L(x)</span> là đa thức nội suy Lagrange qua <span class="math">(xᵢ; Mᵢ)</span> (<span class="math">deg L ≤ n − 1</span>) và đặt <span class="math">h(x) = ∏<sub>j=1</sub><sup>n</sup> (x − xⱼ)</span> (bậc <span class="math">n</span>).<br/>
+            • Với mọi <span class="math">c &gt; 0</span>, đặt <span class="math">P<sub>c</sub>(x) = L(x) + c·h(x)</span>. Rõ ràng <span class="math">deg P<sub>c</sub> = n</span> và <span class="math">P<sub>c</sub>(xᵢ) = Mᵢ</span>.<br/>
+            • Với đoạn suy biến <span class="math">aᵢ = bᵢ = xᵢ</span>: hiển nhiên <span class="math">max P<sub>c</sub> = Mᵢ</span>.<br/>
+            • Với đoạn <span class="math">aᵢ &lt; bᵢ</span>: viết <span class="math">P<sub>c</sub>(x) − Mᵢ = (x − xᵢ)(qᵢ(x) + c·gᵢ(x))</span> trong đó <span class="math">qᵢ(x) = (L(x) − Mᵢ)/(x − xᵢ)</span> là đa thức liên tục và <span class="math">gᵢ(x) = ∏<sub>j ≠ i</sub> (x − xⱼ)</span>.<br/>
+            &nbsp;&nbsp;Trên <span class="math">[aᵢ; bᵢ]</span>, có đúng <span class="math">n − i</span> nhân tử <span class="math">(x − xⱼ) &lt; 0</span> (với <span class="math">j &gt; i</span>) và <span class="math">i − 1</span> nhân tử dương ⇒ <span class="math">gᵢ(x)</span> không đổi dấu <span class="math">(−1)<sup>n−i</sup></span> và <span class="math">mᵢ = min<sub>[aᵢ; bᵢ]</sub> |gᵢ(x)| &gt; 0</span>.<br/>
+            &nbsp;&nbsp;Đặt <span class="math">Kᵢ = max<sub>[aᵢ; bᵢ]</sub> |qᵢ(x)|</span>. Chọn hai hằng số phân biệt <span class="math">c₁ &gt; c₂ &gt; max<sub>i</sub> (Kᵢ / mᵢ)</span> (và <span class="math">&gt; 0</span>). Khi đó với mọi <span class="math">x ∈ [aᵢ; bᵢ] \ {xᵢ}</span>, <span class="math">qᵢ(x) + c·gᵢ(x)</span> cùng dấu với <span class="math">(−1)<sup>n−i</sup></span>, còn <span class="math">(x − xᵢ)</span> mang dấu <span class="math">−(−1)<sup>n−i</sup></span> ⇒ <strong><span class="math">P<sub>c</sub>(x) &lt; Mᵢ</span></strong>.<br/>
+            • Vậy <span class="math">P(x) = P<sub>c₁</sub>(x)</span> và <span class="math">Q(x) = P<sub>c₂</sub>(x)</span> là hai đa thức phân biệt cùng bậc <span class="math">n</span> thỏa yêu cầu!
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p class="note-footer">Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • VMO 2026–2027 Ngày 1 • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">G</span> Mở/Khóa GV.</p>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const f3a = x => 2*x*x + x + 5;
+      const g3a = x => x*x + 6*x + 1;
+      let zoomMode = "all", hideMax = false, hintStep = 0, solUnlocked = false, teacherMode = false;
+      const HINTS = [
+        "Ý a: xét đạo hàm f'(x) = 4x+1 và g'(x) = 2x+6 trên [0; +∞) để thấy cả hai hàm đều đồng biến, chỉ cần so sánh tại mút phải.",
+        "Ý b: chọn mốc xᵢ ∈ [aᵢ; bᵢ] theo chẵn/lẻ của (n − i): n − i chẵn chọn bᵢ, n − i lẻ chọn aᵢ. Xét h(x) = ∏(x − xᵢ).",
+        "Đặt P_c(x) = L(x) + c·h(x) với L(x) nội suy Lagrange qua (xᵢ, Mᵢ). Khi c đủ lớn, (x − xᵢ)(qᵢ(x) + c·gᵢ(x)) < 0 trên mọi [aᵢ; bᵢ] \ 11/2!"
+      ];
+      const el = (tag, attrs={}, txt=null) => {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (txt !== null) n.textContent = txt;
+        return n;
+      };
+      const fmt = (v, d=2) => Number(v.toFixed(d)).toString().replace("-", "−").replace(".", ",");
+
+      function render3A() {
+        const svg = document.getElementById("svg-3a"); svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colP = cs.getPropertyValue("--primary").trim();
+        const colD = cs.getPropertyValue("--d2").trim();
+        const colA = cs.getPropertyValue("--accent").trim();
+        const colG = cs.getPropertyValue("--grid").trim();
+        const colAx = cs.getPropertyValue("--axis").trim();
+        const colM = cs.getPropertyValue("--text-muted").trim();
+
+        const rng = zoomMode === "i1" ? [-0.2, 1.2, 0, 10] : (zoomMode === "i2" ? [1.8, 4.2, 10, 45] : [-0.3, 4.3, -2, 46]);
+        const [x0, x1, y0, y1] = rng;
+        const PL=48, PR=22, PT=20, PB=34, W=640, H=340;
+        const sx = x => PL + ((x-x0)/(x1-x0))*(W-PL-PR);
+        const sy = y => PT + ((y1-y)/(y1-y0))*(H-PT-PB);
+
+        // Tô 2 đoạn [0;1] và [2;4]
+        [[0,1],[2,4]].forEach(([a,b]) => {
+          const xa = Math.max(a, x0), xb = Math.min(b, x1);
+          if (xb > xa) svg.appendChild(el("rect", {x:sx(xa), y:PT, width:sx(xb)-sx(xa), height:H-PT-PB, fill:colA, opacity:0.12}));
+        });
+        for (let gx = Math.ceil(x0); gx <= Math.floor(x1); gx += (zoomMode==="all"?1:0.5)) {
+          svg.appendChild(el("line", {x1:sx(gx),y1:PT,x2:sx(gx),y2:H-PB,stroke:colG}));
+          svg.appendChild(el("text", {x:sx(gx),y:H-PB+16,fill:colM,"font-size":11,"text-anchor":"middle"}, fmt(gx,1)));
+        }
+        const yStep = zoomMode==="i1"?2:(zoomMode==="i2"?5:10);
+        for (let gy = Math.ceil(y0/yStep)*yStep; gy <= y1; gy += yStep) {
+          svg.appendChild(el("line", {x1:PL,y1:sy(gy),x2:W-PR,y2:sy(gy),stroke:colG}));
+          svg.appendChild(el("text", {x:PL-6,y:sy(gy)+4,fill:colM,"font-size":11,"text-anchor":"end"}, gy));
+        }
+        if (y0 <= 0 && y1 >= 0) svg.appendChild(el("line", {x1:PL,y1:sy(0),x2:W-PR,y2:sy(0),stroke:colAx,"stroke-width":1.6}));
+
+        const drawCurve = (fn, color) => {
+          let d = "";
+          for (let i = 0; i <= 160; i++) {
+            const x = x0 + (x1-x0)*i/160;
+            d += (i===0?"M":"L") + sx(x).toFixed(1) + "," + sy(fn(x)).toFixed(1);
+          }
+          svg.appendChild(el("path", {d, fill:"none", stroke:color, "stroke-width":3}));
+        };
+        drawCurve(f3a, colP);
+        drawCurve(g3a, colD);
+
+        // Hai điểm giao (1; 8) và (4; 41)
+        [[1,8],[4,41]].forEach(([px,py]) => {
+          if (px>=x0 && px<=x1 && py>=y0 && py<=y1) {
+            svg.appendChild(el("circle", {cx:sx(px),cy:sy(py),r:6,fill:colA,stroke:"#fff","stroke-width":2}));
+            if (!hideMax) svg.appendChild(el("text", {x:sx(px)-6,y:sy(py)-11,fill:colA,"font-size":12,"font-weight":"bold","text-anchor":"end"}, `(${px}; ${py})`));
+          }
+        });
+
+        // Con trượt x
+        const xt = parseFloat(document.getElementById("sl-x3a").value);
+        document.getElementById("val-x3a").textContent = fmt(xt, 2);
+        document.getElementById("k-fa").textContent = fmt(f3a(xt), 2);
+        document.getElementById("k-ga").textContent = fmt(g3a(xt), 2);
+        document.getElementById("k-diff").textContent = fmt(f3a(xt)-g3a(xt), 2);
+        if (xt>=x0 && xt<=x1) {
+          svg.appendChild(el("line", {x1:sx(xt),y1:PT,x2:sx(xt),y2:H-PB,stroke:colAx,"stroke-dasharray":"4 4"}));
+          svg.appendChild(el("circle", {cx:sx(xt),cy:sy(f3a(xt)),r:5,fill:colP}));
+          svg.appendChild(el("circle", {cx:sx(xt),cy:sy(g3a(xt)),r:5,fill:colD}));
+        }
+        document.getElementById("max-i1").classList.toggle("blur-val", hideMax);
+        document.getElementById("max-i2").classList.toggle("blur-val", hideMax);
+      }
+
+      // Nội suy Lagrange cho n = 3 tại mốc xen kẽ x1=1, x2=2, x3=5.5
+      const INTS = [[0,1],[2,3],[4.5,5.5]];
+      const XPTS = [1.0, 2.0, 5.5];
+      function lagrangeEval(x, Ms) {
+        let sum = 0;
+        for (let i = 0; i < 3; i++) {
+          let prod = Ms[i];
+          for (let j = 0; j < 3; j++) if (j !== i) prod *= (x - XPTS[j]) / (XPTS[i] - XPTS[j]);
+          sum += prod;
+        }
+        return sum;
+      }
+      const hEval = x => (x - XPTS[0]) * (x - XPTS[1]) * (x - XPTS[2]);
+
+      function render3B() {
+        const Ms = [
+          parseFloat(document.getElementById("in-m1").value) || 0,
+          parseFloat(document.getElementById("in-m2").value) || 0,
+          parseFloat(document.getElementById("in-m3").value) || 0
+        ];
+        const c1 = parseFloat(document.getElementById("sl-c1").value);
+        const c2 = parseFloat(document.getElementById("sl-c2").value);
+        document.getElementById("val-c1").textContent = fmt(c1, 1);
+        document.getElementById("val-c2").textContent = fmt(c2, 1);
+
+        const P = x => lagrangeEval(x, Ms) + c1 * hEval(x);
+        const Q = x => lagrangeEval(x, Ms) + c2 * hEval(x);
+
+        // Tính max thực tế trên từng đoạn
+        const sampleMax = (fn, a, b) => {
+          let mx = -1e9;
+          for (let i = 0; i <= 200; i++) { const v = fn(a + (b-a)*i/200); if (v > mx) mx = v; }
+          return mx;
+        };
+        const tb = document.querySelector("#tbl-3b tbody"); tb.innerHTML = "";
+        INTS.forEach(([a,b], idx) => {
+          const mP = sampleMax(P, a, b), mQ = sampleMax(Q, a, b);
+          const ok = Math.abs(mP - Ms[idx]) < 0.02 && Math.abs(mQ - Ms[idx]) < 0.02 && Math.abs(c1 - c2) > 0.01;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>[${fmt(a,1)}; ${fmt(b,1)}]</strong><br/><span style="font-size:0.78em;color:var(--text-muted);">mốc x<sub>${idx+1}</sub>=${fmt(XPTS[idx],1)}</span></td><td><strong>${fmt(Ms[idx],2)}</strong></td><td>${fmt(mP,2)}</td><td>${fmt(mQ,2)}</td><td><span class="${ok?"pill-ok":"pill-bad"}">${ok?"✔ Đạt":"✘ Vượt / Trùng"}</span></td>`;
+          tb.appendChild(tr);
+        });
+
+        // Vẽ SVG trong phạm vi [-0.2, 5.7]
+        const svg = document.getElementById("svg-3b"); svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colP = cs.getPropertyValue("--primary").trim();
+        const colD = cs.getPropertyValue("--d2").trim();
+        const colA = cs.getPropertyValue("--accent").trim();
+        const colG = cs.getPropertyValue("--grid").trim();
+        const colAx = cs.getPropertyValue("--axis").trim();
+        const colM = cs.getPropertyValue("--text-muted").trim();
+
+        const x0 = -0.2, x1 = 5.7;
+        const yMin = Math.min(...Ms) - 8, yMax = Math.max(...Ms) + 7;
+        const PL=48, PR=20, PT=20, PB=32, W=640, H=330;
+        const sx = x => PL + ((x-x0)/(x1-x0))*(W-PL-PR);
+        const sy = y => PT + ((yMax-y)/(yMax-yMin))*(H-PT-PB);
+
+        INTS.forEach(([a,b], idx) => {
+          svg.appendChild(el("rect", {x:sx(a), y:PT, width:sx(b)-sx(a), height:H-PT-PB, fill:colA, opacity:0.13}));
+          svg.appendChild(el("line", {x1:sx(a),y1:sy(Ms[idx]),x2:sx(b),y2:sy(Ms[idx]),stroke:colA,"stroke-width":1.6,"stroke-dasharray":"5 3"}));
+        });
+        for (let gx = 0; gx <= 5; gx++) {
+          svg.appendChild(el("line", {x1:sx(gx),y1:PT,x2:sx(gx),y2:H-PB,stroke:colG}));
+          svg.appendChild(el("text", {x:sx(gx),y:H-PB+16,fill:colM,"font-size":11,"text-anchor":"middle"}, gx));
+        }
+        if (yMin <= 0 && yMax >= 0) svg.appendChild(el("line", {x1:PL,y1:sy(0),x2:W-PR,y2:sy(0),stroke:colAx,"stroke-width":1.4}));
+
+        const plotFn = (fn, col, dash=[]) => {
+          let d = "";
+          for (let i = 0; i <= 240; i++) {
+            const x = x0 + (x1-x0)*i/240;
+            const y = Math.max(yMin - 3, Math.min(yMax + 3, fn(x)));
+            d += (i===0?"M":"L") + sx(x).toFixed(1) + "," + sy(y).toFixed(1);
+          }
+          svg.appendChild(el("path", {d, fill:"none", stroke:col, "stroke-width":2.8, "stroke-dasharray":dash.join(" ")}));
+        };
+        plotFn(Q, colD, [7, 4]);
+        plotFn(P, colP);
+
+        XPTS.forEach((xp, i) => {
+          svg.appendChild(el("circle", {cx:sx(xp),cy:sy(Ms[i]),r:5.5,fill:colA,stroke:"#fff","stroke-width":2}));
+          svg.appendChild(el("text", {x:sx(xp),y:sy(Ms[i])-10,fill:colA,"font-size":11,"font-weight":"bold","text-anchor":"middle"}, `M${i+1}=${Ms[i]}`));
+        });
+      }
+
+      // Events
+      document.getElementById("tab-a").addEventListener("click", () => {
+        document.getElementById("panel-a").style.display = "block";
+        document.getElementById("panel-b").style.display = "none";
+        document.getElementById("tab-a").classList.add("active");
+        document.getElementById("tab-b").classList.remove("active");
+        render3A();
+      });
+      document.getElementById("tab-b").addEventListener("click", () => {
+        document.getElementById("panel-a").style.display = "none";
+        document.getElementById("panel-b").style.display = "block";
+        document.getElementById("tab-b").classList.add("active");
+        document.getElementById("tab-a").classList.remove("active");
+        render3B();
+      });
+      document.querySelectorAll("[data-zoom]").forEach(b => b.addEventListener("click", () => {
+        zoomMode = b.dataset.zoom;
+        document.querySelectorAll("[data-zoom]").forEach(x => x.classList.toggle("active", x===b));
+        render3A();
+      }));
+      document.getElementById("sl-x3a").addEventListener("input", render3A);
+      document.getElementById("chk-hide-max").addEventListener("change", e => { hideMax = e.target.checked; render3A(); });
+      ["in-m1","in-m2","in-m3","sl-c1","sl-c2"].forEach(id => document.getElementById(id).addEventListener("input", render3B));
+      document.getElementById("btn-c-fail").addEventListener("click", () => { document.getElementById("sl-c1").value = 0.5; document.getElementById("sl-c2").value = 2.0; render3B(); });
+      document.getElementById("btn-c-ok").addEventListener("click", () => { document.getElementById("sl-c1").value = 2.0; document.getElementById("sl-c2").value = 4.0; render3B(); });
+
+      function syncSol() {
+        document.getElementById("sol-locked").style.display = solUnlocked ? "none" : "block";
+        document.getElementById("sol-content").classList.toggle("open", solUnlocked);
+        document.getElementById("btn-toggle-sol").innerHTML = solUnlocked ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").innerHTML = teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").classList.toggle("active", teacherMode);
+      }
+      document.getElementById("chk-3a").addEventListener("click", () => {
+        const parts = document.getElementById("ans-3a").value.replace(/[()]/g,"").split(/[;,]/).map(s=>parseFloat(s.trim()));
+        const ok = parts.length===2 && parts[0]===8 && parts[1]===41;
+        const fb = document.getElementById("fb-3a");
+        fb.className = "feedback " + (ok?"ok":"bad");
+        fb.textContent = ok ? "🎉 Chính xác! Trên [0;1] max = 8; trên [2;4] max = 41." : "❌ Chưa đúng. Thay x = 1 và x = 4 vào cả f(x) lẫn g(x).";
+        solUnlocked = true; syncSol();
+      });
+      document.getElementById("ans-3b-yes").addEventListener("click", () => {
+        const fb = document.getElementById("fb-3b");
+        fb.className = "feedback ok";
+        fb.textContent = "🎉 Đúng! LUÔN tồn tại (thậm chí vô số!) nhờ phép dựng P_c(x) = L(x) + c·∏(x − xᵢ) với c đủ lớn.";
+        solUnlocked = true; syncSol();
+      });
+      document.getElementById("ans-3b-no").addEventListener("click", () => {
+        const fb = document.getElementById("fb-3b");
+        fb.className = "feedback bad";
+        fb.textContent = "❌ Chưa đúng! Hãy mở tab Ý b và thử kéo c₁ = 2, c₂ = 4 để thấy hai đa thức phân biệt cùng đạt đúng M₁, M₂, M₃.";
+        solUnlocked = true; syncSol();
+      });
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        if (hintStep >= HINTS.length) return;
+        const d = document.createElement("div"); d.className = "hint-item";
+        d.innerHTML = `<strong>Gợi ý ${hintStep+1}/3:</strong> ${HINTS[hintStep]}`;
+        document.getElementById("hint-box").appendChild(d);
+        hintStep++; document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${hintStep}/3)`;
+      });
+      const toggleTeacher = () => { teacherMode = !teacherMode; solUnlocked = teacherMode; syncSol(); };
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => { solUnlocked = !solUnlocked; teacherMode = solUnlocked; syncSol(); });
+      document.getElementById("btn-lock-sol").addEventListener("click", toggleTeacher);
+
+      const applyTheme = (th) => {
+        document.documentElement.setAttribute("data-theme", th);
+        document.getElementById("btn-theme").textContent = th === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", th); } catch(e){}
+        render3A(); render3B();
+      };
+      document.getElementById("btn-theme").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"));
+      const toggleProj = () => { document.documentElement.classList.toggle("projector"); document.getElementById("btn-projector").classList.toggle("active"); render3A(); render3B(); };
+      document.getElementById("btn-projector").addEventListener("click", toggleProj);
+      document.addEventListener("keydown", e => {
+        if (["INPUT","TEXTAREA"].includes((e.target||{}).tagName)) return;
+        const k = e.key.toLowerCase(); if (k==="p") toggleProj(); if (k==="g") toggleTeacher();
+      });
+      try { const s = localStorage.getItem("hltt_theme"); if (s==="dark"||s==="light") applyTheme(s); } catch(e){}
+      render3A(); render3B(); syncSol();
+    })();
+  </script>
+</body>
+</html>

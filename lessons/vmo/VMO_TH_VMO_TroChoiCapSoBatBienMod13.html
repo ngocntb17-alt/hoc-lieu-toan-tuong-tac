@@ -3,141 +3,261 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VMO Câu 4: Trò chơi cặp số &amp; Bất biến mod 13 | Học liệu Toán Tương tác</title>
-  <meta name="description" content="Mô phỏng trò chơi cặp số Câu 4 VMO 2026-2027: thực hành T1, T2 để tạo (128;-524) và chứng minh bất biến mod 13." />
+  <title>VMO 2026–2027 Câu 4: Trò chơi cặp số & Bất biến mod 13 | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Chơi trực tiếp biến đổi T1, T2 từ (1;15) (HSG QG Toán 2026–2027 Câu 4), theo dõi bất biến (y−2x) mod 13 và kiểm tra (2026;2030)." />
   <meta name="hltt-level" content="Nâng cao HSG" />
   <style>
     :root {
-      --bg-body: #f1f5f9; --bg-surface: #ffffff; --bg-subtle: #f8fafc;
-      --text-main: #0f172a; --text-muted: #475569;
-      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #dbeafe;
-      --accent: #7c3aed; --accent-soft: #ede9fe;
-      --ok: #15803d; --ok-bg: #dcfce7;
-      --warn: #b45309; --warn-bg: #fef3c7;
-      --bad: #b91c1c; --bad-bg: #fee2e2;
-      --border-color: #cbd5e1; --radius: 14px;
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --d2: #be123c;
+      --inter: #6d28d9;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --grid: #e2e8f0;
+      --axis: #1e293b;
+      --border-color: #cbd5e1;
+      --radius: 14px;
       --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
-      --fs: 15.5px;
+      --font-size-base: 15.5px;
     }
     html[data-theme="dark"] {
-      --bg-body: #0b1120; --bg-surface: #131c31; --bg-subtle: #1b2742;
-      --text-main: #f1f5f9; --text-muted: #94a3b8;
-      --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: #1e3a5f;
-      --accent: #c084fc; --accent-soft: #2e1065;
-      --ok: #4ade80; --ok-bg: #052e16;
-      --warn: #fbbf24; --warn-bg: #451a03;
-      --bad: #f87171; --bad-bg: #450a0a;
+      --bg-body: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1b2742;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a5f;
+      --accent: #2dd4bf;
+      --accent-soft: #134e4a;
+      --d2: #fb7185;
+      --inter: #c084fc;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --bad: #f87171;
+      --bad-bg: #450a0a;
+      --grid: #253452;
+      --axis: #e2e8f0;
       --border-color: #334155;
       --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
     }
     html.projector {
-      --bg-body: #ffffff; --bg-surface: #ffffff; --bg-subtle: #f1f5f9;
-      --text-main: #000000; --text-muted: #1e293b;
-      --primary: #0038a8; --primary-hover: #00236b; --primary-soft: #dbeafe;
-      --accent: #5b21b6; --accent-soft: #ede9fe;
-      --border-color: #000000; --shadow: none; --fs: 18px;
+      --bg-body: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #000000;
+      --text-muted: #1e293b;
+      --primary: #0038a8;
+      --primary-hover: #00236b;
+      --primary-soft: #dbeafe;
+      --accent: #005c53;
+      --accent-soft: #d1fae5;
+      --d2: #b91c1c;
+      --inter: #5b21b6;
+      --grid: #cbd5e1;
+      --axis: #000000;
+      --border-color: #000000;
+      --shadow: none;
+      --font-size-base: 18px;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: var(--fs); line-height: 1.5;
-      background: var(--bg-body); color: var(--text-main);
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.55;
+      background: var(--bg-body);
+      color: var(--text-main);
+      transition: background 0.2s, color 0.2s;
     }
     .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--bg-surface); border-bottom: 2px solid var(--border-color);
+      position: sticky; top: 0; z-index: 60;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-color);
       padding: 10px 14px;
     }
     .topbar-inner {
-      max-width: 1200px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      max-width: 1240px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px;
     }
-    .brand-group, .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand-group, .toolbar-actions {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
     .btn-home {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-      border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border-color);
-      color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.88em;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-main); text-decoration: none;
+      font-weight: 700; font-size: 0.86em;
     }
     .btn-home:hover { border-color: var(--primary); color: var(--primary); }
     .brand-badge {
-      padding: 4px 10px; border-radius: 999px; background: var(--primary-soft);
-      color: var(--primary); font-weight: 700; font-size: 0.82em;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 700; font-size: 0.82em;
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 16px 14px 40px; }
-    .hero, .card {
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px 14px 40px; }
+    .hero {
       background: var(--bg-surface); border: 1px solid var(--border-color);
-      border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
-      margin-bottom: 16px;
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 16px 20px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; align-items: flex-start;
+      justify-content: space-between; gap: 12px;
     }
-    html.projector .card, html.projector .hero { border-width: 2px; }
-    .hero h1 { margin: 0 0 6px; font-size: 1.4em; }
-    .hero p { margin: 4px 0; color: var(--text-muted); font-size: 0.93em; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.42em; line-height: 1.25; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 0.94em; max-width: 820px; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
     .tag {
-      padding: 3px 10px; border-radius: 999px; font-size: 0.78em; font-weight: 700;
-      background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-muted);
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78em; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-muted);
     }
     .tag.vmo { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(290px, 0.9fr); gap: 16px; }
-    .card-title {
-      margin: 0 0 10px; font-size: 1.07em; font-weight: 800;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 16px;
     }
+    html.projector .card { border-width: 2px; }
+    .card-title {
+      margin: 0 0 12px; font-size: 1.07em; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .main-grid {
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
+      gap: 16px; align-items: start;
+    }
+    .section-gap { margin-top: 16px; }
     .btn {
-      appearance: none; border: 1px solid var(--border-color); background: var(--bg-surface);
-      color: var(--text-main); border-radius: 10px; padding: 7px 12px;
-      font: inherit; font-size: 0.87em; font-weight: 700; cursor: pointer;
+      appearance: none; border: 1px solid var(--border-color);
+      background: var(--bg-surface); color: var(--text-main);
+      border-radius: 10px; padding: 7px 12px;
+      font: inherit; font-size: 0.86em; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
       display: inline-flex; align-items: center; gap: 5px;
     }
     .btn:hover { border-color: var(--primary); color: var(--primary); }
-    .btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .btn-sm { padding: 5px 9px; font-size: 0.81em; }
+    .btn.active, .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 0.82em; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .board-table { width: 100%; border-collapse: collapse; font-size: 0.88em; margin-top: 8px; }
-    .board-table th, .board-table td {
-      border: 1px solid var(--border-color); padding: 7px 8px; text-align: center;
+    .math { font-family: "Cambria Math", "Times New Roman", Georgia, serif; }
+    .prob-box {
+      padding: 12px 14px; border-radius: 12px;
+      background: var(--bg-subtle); border-left: 5px solid var(--primary);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px; font-size: 0.96em;
     }
-    .board-table th { background: var(--bg-subtle); }
-    .board-table tbody tr { cursor: pointer; }
-    .board-table tr.sel-a { background: var(--primary-soft); font-weight: 800; }
-    .board-table tr.sel-b { background: var(--accent-soft); font-weight: 800; }
-    .board-table tr.goal-hit { background: var(--ok-bg); font-weight: 800; }
-    .mod-ok { background: var(--ok-bg); color: var(--ok); font-weight: 800; }
-    .mod-bad { background: var(--bad-bg); color: var(--bad); font-weight: 800; }
-    .rules-box {
-      padding: 10px 12px; border-radius: 10px; background: var(--primary-soft);
-      font-size: 0.89em; margin: 8px 0;
+    .hint-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .hint-item {
+      padding: 8px 12px; border-radius: 8px;
+      background: var(--warn-bg); color: var(--text-main);
+      border-left: 4px solid var(--warn); font-size: 0.9em;
     }
-    .status-box {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9em;
-      border: 1px solid var(--border-color); background: var(--bg-subtle);
+    .sol-wrap {
+      margin-top: 12px; border: 1px dashed var(--border-color);
+      border-radius: 10px; padding: 12px; background: var(--bg-surface);
     }
-    .status-box.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
-    .status-box.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
-    .answer-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+    .sol-locked { text-align: center; color: var(--text-muted); font-weight: 600; padding: 10px 6px; }
+    .sol-content { display: none; line-height: 1.7; font-size: 0.95em; }
+    .sol-content.open { display: block; }
+    .feedback {
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px;
+      font-weight: 700; font-size: 0.92em; display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .answer-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .answer-input {
-      flex: 1 1 180px; padding: 8px 11px; border-radius: 10px;
+      flex: 1 1 200px; padding: 8px 12px; border-radius: 10px;
       border: 2px solid var(--border-color); background: var(--bg-surface);
       color: var(--text-main); font: inherit; font-weight: 600;
     }
-    .feedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-weight: 700; display: none; }
-    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
-    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
-    .hint-item {
-      margin-top: 6px; padding: 8px 12px; border-radius: 8px;
-      background: var(--warn-bg); border-left: 4px solid var(--warn); font-size: 0.9em;
+    .answer-input:focus { outline: none; border-color: var(--primary); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px; margin-bottom: 10px;
     }
-    .sol-wrap { margin-top: 12px; border: 1px dashed var(--border-color); border-radius: 10px; padding: 12px; background: var(--bg-surface); }
-    .sol-content { display: none; line-height: 1.7; }
-    .sol-content.open { display: block; }
-    .sol-locked { text-align: center; color: var(--text-muted); padding: 10px; font-weight: 600; }
+    .kpi-box {
+      padding: 10px; border-radius: 10px; background: var(--bg-subtle);
+      border: 1px solid var(--border-color); text-align: center;
+    }
+    .kpi-val { font-size: 1.2em; font-weight: 800; color: var(--primary); }
+    .kpi-lbl { font-size: 0.77em; color: var(--text-muted); font-weight: 600; }
+    .blur-val { filter: blur(6px); user-select: none; }
     .kbd {
       display: inline-block; padding: 1px 6px; border-radius: 5px;
       border: 1px solid var(--border-color); background: var(--bg-subtle);
       font-family: ui-monospace, monospace; font-size: 0.85em;
     }
-    .note-footer { text-align: center; color: var(--text-muted); font-size: 0.85em; margin-top: 20px; }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .note-footer { text-align: center; margin-top: 24px; font-size: 0.85em; color: var(--text-muted); }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .hero { padding: 14px; } .hero h1 { font-size: 1.22em; }
+      .card { padding: 12px; } .btn { font-size: 0.82em; padding: 6px 9px; }
+    }
+
+    
+    .board-grid {
+      display: flex; flex-wrap: wrap; gap: 8px; min-height: 84px;
+      padding: 12px; border-radius: 12px;
+      background: var(--bg-subtle); border: 2px dashed var(--border-color);
+      margin-bottom: 12px;
+    }
+    .pair-chip {
+      padding: 8px 12px; border-radius: 10px;
+      background: var(--bg-surface); border: 2px solid var(--border-color);
+      cursor: pointer; user-select: none; transition: all 0.12s;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .pair-chip:hover { border-color: var(--primary); }
+    .pair-chip.sel1 { border-color: var(--primary); background: var(--primary-soft); }
+    .pair-chip.sel2 { border-color: var(--d2); background: var(--bad-bg); }
+    .pair-chip.goal { border-color: var(--ok); background: var(--ok-bg); }
+    .pair-chip .coords { font-weight: 800; font-size: 1em; }
+    .pair-chip .inv { font-size: 0.72em; font-weight: 700; color: var(--ok); }
+    .step-log {
+      max-height: 170px; overflow-y: auto; padding: 8px 10px;
+      border-radius: 10px; background: var(--bg-subtle);
+      border: 1px solid var(--border-color); font-size: 0.85em;
+    }
+    .step-log div { padding: 3px 0; border-bottom: 1px dashed var(--border-color); }
+    .step-log div:last-child { border-bottom: none; }
+    .mod-box {
+      padding: 12px; border-radius: 12px; background: var(--bg-subtle);
+      border: 1px solid var(--border-color); margin-top: 12px;
+    }
+    .mod-result {
+      margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+      font-weight: 700; font-size: 0.9em;
+    }
+    .mod-result.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .mod-result.bad { background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
   </style>
 </head>
 <body>
@@ -150,7 +270,6 @@
       <div class="toolbar-actions">
         <button id="btn-theme" class="btn btn-sm" type="button">🌙 Nền tối</button>
         <button id="btn-projector" class="btn btn-sm" type="button">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
-        <button id="btn-fullscreen" class="btn btn-sm" type="button">⛶ Toàn màn (<span class="kbd">F</span>)</button>
         <button id="btn-lock-sol" class="btn btn-sm" type="button">🔒 Khóa GV (<span class="kbd">G</span>)</button>
       </div>
     </div>
@@ -158,333 +277,290 @@
 
   <main class="container">
     <section class="hero">
-      <h1>Câu 4 (VMO 2026–2027, Ngày 1): Trò chơi cặp số &amp; Bất biến mod 13</h1>
-      <p>Ban đầu trên bảng có sẵn cặp số <strong>(1; 15)</strong>. Ở mỗi lượt, bạn An thực hiện một trong hai thuật toán:</p>
-      <div class="rules-box">
-        • <strong>Thuật toán T₁:</strong> Chọn 1 cặp (<em>x; y</em>) trên bảng và viết thêm <strong>T₁ₐ = (<em>x</em> + 2<em>y</em>; 7<em>x</em> + 8<em>y</em>)</strong> hoặc <strong>T₁ᵦ = (−<em>y</em>; <em>x</em> + 4<em>y</em>)</strong>.<br/>
-        • <strong>Thuật toán T₂:</strong> Chọn 2 cặp (<em>x; y</em>), (<em>z; t</em>) đã có trên bảng và viết thêm <strong>(<em>x − z</em>; <em>y − t</em>)</strong>.
+      <div>
+        <h1>HSG QG Toán 2026–2027 (Ngày 1) — Câu 4: Trò chơi cặp số &amp; bất biến mod 13</h1>
+        <p>Tự tay bấm thực hiện các phép biến đổi <span class="math">T₁, T₂</span> trên bảng đen bắt đầu từ <span class="math">(1; 15)</span> để đạt mục tiêu <strong>(128; −524)</strong>, và khám phá bất biến <strong>y − 2x ≡ 0 (mod 13)</strong> loại bỏ cặp <strong>(2026; 2030)</strong>.</p>
       </div>
-      <p><strong>a)</strong> Chỉ ra cách thực hiện để xuất hiện <strong>(128; −524)</strong>. &nbsp;&nbsp;|&nbsp;&nbsp; <strong>b)</strong> Sau hữu hạn lượt, cặp <strong>(2026; 2030)</strong> có xuất hiện hay không?</p>
       <div class="tags">
-        <span class="tag vmo">HSG QG / VMO 2026–2027</span>
-        <span class="tag">Tổ hợp &amp; Số học (Bất biến)</span>
-        <span class="tag">Nâng cao HSG</span>
-        <span class="tag">Đã kiểm chứng SymPy</span>
+        <span class="tag vmo">VMO / HSG QG</span>
+        <span class="tag">Tổ hợp • Bất biến</span>
+        <span class="tag">5,0 điểm</span>
       </div>
     </section>
 
-    <section class="grid-2">
-      <!-- BẢNG MÔ PHỎNG TƯƠNG TÁC -->
-      <div class="card">
+    <div class="prob-box">
+      <strong>Đề bài gốc (Ngày thi thứ nhất — 30/12/2026):</strong> Ban đầu trên bảng chỉ có cặp số <span class="math">(1; 15)</span>. Mỗi lượt An thực hiện:<br/>
+      • <strong>Thuật toán T₁:</strong> chọn 1 cặp <span class="math">(x; y)</span> đã có, viết thêm <span class="math">(x + 2y; 7x + 8y)</span> hoặc <span class="math">(−y; x + 4y)</span>.<br/>
+      • <strong>Thuật toán T₂:</strong> chọn 2 cặp <span class="math">(x; y), (z; t)</span> đã có, viết thêm <span class="math">(x − z; y − t)</span>.<br/>
+      <strong>a)</strong> Chỉ ra cách để cặp <span class="math">(128; −524)</span> xuất hiện trên bảng. &nbsp;|&nbsp;
+      <strong>b)</strong> Cặp <span class="math">(2026; 2030)</span> có thể xuất hiện trên bảng sau hữu hạn bước không?
+    </div>
+
+    <div class="main-grid">
+      <section class="card">
         <div class="card-title">
-          <span>📋 Bảng đen của bạn An (theo dõi bất biến)</span>
-          <label style="font-size:0.8em;font-weight:700;cursor:pointer;">
-            <input type="checkbox" id="chk-show-inv" checked /> Hiện cột y − 2x (mod 13)
-          </label>
+          <span>📋 Bảng đen tương tác (Mục tiêu Ý a: (128; −524))</span>
+          <span id="goal-badge" class="tag">Đang chơi</span>
         </div>
 
-        <div style="font-size:0.86em;color:var(--text-muted);">
-          Bấm vào <strong>1 dòng</strong> để chọn cặp chính <span style="color:var(--primary);font-weight:800;">A (x; y)</span>; giữ Shift hoặc bấm nút <strong>Chọn làm B</strong> để chọn cặp thứ hai <span style="color:var(--accent);font-weight:800;">B (z; t)</span> khi chạy T₂.
+        <div style="font-size:0.86em;color:var(--text-muted);margin-bottom:6px;">
+          Chọn <strong>1 thẻ</strong> (viền xanh dương) để bấm <strong>T₁</strong>; hoặc chọn <strong>2 thẻ</strong> (xanh = cặp 1, đỏ = cặp 2) để bấm <strong>T₂</strong>:
+        </div>
+        <div id="board" class="board-grid"></div>
+
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button id="btn-t1a" class="btn btn-primary btn-sm" type="button">T₁a: (x+2y; 7x+8y)</button>
+          <button id="btn-t1b" class="btn btn-primary btn-sm" type="button">T₁b: (−y; x+4y)</button>
+          <button id="btn-t2-ab" class="btn btn-accent btn-sm" type="button">T₂: Cặp 1 − Cặp 2</button>
+          <button id="btn-t2-ba" class="btn btn-sm" type="button">T₂: Cặp 2 − Cặp 1</button>
+          <button id="btn-undo" class="btn btn-sm" type="button">↩ Hoàn tác</button>
+          <button id="btn-reset" class="btn btn-sm" type="button">↺ Chơi lại</button>
+          <button id="btn-demo" class="btn btn-sm" type="button">▶ Chạy mẫu 3 bước</button>
         </div>
 
-        <div class="btn-row">
-          <button class="btn btn-sm btn-primary" id="btn-t1a" type="button">▶ T₁ₐ(A): (x+2y; 7x+8y)</button>
-          <button class="btn btn-sm btn-primary" id="btn-t1b" type="button">▶ T₁ᵦ(A): (−y; x+4y)</button>
-          <button class="btn btn-sm" id="btn-t2" type="button">➖ T₂(A − B)</button>
-          <button class="btn btn-sm" id="btn-demo" type="button">✨ Chạy mẫu Câu a (3 bước)</button>
-          <button class="btn btn-sm" id="btn-reset" type="button">↻ Đặt lại bảng</button>
+        <div id="game-msg" style="font-size:0.88em;font-weight:700;margin-bottom:8px;color:var(--primary);"></div>
+        <div class="step-log" id="step-log"></div>
+
+        <div class="mod-box">
+          <strong>🔎 Máy kiểm tra bất biến <span class="math">f(x; y) = y − 2x (mod 13)</span></strong>
+          <div class="btn-row" style="margin:6px 0;">
+            <button class="btn btn-sm" data-checkpair="1,15" type="button">(1; 15)</button>
+            <button class="btn btn-sm" data-checkpair="128,-524" type="button">(128; −524)</button>
+            <button class="btn btn-sm" data-checkpair="2026,2030" type="button">(2026; 2030)</button>
+          </div>
+          <div class="answer-row">
+            <input id="chk-x" class="answer-input" style="flex:1 1 90px;" type="number" value="2026" placeholder="x" />
+            <input id="chk-y" class="answer-input" style="flex:1 1 90px;" type="number" value="2030" placeholder="y" />
+            <button id="btn-check-mod" class="btn btn-primary btn-sm" type="button">Tính mod 13</button>
+          </div>
+          <div id="mod-result" class="mod-result bad"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">✍️ Tự kiểm tra đáp số</h2>
+
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:700;font-size:0.89em;">b) Cặp (2026; 2030) có xuất hiện được không?</label>
+          <div class="btn-row">
+            <button id="ans-4b-yes" class="btn btn-sm" type="button">CÓ thể</button>
+            <button id="ans-4b-no" class="btn btn-sm" type="button">KHÔNG thể</button>
+          </div>
+          <div id="fb-4b" class="feedback"></div>
         </div>
 
-        <div id="sel-summary" style="margin-top:8px;font-size:0.86em;font-weight:700;"></div>
-
-        <table class="board-table" id="board-tbl">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Cặp (x; y)</th>
-              <th>Nguồn gốc</th>
-              <th class="col-inv">f = y − 2x</th>
-              <th class="col-inv">f mod 13</th>
-              <th>Chọn B</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-
-        <div id="board-status" class="status-box" style="margin-top:10px;">
-          Mục tiêu Câu a: hãy tạo cặp <strong>(128; −524)</strong> xuất hiện trên bảng!
+        <div style="margin-bottom:12px;">
+          <label style="font-weight:700;font-size:0.89em;">Số dư không âm của (y − 2x) khi chia cho 13 tại (2026; 2030):</label>
+          <div class="answer-row" style="margin-top:6px;">
+            <input id="ans-rem" class="answer-input" type="number" placeholder="Nhập số từ 0 đến 12" />
+            <button id="chk-rem" class="btn btn-primary btn-sm" type="button">Kiểm tra</button>
+          </div>
+          <div id="fb-rem" class="feedback"></div>
         </div>
-      </div>
 
-      <!-- MÁY SOI BẤT BIẾN -->
-      <div class="card">
-        <div class="card-title"><span>🔍 Máy soi bất biến cho mọi cặp (x; y)</span></div>
-        <p style="font-size:0.88em;color:var(--text-muted);margin-top:0;">
-          Đặt <strong>f(x; y) = y − 2x</strong>. Kiểm tra nhanh bằng đại số:<br/>
-          • <code>f(x+2y; 7x+8y) = 5x + 4y = 4f(x; y) + 13x ≡ 4f (mod 13)</code><br/>
-          • <code>f(−y; x+4y) = x + 6y = 6f(x; y) + 13x ≡ 6f (mod 13)</code><br/>
-          • <code>f(x−z; y−t) = f(x; y) − f(z; t)</code>
-        </p>
-
-        <div style="font-weight:700;font-size:0.9em;margin-top:10px;">Thử kiểm tra nhanh một cặp số bất kỳ:</div>
-        <div class="answer-row">
-          <input id="test-x" class="answer-input" type="number" value="2026" style="max-width:110px;" />
-          <input id="test-y" class="answer-input" type="number" value="2030" style="max-width:110px;" />
-          <button id="btn-test-pair" class="btn btn-sm btn-primary" type="button">Kiểm tra</button>
-        </div>
-        <div class="btn-row">
-          <button class="btn btn-sm" data-test="1,15" type="button">(1; 15)</button>
-          <button class="btn btn-sm" data-test="128,-524" type="button">(128; −524)</button>
-          <button class="btn btn-sm" data-test="2026,2030" type="button">(2026; 2030)</button>
-          <button class="btn btn-sm" data-test="14,15" type="button">(14; 15)</button>
-        </div>
-        <div id="test-result" class="status-box" style="margin-top:10px;"></div>
-
-        <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--warn-bg);font-size:0.86em;">
-          <strong>Lưu ý bẫy chẵn/lẻ:</strong> Mọi cặp sinh ra đều có <em>x − y</em> chẵn (tính chẵn/lẻ giống nhau). Nhưng với <strong>(2026; 2030)</strong>, <em>x − y</em> = −4 cũng chẵn — nên chỉ xét mod 2 thì <strong>không loại được</strong>, phải tìm đúng môđun <strong>13</strong>!
-        </div>
-      </div>
-    </section>
-
-    <!-- TỰ KIỂM TRA + KHÓA LỜI GIẢI -->
-    <section class="card">
-      <div class="card-title"><span>✍️ Tự kiểm tra đáp số &amp; Lời giải chi tiết</span></div>
-      <div style="font-weight:700;">Câu 4b: Sau hữu hạn lần thực hiện các thuật toán, cặp số <strong>(2026; 2030)</strong> có xuất hiện trên bảng hay không?</div>
-      <div class="answer-row">
-        <input id="ans-input" class="answer-input" type="text" placeholder="Nhập: Có hoặc Không" autocomplete="off" />
-        <button id="btn-check" class="btn btn-primary" type="button">✔ Kiểm tra</button>
         <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
-      </div>
-      <div id="feedback" class="feedback"></div>
-      <div id="hint-box"></div>
+        <div id="hint-box" class="hint-box"></div>
 
-      <div class="sol-wrap">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong>📘 Lời giải chuẩn (đã kiểm chứng SymPy)</strong>
-          <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+        <div class="sol-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong>📘 Lời giải chuẩn HSG QG</strong>
+            <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+          </div>
+          <div id="sol-locked" class="sol-locked">🔒 Đang khóa để chống học vẹt. Gửi đáp án hoặc nhấn <span class="kbd">G</span> để mở.</div>
+          <div id="sol-content" class="sol-content">
+            <strong>a) Cách tạo ra cặp (128; −524) trong 3 bước:</strong><br/>
+            • Bước 1: Áp dụng <span class="math">T₁</span> dạng <span class="math">(x+2y; 7x+8y)</span> lên <span class="math">(1; 15)</span>:<br/>
+            &nbsp;&nbsp;<span class="math">(1 + 30; 7 + 120) = <strong>(31; 127)</strong></span>.<br/>
+            • Bước 2: Áp dụng <span class="math">T₁</span> dạng <span class="math">(−y; x+4y)</span> lên <span class="math">(31; 127)</span>:<br/>
+            &nbsp;&nbsp;<span class="math">(−127; 31 + 508) = <strong>(−127; 539)</strong></span>.<br/>
+            • Bước 3: Áp dụng <span class="math">T₂</span> lấy <span class="math">(1; 15) − (−127; 539)</span>:<br/>
+            &nbsp;&nbsp;<span class="math">(1 − (−127); 15 − 539) = <strong>(128; −524)</strong></span>.<br/><br/>
+            <strong>b) Đáp án: KHÔNG thể xuất hiện.</strong><br/>
+            Xét đại lượng <span class="math">f(x; y) = y − 2x</span>. Ta chứng minh tính chất <em>"13 | f(x; y)"</em> là bất biến:<br/>
+            • Ban đầu: <span class="math">f(1; 15) = 15 − 2·1 = <strong>13 ≡ 0 (mod 13)</strong></span>.<br/>
+            • Với <span class="math">T₁a</span>: <span class="math">f(x+2y; 7x+8y) = (7x+8y) − 2(x+2y) = 5x + 4y = 4(y − 2x) + 13x ≡ 4f(x; y) (mod 13)</span>.<br/>
+            • Với <span class="math">T₁b</span>: <span class="math">f(−y; x+4y) = (x+4y) − 2(−y) = x + 6y = 6(y − 2x) + 13x ≡ 6f(x; y) (mod 13)</span>.<br/>
+            • Với <span class="math">T₂</span>: <span class="math">f(x−z; y−t) = (y−t) − 2(x−z) = f(x; y) − f(z; t)</span>.<br/>
+            Do đó bằng quy nạp, mọi cặp số xuất hiện trên bảng đều thỏa mãn <span class="math">y − 2x ≡ 0 (mod 13)</span>.<br/>
+            Tại <span class="math">(2026; 2030)</span>: <span class="math">f(2026; 2030) = 2030 − 4052 = −2022 = 13 · (−156) + <strong>6 ≡ 6 ≢ 0 (mod 13)</strong></span>.<br/>
+            Vậy <span class="math">(2026; 2030)</span> <strong>không bao giờ</strong> xuất hiện trên bảng.
+          </div>
         </div>
-        <div id="sol-locked" class="sol-locked">
-          🔒 Lời giải đang khóa chống học vẹt. Gửi thử đáp án hoặc nhấn phím <span class="kbd">G</span> (chế độ GV).
-        </div>
-        <div id="sol-content" class="sol-content">
-          • <strong>Câu a (chỉ 3 lượt!):</strong><br/>
-          &nbsp;&nbsp;1. Từ <code>(1; 15)</code>, thực hiện <strong>T₁ₐ</strong>: <code>(1 + 2·15; 7·1 + 8·15) = <strong>(31; 127)</strong></code>.<br/>
-          &nbsp;&nbsp;2. Từ <code>(31; 127)</code>, thực hiện <strong>T₁ᵦ</strong>: <code>(−127; 31 + 4·127) = <strong>(−127; 539)</strong></code>.<br/>
-          &nbsp;&nbsp;3. Chọn <code>(1; 15)</code> và <code>(−127; 539)</code>, thực hiện <strong>T₂</strong>: <code>(1 − (−127); 15 − 539) = <strong>(128; −524)</strong></code>.<br/>
-          • <strong>Câu b — Trả lời: KHÔNG.</strong><br/>
-          &nbsp;&nbsp;– Xét biểu thức <code>f(x; y) = y − 2x</code>.<br/>
-          &nbsp;&nbsp;– Ban đầu: <code>f(1; 15) = 15 − 2 = 13 ≡ 0 (mod 13)</code>.<br/>
-          &nbsp;&nbsp;– Giả sử các cặp đã có đều thỏa <code>f(x; y) ≡ 0 (mod 13)</code>:<br/>
-          &nbsp;&nbsp;&nbsp;&nbsp;• T₁ₐ: <code>f(x+2y; 7x+8y) = 5x + 4y = 4(y − 2x) + 13x ≡ 0 (mod 13)</code>.<br/>
-          &nbsp;&nbsp;&nbsp;&nbsp;• T₁ᵦ: <code>f(−y; x+4y) = x + 6y = 6(y − 2x) + 13x ≡ 0 (mod 13)</code>.<br/>
-          &nbsp;&nbsp;&nbsp;&nbsp;• T₂: <code>f(x−z; y−t) = f(x; y) − f(z; t) ≡ 0 (mod 13)</code>.<br/>
-          &nbsp;&nbsp;– Vậy theo quy nạp, mọi cặp từng xuất hiện trên bảng đều có <code>13 | (y − 2x)</code>.<br/>
-          &nbsp;&nbsp;– Tuy nhiên với <code>(2026; 2030)</code>: <code>f(2026; 2030) = 2030 − 4052 = −2022 = −156·13 + 6 ≡ 6 ≢ 0 (mod 13)</code>.<br/>
-          &nbsp;&nbsp;– Do đó cặp <strong>(2026; 2030) không thể xuất hiện</strong> trên bảng sau hữu hạn lượt.
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <p class="note-footer">
-      Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">F</span> Toàn màn hình, <span class="kbd">G</span> Khóa lời giải GV.
-    </p>
+    <p class="note-footer">Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • VMO 2026–2027 Ngày 1 • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">G</span> Mở/Khóa GV.</p>
   </main>
 
   <script>
     (function () {
-      const mod13 = (n) => ((n % 13) + 13) % 13;
-      const fmtInt = (n) => String(n).replace("-", "−");
-
-      const state = {
-        pairs: [{ x: 1, y: 15, src: "Ban đầu" }],
-        selA: 0,
-        selB: 0,
-        showInv: true,
-        hintStep: 0, attempted: false, solUnlocked: false, teacherMode: false
-      };
-
-      function addPair(x, y, src) {
-        const exists = state.pairs.findIndex((p) => p.x === x && p.y === y);
-        if (exists !== -1) {
-          state.selA = exists;
-        } else {
-          state.pairs.push({ x, y, src });
-          state.selA = state.pairs.length - 1;
-        }
-        renderBoard();
-      }
+      let board = [[1, 15]];
+      let logs = ["Khởi tạo bảng: (1; 15)"];
+      let sel = [0]; // tối đa 2 chỉ số
+      let hintStep = 0, solUnlocked = false, teacherMode = false;
+      const HINTS = [
+        "Ý a: để ý số 128 rất gần 127 = 7·1 + 8·15! Thử áp dụng T₁a vào (1; 15) rồi T₁b vào kết quả.",
+        "Ý b: tìm tổ hợp tuyến tính a·x + b·y giữ nguyên tính chia hết cho một số nguyên tố p qua cả T₁a và T₁b.",
+        "Kiểm tra f(x; y) = y − 2x: ban đầu f(1; 15) = 13! Cả T₁a và T₁b đều nhân f với 4 và 6 theo modulo 13."
+      ];
+      const mod13 = n => ((n % 13) + 13) % 13;
 
       function renderBoard() {
-        const tbody = document.querySelector("#board-tbl tbody");
-        tbody.innerHTML = "";
-        let hitGoal = false;
-
-        state.pairs.forEach((p, idx) => {
-          const fv = p.y - 2 * p.x;
-          const r = mod13(fv);
-          if (p.x === 128 && p.y === -524) hitGoal = true;
-
-          const tr = document.createElement("tr");
-          if (p.x === 128 && p.y === -524) tr.classList.add("goal-hit");
-          if (idx === state.selA) tr.classList.add("sel-a");
-          else if (idx === state.selB) tr.classList.add("sel-b");
-
-          tr.innerHTML =
-            `<td>${idx + 1}</td>` +
-            `<td><strong>(${fmtInt(p.x)}; ${fmtInt(p.y)})</strong></td>` +
-            `<td style="font-size:0.84em;color:var(--text-muted);">${p.src}</td>` +
-            `<td class="col-inv">${fmtInt(fv)}</td>` +
-            `<td class="col-inv ${r === 0 ? "mod-ok" : "mod-bad"}">${r}</td>` +
-            `<td><button type="button" class="btn btn-sm ${idx === state.selB ? "active" : ""}" data-pickb="${idx}">B</button></td>`;
-
-          tr.addEventListener("click", (e) => {
-            if (e.target.dataset.pickb !== undefined) {
-              e.stopPropagation();
-              state.selB = Number(e.target.dataset.pickb);
-            } else if (e.shiftKey) {
-              state.selB = idx;
-            } else {
-              state.selA = idx;
-            }
+        const wrap = document.getElementById("board"); wrap.innerHTML = "";
+        let won = false;
+        board.forEach(([x, y], idx) => {
+          const isGoal = (x === 128 && y === -524);
+          if (isGoal) won = true;
+          const chip = document.createElement("div");
+          chip.className = "pair-chip" + (isGoal ? " goal" : "");
+          if (sel[0] === idx) chip.classList.add("sel1");
+          if (sel[1] === idx) chip.classList.add("sel2");
+          const rem = mod13(y - 2*x);
+          chip.innerHTML = `<span class="coords">(${String(x).replace("-","−")}; ${String(y).replace("-","−")})</span><span class="inv">y−2x ≡ ${rem} (mod 13)</span>`;
+          chip.addEventListener("click", () => {
+            const pos = sel.indexOf(idx);
+            if (pos !== -1) sel.splice(pos, 1);
+            else if (sel.length < 2) sel.push(idx);
+            else sel = [sel[1], idx];
             renderBoard();
           });
-          tbody.appendChild(tr);
+          wrap.appendChild(chip);
         });
 
-        document.querySelectorAll(".col-inv").forEach((el) => {
-          el.style.display = state.showInv ? "" : "none";
-        });
+        const gb = document.getElementById("goal-badge");
+        gb.textContent = won ? "🎉 Đã đạt (128; −524)!" : `${board.length} cặp trên bảng`;
+        gb.className = won ? "tag vmo" : "tag";
 
-        const pA = state.pairs[state.selA], pB = state.pairs[state.selB];
-        document.getElementById("sel-summary").innerHTML =
-          `Đang chọn: <span style="color:var(--primary)">A = (${fmtInt(pA.x)}; ${fmtInt(pA.y)})</span> | <span style="color:var(--accent)">B = (${fmtInt(pB.x)}; ${fmtInt(pB.y)})</span>`;
-
-        const st = document.getElementById("board-status");
-        if (hitGoal) {
-          st.className = "status-box ok";
-          st.innerHTML = "🎉 Tuyệt vời! Cặp số <strong>(128; −524)</strong> đã xuất hiện trên bảng (f = −780 ≡ 0 mod 13)!";
-        } else {
-          st.className = "status-box";
-          st.innerHTML = "Mục tiêu Câu a: hãy thực hiện T₁ₐ, T₁ᵦ, T₂ để tạo cặp <strong>(128; −524)</strong> (hoặc bấm <em>Chạy mẫu Câu a</em>).";
-        }
+        const logBox = document.getElementById("step-log");
+        logBox.innerHTML = logs.map((s, i) => `<div><strong>${i}:</strong> ${s}</div>`).join("");
+        logBox.scrollTop = logBox.scrollHeight;
       }
 
-      function testPair(x, y) {
-        const fv = y - 2 * x;
-        const r = mod13(fv);
-        const parity = ((x - y) % 2 + 2) % 2;
-        const box = document.getElementById("test-result");
-        box.className = "status-box " + (r === 0 ? "ok" : "bad");
-        box.innerHTML =
-          `Cặp <strong>(${fmtInt(x)}; ${fmtInt(y)})</strong>:<br/>` +
-          `• <code>f = y − 2x = ${fmtInt(fv)} ≡ <strong>${r}</strong> (mod 13)</code><br/>` +
-          `• <code>x − y mod 2 = ${parity}</code> (chẵn/lẻ: ${parity === 0 ? "khớp" : "loại"})<br/>` +
-          (r === 0 ? "✅ Thỏa mãn điều kiện cần chia hết cho 13 (có thể xuất hiện)." : "❌ Loại ngay! Không chia hết cho 13 nên không bao giờ xuất hiện.");
-      }
-
-      function syncSolUI() {
-        document.getElementById("sol-locked").style.display = state.solUnlocked ? "none" : "block";
-        document.getElementById("sol-content").classList.toggle("open", state.solUnlocked);
-        document.getElementById("btn-toggle-sol").innerHTML = state.solUnlocked ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
-        const top = document.getElementById("btn-lock-sol");
-        top.innerHTML = state.teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
-        top.classList.toggle("active", state.teacherMode);
+      function addPair(p, desc) {
+        const exists = board.some(([a,b]) => a===p[0] && b===p[1]);
+        if (exists) { document.getElementById("game-msg").textContent = `Cặp (${p[0]}; ${p[1]}) đã có sẵn trên bảng.`; return; }
+        board.push(p);
+        logs.push(desc);
+        sel = [board.length - 1];
+        document.getElementById("game-msg").textContent = `Đã thêm (${p[0]}; ${p[1]}) — bất biến y−2x = ${p[1]-2*p[0]} ≡ ${mod13(p[1]-2*p[0])} (mod 13).`;
+        renderBoard();
       }
 
       document.getElementById("btn-t1a").addEventListener("click", () => {
-        const p = state.pairs[state.selA];
-        addPair(p.x + 2 * p.y, 7 * p.x + 8 * p.y, `T₁ₐ(${fmtInt(p.x)}; ${fmtInt(p.y)})`);
+        if (sel.length < 1) { document.getElementById("game-msg").textContent = "Hãy chọn 1 thẻ trước!"; return; }
+        const [x, y] = board[sel[0]];
+        const nx = x + 2*y, ny = 7*x + 8*y;
+        addPair([nx, ny], `T₁a(${x}; ${y}) → (${nx}; ${ny})`);
       });
       document.getElementById("btn-t1b").addEventListener("click", () => {
-        const p = state.pairs[state.selA];
-        addPair(-p.y, p.x + 4 * p.y, `T₁ᵦ(${fmtInt(p.x)}; ${fmtInt(p.y)})`);
+        if (sel.length < 1) { document.getElementById("game-msg").textContent = "Hãy chọn 1 thẻ trước!"; return; }
+        const [x, y] = board[sel[0]];
+        const nx = -y, ny = x + 4*y;
+        addPair([nx, ny], `T₁b(${x}; ${y}) → (${nx}; ${ny})`);
       });
-      document.getElementById("btn-t2").addEventListener("click", () => {
-        const a = state.pairs[state.selA], b = state.pairs[state.selB];
-        addPair(a.x - b.x, a.y - b.y, `T₂: A − B`);
+      document.getElementById("btn-t2-ab").addEventListener("click", () => {
+        if (sel.length < 2) { document.getElementById("game-msg").textContent = "Hãy chọn đủ 2 thẻ (xanh và đỏ) để dùng T₂!"; return; }
+        const [x, y] = board[sel[0]], [z, t] = board[sel[1]];
+        addPair([x - z, y - t], `T₂: (${x}; ${y}) − (${z}; ${t}) → (${x-z}; ${y-t})`);
+      });
+      document.getElementById("btn-t2-ba").addEventListener("click", () => {
+        if (sel.length < 2) { document.getElementById("game-msg").textContent = "Hãy chọn đủ 2 thẻ (xanh và đỏ) để dùng T₂!"; return; }
+        const [x, y] = board[sel[0]], [z, t] = board[sel[1]];
+        addPair([z - x, t - y], `T₂: (${z}; ${t}) − (${x}; ${y}) → (${z-x}; ${t-y})`);
+      });
+      document.getElementById("btn-undo").addEventListener("click", () => {
+        if (board.length <= 1) return;
+        board.pop(); logs.pop(); sel = [board.length - 1];
+        document.getElementById("game-msg").textContent = "Đã hoàn tác 1 bước.";
+        renderBoard();
       });
       document.getElementById("btn-reset").addEventListener("click", () => {
-        state.pairs = [{ x: 1, y: 15, src: "Ban đầu" }];
-        state.selA = 0; state.selB = 0;
+        board = [[1, 15]]; logs = ["Khởi tạo bảng: (1; 15)"]; sel = [0];
+        document.getElementById("game-msg").textContent = "Đã đặt lại bảng ban đầu.";
         renderBoard();
       });
       document.getElementById("btn-demo").addEventListener("click", () => {
-        state.pairs = [{ x: 1, y: 15, src: "Ban đầu" }];
-        state.selA = 0; state.selB = 0;
+        board = [[1, 15], [31, 127], [-127, 539], [128, -524]];
+        logs = [
+          "Khởi tạo bảng: (1; 15)",
+          "T₁a(1; 15) → (31; 127)",
+          "T₁b(31; 127) → (−127; 539)",
+          "T₂: (1; 15) − (−127; 539) → (128; −524) ✅"
+        ];
+        sel = [3];
+        document.getElementById("game-msg").textContent = "🎉 Hoàn tất lời giải mẫu 3 bước Ý a!";
         renderBoard();
-        setTimeout(() => { addPair(31, 127, "Bước 1: T₁ₐ(1; 15)"); }, 350);
-        setTimeout(() => { addPair(-127, 539, "Bước 2: T₁ᵦ(31; 127)"); }, 950);
-        setTimeout(() => { state.selA = 0; state.selB = 2; addPair(128, -524, "Bước 3: T₂((1;15) − (−127;539))"); }, 1600);
-      });
-      document.getElementById("chk-show-inv").addEventListener("change", (e) => { state.showInv = e.target.checked; renderBoard(); });
-
-      document.getElementById("btn-test-pair").addEventListener("click", () => {
-        const x = Number(document.getElementById("test-x").value);
-        const y = Number(document.getElementById("test-y").value);
-        testPair(x, y);
-      });
-      document.querySelectorAll("[data-test]").forEach((b) => {
-        b.addEventListener("click", () => {
-          const [x, y] = b.dataset.test.split(",").map(Number);
-          document.getElementById("test-x").value = x;
-          document.getElementById("test-y").value = y;
-          testPair(x, y);
-        });
       });
 
-      document.getElementById("btn-check").addEventListener("click", () => {
-        const raw = document.getElementById("ans-input").value.trim().toLowerCase();
-        const fb = document.getElementById("feedback");
-        if (!raw) { fb.className = "feedback bad"; fb.textContent = "Hãy nhập Có hoặc Không trước khi kiểm tra!"; return; }
-        state.attempted = true;
-        const ok = raw === "không" || raw === "khong" || raw === "no";
+      function updateModCheck() {
+        const x = parseInt(document.getElementById("chk-x").value, 10) || 0;
+        const y = parseInt(document.getElementById("chk-y").value, 10) || 0;
+        const val = y - 2*x;
+        const rem = mod13(val);
+        const box = document.getElementById("mod-result");
+        box.className = "mod-result " + (rem === 0 ? "ok" : "bad");
+        box.textContent = rem === 0
+          ? `✔ f(${x}; ${y}) = ${val} ≡ 0 (mod 13) — thỏa mãn điều kiện bất biến!`
+          : `✘ f(${x}; ${y}) = ${val} ≡ ${rem} ≢ 0 (mod 13) — KHÔNG THỂ xuất hiện trên bảng!`;
+      }
+      document.getElementById("btn-check-mod").addEventListener("click", updateModCheck);
+      document.querySelectorAll("[data-checkpair]").forEach(b => b.addEventListener("click", () => {
+        const [x, y] = b.dataset.checkpair.split(",");
+        document.getElementById("chk-x").value = x;
+        document.getElementById("chk-y").value = y;
+        updateModCheck();
+      }));
+
+      function syncSol() {
+        document.getElementById("sol-locked").style.display = solUnlocked ? "none" : "block";
+        document.getElementById("sol-content").classList.toggle("open", solUnlocked);
+        document.getElementById("btn-toggle-sol").innerHTML = solUnlocked ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").innerHTML = teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").classList.toggle("active", teacherMode);
+      }
+      document.getElementById("ans-4b-no").addEventListener("click", () => {
+        const fb = document.getElementById("fb-4b"); fb.className = "feedback ok";
+        fb.textContent = "🎉 Chính xác! Vì (2030 − 2·2026) = −2022 ≡ 6 ≢ 0 (mod 13).";
+        solUnlocked = true; syncSol();
+      });
+      document.getElementById("ans-4b-yes").addEventListener("click", () => {
+        const fb = document.getElementById("fb-4b"); fb.className = "feedback bad";
+        fb.textContent = "❌ Chưa đúng! Mọi cặp trên bảng đều thỏa mãn 13 | (y − 2x).";
+        solUnlocked = true; syncSol();
+      });
+      document.getElementById("chk-rem").addEventListener("click", () => {
+        const r = parseInt(document.getElementById("ans-rem").value, 10);
+        const fb = document.getElementById("fb-rem");
+        const ok = r === 6;
         fb.className = "feedback " + (ok ? "ok" : "bad");
-        fb.textContent = ok ? "🎉 Chính xác! Mọi cặp sinh ra đều chia hết cho 13 ở f(x;y)=y−2x, trong khi f(2026;2030) ≡ 6 (mod 13)." : "❌ Chưa đúng. Hãy dùng Máy soi bất biến với (2026; 2030) hoặc xem gợi ý!";
-        state.solUnlocked = true; syncSolUI();
+        fb.textContent = ok ? "🎉 Chính xác! −2022 = 13·(−156) + 6, dư 6." : "❌ Chưa đúng. Tính (2030 − 4052) chia cho 13 lấy số dư không âm.";
+        solUnlocked = true; syncSol();
       });
-      const HINTS = [
-        "Tính y − 2x với cặp ban đầu (1; 15) ⇒ được 13!",
-        "Thử chứng minh nếu 13 | (y − 2x) thì sau khi áp dụng T₁ₐ và T₁ᵦ, biểu thức y' − 2x' vẫn chia hết cho 13.",
-        "Tính 2030 − 2·2026 = −2022 và tìm số dư khi chia cho 13."
-      ];
       document.getElementById("btn-hint").addEventListener("click", () => {
-        if (state.hintStep >= HINTS.length) return;
+        if (hintStep >= HINTS.length) return;
         const d = document.createElement("div"); d.className = "hint-item";
-        d.innerHTML = `<strong>Gợi ý ${state.hintStep + 1}/3:</strong> ${HINTS[state.hintStep]}`;
+        d.innerHTML = `<strong>Gợi ý ${hintStep+1}/3:</strong> ${HINTS[hintStep]}`;
         document.getElementById("hint-box").appendChild(d);
-        state.hintStep++;
-        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${state.hintStep}/3)`;
+        hintStep++; document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${hintStep}/3)`;
       });
-      const toggleTeacher = () => { state.teacherMode = !state.teacherMode; state.solUnlocked = state.teacherMode || state.attempted; syncSolUI(); };
+      const toggleTeacher = () => { teacherMode = !teacherMode; solUnlocked = teacherMode; syncSol(); };
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => { solUnlocked = !solUnlocked; teacherMode = solUnlocked; syncSol(); });
       document.getElementById("btn-lock-sol").addEventListener("click", toggleTeacher);
-      document.getElementById("btn-toggle-sol").addEventListener("click", () => { state.solUnlocked = !state.solUnlocked; state.teacherMode = state.solUnlocked; syncSolUI(); });
 
-      const btnTheme = document.getElementById("btn-theme");
-      const applyTheme = (t) => {
-        document.documentElement.setAttribute("data-theme", t);
-        btnTheme.textContent = t === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
-        try { localStorage.setItem("hltt_theme", t); } catch (e) {}
+      const applyTheme = (th) => {
+        document.documentElement.setAttribute("data-theme", th);
+        document.getElementById("btn-theme").textContent = th === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", th); } catch(e){}
       };
-      btnTheme.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
-      const toggleProj = () => {
-        document.documentElement.classList.toggle("projector");
-        document.getElementById("btn-projector").classList.toggle("active", document.documentElement.classList.contains("projector"));
-      };
+      document.getElementById("btn-theme").addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"));
+      const toggleProj = () => { document.documentElement.classList.toggle("projector"); document.getElementById("btn-projector").classList.toggle("active"); };
       document.getElementById("btn-projector").addEventListener("click", toggleProj);
-      document.getElementById("btn-fullscreen").addEventListener("click", () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-        else document.exitFullscreen?.();
+      document.addEventListener("keydown", e => {
+        if (["INPUT","TEXTAREA"].includes((e.target||{}).tagName)) return;
+        const k = e.key.toLowerCase(); if (k==="p") toggleProj(); if (k==="g") toggleTeacher();
       });
-      document.addEventListener("keydown", (e) => {
-        if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target && e.target.tagName) || "")) return;
-        const k = e.key.toLowerCase();
-        if (k === "p") toggleProj();
-        if (k === "g") toggleTeacher();
-        if (k === "f") document.getElementById("btn-fullscreen").click();
-      });
-
-      try { const s = localStorage.getItem("hltt_theme"); if (s === "dark" || s === "light") applyTheme(s); } catch (e) {}
-      renderBoard(); testPair(2026, 2030); syncSolUI();
+      try { const s = localStorage.getItem("hltt_theme"); if (s==="dark"||s==="light") applyTheme(s); } catch(e){}
+      renderBoard(); updateModCheck(); syncSol();
     })();
   </script>
 </body>

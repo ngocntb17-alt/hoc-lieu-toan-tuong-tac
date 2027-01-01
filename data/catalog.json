@@ -161,6 +161,16 @@
       "path": "lessons/lop-09/09_HH_MP_C5_VD_04.html"
     },
     {
+      "id": "09_DS_MP_HeHaiPhuongTrinhBacNhatHaiAn",
+      "title": "Hệ hai phương trình bậc nhất hai ẩn",
+      "grade": 9,
+      "topic": "DS",
+      "type": "MP",
+      "description": "Khám phá mối liên hệ giữa hình học và đại số trong hệ phương trình bậc nhất hai ẩn qua đồ thị tương tác.",
+      "path": "lessons/lop-09/09_DS_MP_HeHaiPhuongTrinhBacNhatHaiAn.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
       "id": "10_HH_MP_C3_TH_01",
       "title": "10_C3_TH_01 PRO v3 — Đo chiều cao ngọn tháp bằng giác kế | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
@@ -204,6 +214,15 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-10/10_HH_MP_C7_TH_05.html"
+    },
+    {
+      "id": "10_HH_MP_C7_VD_06",
+      "title": "10_C7_VD_06 PRO v3 — Chảo thu tín hiệu Parabol (Toán 10 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 10,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-10/10_HH_MP_C7_VD_06.html"
     },
     {
       "id": "11_HH_MP_C4_TH_01",

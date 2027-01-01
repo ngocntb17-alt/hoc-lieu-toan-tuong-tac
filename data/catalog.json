@@ -299,6 +299,69 @@
       "level": "Vận dụng"
     },
     {
+      "id": "11_HH_MP_C7_B22_20",
+      "title": "Toán 11 · Bài 22: Hai đường thẳng vuông góc (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B22_20.html"
+    },
+    {
+      "id": "11_HH_MP_C7_B23_21",
+      "title": "Toán 11 · Bài 23: Đường thẳng vuông góc với mặt phẳng (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B23_21.html"
+    },
+    {
+      "id": "11_HH_MP_C7_B24_22",
+      "title": "Toán 11 · Bài 24: Phép chiếu vuông góc & Góc đường-mặt (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B24_22.html"
+    },
+    {
+      "id": "11_HH_MP_C7_B25_23",
+      "title": "Toán 11 · Bài 25: Hai mặt phẳng vuông góc & Góc nhị diện (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B25_23.html"
+    },
+    {
+      "id": "11_HH_MP_C7_B26_24",
+      "title": "Toán 11 · Bài 26: Khoảng cách trong không gian (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B26_24.html"
+    },
+    {
+      "id": "11_HH_MP_C7_B27_25",
+      "title": "Toán 11 · Bài 27: Thể tích khối chóp, chóp cụt & lăng trụ (PRO v3.6 · 6 Ý) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_B27_25.html"
+    },
+    {
+      "id": "11_HH_MP_C7_VD_19",
+      "title": "Toán 11 · Chương VII (PRO v3.6 · 8 Ý độc lập, gợi mở chậm từng bước) | cô Ngọc Toán | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_C7_VD_19.html"
+    },
+    {
       "id": "12_HH_MP_C1_VD_15",
       "title": "12_C1_VD_15 PRO v3 — Trạm quan trắc trên cánh đồng (GTNN Thời gian) | cô Ngọc Toán trường Nguyễn Du",
       "grade": 12,

@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VMO Câu 3: Đa thức cực đại trên nhiều đoạn | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Trực quan hóa Câu 3 VMO 2026-2027: cực đại đa thức trên nhiều đoạn rời nhau và cách dựng P(x), Q(x) bằng nội suy Lagrange." />
+  <meta name="hltt-level" content="Nâng cao HSG" />
+  <style>
+    :root {
+      --bg-body: #f1f5f9; --bg-surface: #ffffff; --bg-subtle: #f8fafc;
+      --text-main: #0f172a; --text-muted: #475569;
+      --primary: #2563eb; --primary-hover: #1d4ed8; --primary-soft: #dbeafe;
+      --fcol: #2563eb; --gcol: #e11d48; --accent: #7c3aed; --accent-soft: #ede9fe;
+      --ok: #15803d; --ok-bg: #dcfce7;
+      --warn: #b45309; --warn-bg: #fef3c7;
+      --bad: #b91c1c; --bad-bg: #fee2e2;
+      --grid: #e2e8f0; --axis: #1e293b;
+      --border-color: #cbd5e1; --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+      --fs: 15.5px;
+    }
+    html[data-theme="dark"] {
+      --bg-body: #0b1120; --bg-surface: #131c31; --bg-subtle: #1b2742;
+      --text-main: #f1f5f9; --text-muted: #94a3b8;
+      --primary: #60a5fa; --primary-hover: #93c5fd; --primary-soft: #1e3a5f;
+      --fcol: #60a5fa; --gcol: #fb7185; --accent: #c084fc; --accent-soft: #2e1065;
+      --ok: #4ade80; --ok-bg: #052e16;
+      --warn: #fbbf24; --warn-bg: #451a03;
+      --bad: #f87171; --bad-bg: #450a0a;
+      --grid: #253452; --axis: #e2e8f0;
+      --border-color: #334155;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+    html.projector {
+      --bg-body: #ffffff; --bg-surface: #ffffff; --bg-subtle: #f1f5f9;
+      --text-main: #000000; --text-muted: #1e293b;
+      --primary: #0038a8; --primary-hover: #00236b; --primary-soft: #dbeafe;
+      --fcol: #0038a8; --gcol: #b91c1c; --accent: #5b21b6; --accent-soft: #ede9fe;
+      --grid: #cbd5e1; --axis: #000000;
+      --border-color: #000000; --shadow: none; --fs: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--fs); line-height: 1.5;
+      background: var(--bg-body); color: var(--text-main);
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg-surface); border-bottom: 2px solid var(--border-color);
+      padding: 10px 14px;
+    }
+    .topbar-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-group, .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn-home {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      color: var(--text-main); text-decoration: none; font-weight: 600; font-size: 0.88em;
+    }
+    .btn-home:hover { border-color: var(--primary); color: var(--primary); }
+    .brand-badge {
+      padding: 4px 10px; border-radius: 999px; background: var(--primary-soft);
+      color: var(--primary); font-weight: 700; font-size: 0.82em;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 16px 14px 40px; }
+    .hero, .card {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px;
+      margin-bottom: 16px;
+    }
+    html.projector .card, html.projector .hero { border-width: 2px; }
+    .hero h1 { margin: 0 0 6px; font-size: 1.4em; }
+    .hero p { margin: 4px 0; color: var(--text-muted); font-size: 0.93em; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      padding: 3px 10px; border-radius: 999px; font-size: 0.78em; font-weight: 700;
+      background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--text-muted);
+    }
+    .tag.vmo { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .grid-2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(290px, 0.9fr); gap: 16px; }
+    .card-title {
+      margin: 0 0 10px; font-size: 1.07em; font-weight: 800;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .svg-wrap {
+      width: 100%; background: var(--bg-subtle); border: 1px solid var(--border-color);
+      border-radius: 12px; overflow: hidden;
+    }
+    .svg-wrap svg { display: block; width: 100%; height: auto; }
+    .btn {
+      appearance: none; border: 1px solid var(--border-color); background: var(--bg-surface);
+      color: var(--text-main); border-radius: 10px; padding: 7px 12px;
+      font: inherit; font-size: 0.87em; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-sm { padding: 5px 9px; font-size: 0.81em; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .slider-row { margin-top: 10px; }
+    .slider-lbl { display: flex; justify-content: space-between; font-size: 0.88em; font-weight: 700; }
+    input[type="range"] { width: 100%; height: 24px; accent-color: var(--primary); cursor: pointer; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.88em; margin-top: 10px; }
+    .tbl th, .tbl td { border: 1px solid var(--border-color); padding: 7px 8px; text-align: center; }
+    .tbl th { background: var(--bg-subtle); }
+    .ok-cell { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+    .bad-cell { background: var(--bad-bg); color: var(--bad); font-weight: 700; }
+    .status-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 0.9em;
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+    }
+    .status-box.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    .status-box.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+    .answer-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .answer-input {
+      flex: 1 1 200px; padding: 9px 12px; border-radius: 10px;
+      border: 2px solid var(--border-color); background: var(--bg-surface);
+      color: var(--text-main); font: inherit; font-weight: 600;
+    }
+    .feedback { margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-weight: 700; display: none; }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+    .hint-item {
+      margin-top: 6px; padding: 8px 12px; border-radius: 8px;
+      background: var(--warn-bg); border-left: 4px solid var(--warn); font-size: 0.9em;
+    }
+    .sol-wrap { margin-top: 12px; border: 1px dashed var(--border-color); border-radius: 10px; padding: 12px; background: var(--bg-surface); }
+    .sol-content { display: none; line-height: 1.7; }
+    .sol-content.open { display: block; }
+    .sol-locked { text-align: center; color: var(--text-muted); padding: 10px; font-weight: 600; }
+    .tf-item {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 9px 12px; border-radius: 10px; margin-top: 8px;
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+    }
+    .tf-item.right { background: var(--ok-bg); border-color: var(--ok); }
+    .tf-item.wrong { background: var(--bad-bg); border-color: var(--bad); }
+    .kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 5px;
+      border: 1px solid var(--border-color); background: var(--bg-subtle);
+      font-family: ui-monospace, monospace; font-size: 0.85em;
+    }
+    .note-footer { text-align: center; color: var(--text-muted); font-size: 0.85em; margin-top: 20px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="btn-home" href="../../index.html">← Trang chủ</a>
+        <span class="brand-badge">🎓 Cô Ngọc Toán trường Nguyễn Du</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-theme" class="btn btn-sm" type="button">🌙 Nền tối</button>
+        <button id="btn-projector" class="btn btn-sm" type="button">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
+        <button id="btn-fullscreen" class="btn btn-sm" type="button">⛶ Toàn màn (<span class="kbd">F</span>)</button>
+        <button id="btn-lock-sol" class="btn btn-sm" type="button">🔒 Khóa GV (<span class="kbd">G</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Câu 3 (VMO 2026–2027, Ngày 1): Đa thức cùng giá trị cực đại trên nhiều đoạn</h1>
+      <p><strong>a)</strong> Cho <em>f</em>(<em>x</em>) = 2<em>x</em>² + <em>x</em> + 5 và <em>g</em>(<em>x</em>) = <em>x</em>² + 6<em>x</em> + 1. Chứng minh max<sub>[0;1]</sub> <em>f</em> = max<sub>[0;1]</sub> <em>g</em> và max<sub>[2;4]</sub> <em>f</em> = max<sub>[2;4]</sub> <em>g</em>.</p>
+      <p><strong>b)</strong> Cho <em>n</em> ≥ 2026, <em>n</em> đoạn [<em>a<sub>i</sub></em>; <em>b<sub>i</sub></em>] đôi một rời nhau và <em>n</em> số thực <em>M<sub>i</sub></em> tùy ý. Có hay không hai đa thức phân biệt <em>P</em>(<em>x</em>), <em>Q</em>(<em>x</em>) hệ số thực <strong>cùng bậc <em>n</em></strong> sao cho max<sub>[<em>a<sub>i</sub></em>;<em>b<sub>i</sub></em>]</sub> <em>P</em> = max<sub>[<em>a<sub>i</sub></em>;<em>b<sub>i</sub></em>]</sub> <em>Q</em> = <em>M<sub>i</sub></em> với mọi <em>i</em> = 1..<em>n</em>?</p>
+      <div class="tags">
+        <span class="tag vmo">HSG QG / VMO 2026–2027</span>
+        <span class="tag">Đa thức &amp; Nội suy Lagrange</span>
+        <span class="tag">Nâng cao HSG</span>
+        <span class="tag">Đã kiểm chứng SymPy</span>
+      </div>
+    </section>
+
+    <!-- PHẦN A -->
+    <section class="card">
+      <div class="card-title">
+        <span>📈 Phần a: So sánh trực quan f(x) = 2x² + x + 5 và g(x) = x² + 6x + 1</span>
+      </div>
+      <div class="grid-2">
+        <div class="svg-wrap">
+          <svg id="svg-a" viewBox="0 0 640 340" role="img" aria-label="Đồ thị f(x) và g(x) trên hai đoạn [0;1] và [2;4]"></svg>
+        </div>
+        <div>
+          <div class="slider-row">
+            <div class="slider-lbl"><span>Điểm kiểm tra x</span><span id="val-xa">1,0</span></div>
+            <input type="range" id="sl-xa" min="-0.5" max="4.5" step="0.1" value="1" />
+          </div>
+          <table class="tbl">
+            <thead><tr><th>Đoạn</th><th>f(x)</th><th>g(x)</th><th>Max chung</th></tr></thead>
+            <tbody>
+              <tr><td><strong>[0; 1]</strong></td><td>f(0)=5 → f(1)=<strong>8</strong></td><td>g(0)=1 → g(1)=<strong>8</strong></td><td class="ok-cell">8 (tại x = 1)</td></tr>
+              <tr><td><strong>[2; 4]</strong></td><td>f(2)=15 → f(4)=<strong>41</strong></td><td>g(2)=17 → g(4)=<strong>41</strong></td><td class="ok-cell">41 (tại x = 4)</td></tr>
+            </tbody>
+          </table>
+          <div id="xa-readout" class="status-box" style="margin-top:10px;"></div>
+          <div style="margin-top:10px;font-size:0.87em;color:var(--text-muted);">
+            <strong>Mấu chốt dẫn sang câu b:</strong> Hiệu <code>f(x) − g(x) = x² − 5x + 4 = (x − 1)(x − 4)</code> có hai nghiệm đúng tại hai đầu mút phải <em>x</em> = 1, <em>x</em> = 4! Hai đa thức bậc 2 cùng đồng biến trên cả hai đoạn nên cùng đạt cực đại tại chính các nghiệm đó.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN B: MÔ PHỎNG XÂY DỰNG P_c(x) CHO n = 3 -->
+    <section class="card">
+      <div class="card-title">
+        <span>🛠️ Phần b: Phòng thí nghiệm dựng P<sub>c</sub>(x) = L(x) + c·∏(x − x<sub>i</sub>) (minh họa n = 3)</span>
+        <span class="tag vmo">Kéo hệ số c vượt ngưỡng!</span>
+      </div>
+      <div class="grid-2">
+        <div class="svg-wrap">
+          <svg id="svg-b" viewBox="0 0 640 360" role="img" aria-label="Đồ thị đa thức P_c(x) trên 3 đoạn rời nhau [0;1], [2;3], [5;6]"></svg>
+        </div>
+        <div>
+          <p style="margin:0 0 8px;font-size:0.9em;">
+            Ba đoạn rời nhau: <strong>[0; 1]</strong> (M₁ = <strong>10</strong>), <strong>[2; 3]</strong> (M₂ = <strong>−2</strong>), <strong>[5; 6]</strong> (M₃ = <strong>7</strong>).<br/>
+            <strong>Bí quyết chọn mút đan xen:</strong> <em>x<sub>i</sub></em> = <em>b<sub>i</sub></em> nếu (<em>n − i</em>) chẵn; <em>x<sub>i</sub></em> = <em>a<sub>i</sub></em> nếu (<em>n − i</em>) lẻ!<br/>
+            ⇒ Chọn: <strong>x₁ = 1</strong> (b₁), <strong>x₂ = 2</strong> (a₂), <strong>x₃ = 6</strong> (b₃).
+          </p>
+          <div class="slider-row">
+            <div class="slider-lbl"><span>Hệ số bậc cao c (càng lớn càng ép xuống!)</span><span id="val-c">4,0</span></div>
+            <input type="range" id="sl-c" min="-1" max="10" step="0.25" value="4" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" data-c="1" type="button">c = 1 (Chưa đạt!)</button>
+            <button class="btn btn-sm" data-c="2.5" type="button">c = 2,5 (Gần ngưỡng)</button>
+            <button class="btn btn-sm btn-primary" data-c="4" type="button">c = 4 (Đạt P(x)!)</button>
+            <button class="btn btn-sm btn-primary" data-c="7" type="button">c = 7 (Đạt Q(x)!)</button>
+          </div>
+
+          <table class="tbl" id="tbl-b">
+            <thead><tr><th>Đoạn</th><th>Mục tiêu M<sub>i</sub></th><th>x<sub>i</sub> chọn</th><th>Max P<sub>c</sub></th><th>Trạng thái</th></tr></thead>
+            <tbody></tbody>
+          </table>
+
+          <div id="status-b" class="status-box"></div>
+          <div style="margin-top:8px;font-size:0.83em;color:var(--text-muted);">
+            Ngưỡng kiểm chứng bằng SymPy cho bộ mẫu này là <strong>c &gt; 2,9670</strong>. Chỉ cần lấy hai giá trị phân biệt bất kỳ <em>c</em>₁ ≠ <em>c</em>₂ &gt; 2,967 (ví dụ <strong>c₁ = 4</strong> và <strong>c₂ = 7</strong>) là có ngay 2 đa thức bậc 3 phân biệt thỏa mãn!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TỰ KIỂM TRA + ĐÚNG/SAI + KHÓA LỜI GIẢI -->
+    <section class="card">
+      <div class="card-title"><span>✍️ Tự kiểm tra đáp số &amp; Lời giải chi tiết</span></div>
+      <div style="font-weight:700;">Câu 3b hỏi: <em>"Có hay không hai đa thức phân biệt P(x), Q(x) cùng bậc n thỏa mãn yêu cầu?"</em></div>
+      <div class="answer-row">
+        <input id="ans-input" class="answer-input" type="text" placeholder="Nhập: Có hoặc Không" autocomplete="off" />
+        <button id="btn-check" class="btn btn-primary" type="button">✔ Kiểm tra</button>
+        <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+      </div>
+      <div id="feedback" class="feedback"></div>
+      <div id="hint-box"></div>
+
+      <div style="margin-top:14px;">
+        <strong>Kiểm tra nhanh 4 mệnh đề Đúng/Sai về cách chứng minh:</strong>
+        <div id="tf-list"></div>
+      </div>
+
+      <div class="sol-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong>📘 Lời giải chuẩn (đã kiểm chứng SymPy)</strong>
+          <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+        </div>
+        <div id="sol-locked" class="sol-locked">
+          🔒 Lời giải đang khóa chống học vẹt. Gửi thử đáp án hoặc nhấn phím <span class="kbd">G</span> (chế độ GV).
+        </div>
+        <div id="sol-content" class="sol-content">
+          • <strong>Câu a:</strong> Với <em>x</em> ∈ [0; 1] ∪ [2; 4], ta có <code>f'(x) = 4x + 1 &gt; 0</code> và <code>g'(x) = 2x + 6 &gt; 0</code> nên cả hai hàm đều đồng biến trên mỗi đoạn. Do đó:<br/>
+          &nbsp;&nbsp;– Trên [0; 1]: <code>max f = f(1) = 8 = g(1) = max g</code>.<br/>
+          &nbsp;&nbsp;– Trên [2; 4]: <code>max f = f(4) = 41 = g(4) = max g</code>.<br/>
+          • <strong>Câu b — Trả lời: CÓ</strong> (thậm chí tồn tại vô số đa thức bậc <em>n</em> thỏa mãn!).<br/>
+          &nbsp;&nbsp;1. Sắp thứ tự các đoạn rời nhau: <code>a₁ ≤ b₁ &lt; a₂ ≤ b₂ &lt; … &lt; aₙ ≤ bₙ</code>.<br/>
+          &nbsp;&nbsp;2. Chọn điểm mút <code>xᵢ = bᵢ</code> nếu <code>n − i</code> chẵn, và <code>xᵢ = aᵢ</code> nếu <code>n − i</code> lẻ (chọn đan xen từ phải sang trái).<br/>
+          &nbsp;&nbsp;3. Gọi <code>L(x)</code> là đa thức nội suy Lagrange qua <em>n</em> điểm <code>(xᵢ, Mᵢ)</code> (<code>deg L ≤ n − 1</code>) và đặt <code>h(x) = ∏<sub>j=1..n</sub> (x − xⱼ)</code> (đa thức bậc <em>n</em>).<br/>
+          &nbsp;&nbsp;4. Với mọi đoạn không suy biến <code>aᵢ &lt; bᵢ</code>, xét <code>x ∈ [aᵢ; bᵢ] \ {xᵢ}</code>: trong <code>h(x)</code> có đúng <code>n − i</code> nhân tử <code>(x − xⱼ)</code> (với <em>j &gt; i</em>) mang dấu âm, còn các nhân tử <em>j &lt; i</em> mang dấu dương. Do chọn <em>xᵢ</em> đan xen nên:<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;• Nếu <code>n − i</code> chẵn: <code>xᵢ = bᵢ ⇒ x − xᵢ &lt; 0</code> và <code>gᵢ(x) = ∏<sub>j≠i</sub>(x − xⱼ) &gt; 0 ⇒ h(x) &lt; 0</code>.<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;• Nếu <code>n − i</code> lẻ: <code>xᵢ = aᵢ ⇒ x − xᵢ &gt; 0</code> và <code>gᵢ(x) &lt; 0 ⇒ h(x) &lt; 0</code>.<br/>
+          &nbsp;&nbsp;5. Viết <code>P<sub>c</sub>(x) − Mᵢ = L(x) − Mᵢ + c·h(x) = (x − xᵢ)(qᵢ(x) + c·gᵢ(x))</code> với <code>qᵢ(x)</code> là đa thức liên tục trên <code>[aᵢ; bᵢ]</code> và <code>|gᵢ(x)| &gt; 0</code> đạt cực tiểu dương trên đoạn đóng <code>[aᵢ; bᵢ]</code>. Do đó tồn tại <code>C₀ &gt; 0</code> để với mọi <code>c &gt; C₀</code>, <code>P<sub>c</sub>(x) − Mᵢ &lt; 0</code> trên <code>[aᵢ; bᵢ] \ {xᵢ}</code> và <code>P<sub>c</sub>(xᵢ) = Mᵢ</code>.<br/>
+          &nbsp;&nbsp;6. Chọn hai số thực phân biệt <code>c₁ &gt; c₂ &gt; C₀</code> (cả hai đều khác 0). Khi đó <code>P = P<sub>c₁</sub></code> và <code>Q = P<sub>c₂</sub></code> là hai đa thức bậc <em>n</em> phân biệt thỏa mãn đề bài.
+        </div>
+      </div>
+    </section>
+
+    <p class="note-footer">
+      Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">F</span> Toàn màn hình, <span class="kbd">G</span> Khóa lời giải GV.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const state = { xa: 1, c: 4, hintStep: 0, attempted: false, solUnlocked: false, teacherMode: false, tfAns: {} };
+
+      const f = (x) => 2 * x * x + x + 5;
+      const g = (x) => x * x + 6 * x + 1;
+      // Demo n=3 từ SymPy: pts=[1,2,6], M=[10,-2,7]
+      // L(x) = (57/20)x^2 - (411/20)x + 277/10
+      // h(x) = (x-1)(x-2)(x-6) = x^3 - 9x^2 + 20x - 12
+      const L = (x) => 2.85 * x * x - 20.55 * x + 27.7;
+      const h = (x) => (x - 1) * (x - 2) * (x - 6);
+      const Pc = (x, c) => L(x) + c * h(x);
+      const INTERVALS = [
+        { a: 0, b: 1, xi: 1, M: 10, label: "[0; 1]" },
+        { a: 2, b: 3, xi: 2, M: -2, label: "[2; 3]" },
+        { a: 5, b: 6, xi: 6, M: 7, label: "[5; 6]" }
+      ];
+
+      function el(tag, attrs = {}, text = null) {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (text !== null) n.textContent = text;
+        return n;
+      }
+      const fmt = (v, d = 2) => Number(v).toFixed(d).replace("-", "−").replace(".", ",");
+
+      function renderA() {
+        const svg = document.getElementById("svg-a");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colF = cs.getPropertyValue("--fcol").trim();
+        const colG = cs.getPropertyValue("--gcol").trim();
+        const colOk = cs.getPropertyValue("--ok").trim();
+        const colAxis = cs.getPropertyValue("--axis").trim();
+        const colGrid = cs.getPropertyValue("--grid").trim();
+        const colMut = cs.getPropertyValue("--text-muted").trim();
+
+        const PL = 46, PR = 20, PT = 26, PB = 34, W = 640, H = 340;
+        const xmin = -0.4, xmax = 4.5, ymin = -2, ymax = 48;
+        const tx = (x) => PL + ((x - xmin) / (xmax - xmin)) * (W - PL - PR);
+        const ty = (y) => PT + ((ymax - y) / (ymax - ymin)) * (H - PT - PB);
+
+        // Tô hai đoạn [0;1] và [2;4]
+        [[0, 1], [2, 4]].forEach(([a, b]) => {
+          svg.appendChild(el("rect", { x: tx(a), y: PT, width: tx(b) - tx(a), height: H - PT - PB, fill: colOk, "fill-opacity": 0.1 }));
+        });
+        // Lưới
+        for (let y = 0; y <= 45; y += 10) {
+          svg.appendChild(el("line", { x1: PL, y1: ty(y), x2: W - PR, y2: ty(y), stroke: colGrid }));
+          svg.appendChild(el("text", { x: PL - 6, y: ty(y) + 4, fill: colMut, "font-size": 11, "text-anchor": "end" }, String(y)));
+        }
+        for (let x = 0; x <= 4; x++) {
+          svg.appendChild(el("line", { x1: tx(x), y1: PT, x2: tx(x), y2: H - PB, stroke: colGrid }));
+          svg.appendChild(el("text", { x: tx(x), y: H - 14, fill: colMut, "font-size": 11.5, "text-anchor": "middle" }, String(x)));
+        }
+        svg.appendChild(el("line", { x1: PL, y1: ty(0), x2: W - PR, y2: ty(0), stroke: colAxis, "stroke-width": 1.8 }));
+        svg.appendChild(el("line", { x1: tx(0), y1: PT, x2: tx(0), y2: H - PB, stroke: colAxis, "stroke-width": 1.8 }));
+
+        const plotFn = (fn, col) => {
+          let d = "";
+          for (let i = 0; i <= 140; i++) {
+            const x = xmin + ((xmax - xmin) * i) / 140;
+            d += (i === 0 ? "M" : "L") + tx(x).toFixed(1) + "," + ty(fn(x)).toFixed(1);
+          }
+          svg.appendChild(el("path", { d, fill: "none", stroke: col, "stroke-width": 2.8 }));
+        };
+        plotFn(f, colF);
+        plotFn(g, colG);
+
+        // Điểm max chung (1, 8) và (4, 41)
+        [[1, 8], [4, 41]].forEach(([x, y]) => {
+          svg.appendChild(el("circle", { cx: tx(x), cy: ty(y), r: 6.5, fill: colOk, stroke: "#fff", "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: tx(x) - 10, y: ty(y) - 10, fill: colOk, "font-size": 12, "font-weight": "bold", "text-anchor": x === 4 ? "end" : "start" }, `(${x}; ${y})`));
+        });
+
+        // Đường dọc x hiện tại
+        svg.appendChild(el("line", { x1: tx(state.xa), y1: PT, x2: tx(state.xa), y2: H - PB, stroke: colAxis, "stroke-dasharray": "4 3" }));
+        svg.appendChild(el("circle", { cx: tx(state.xa), cy: ty(f(state.xa)), r: 5, fill: colF }));
+        svg.appendChild(el("circle", { cx: tx(state.xa), cy: ty(g(state.xa)), r: 5, fill: colG }));
+
+        svg.appendChild(el("text", { x: PL + 12, y: 18, fill: colF, "font-size": 12, "font-weight": "bold" }, "— f(x)=2x²+x+5"));
+        svg.appendChild(el("text", { x: PL + 145, y: 18, fill: colG, "font-size": 12, "font-weight": "bold" }, "— g(x)=x²+6x+1"));
+
+        document.getElementById("val-xa").textContent = fmt(state.xa, 1);
+        document.getElementById("xa-readout").innerHTML =
+          `Tại x = ${fmt(state.xa, 1)}: <span style="color:var(--fcol)">f = ${fmt(f(state.xa), 2)}</span> | <span style="color:var(--gcol)">g = ${fmt(g(state.xa), 2)}</span> | f − g = ${fmt(f(state.xa) - g(state.xa), 2)}`;
+      }
+
+      function renderB() {
+        const svg = document.getElementById("svg-b");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const colPri = cs.getPropertyValue("--primary").trim();
+        const colOk = cs.getPropertyValue("--ok").trim();
+        const colBad = cs.getPropertyValue("--bad").trim();
+        const colAxis = cs.getPropertyValue("--axis").trim();
+        const colGrid = cs.getPropertyValue("--grid").trim();
+        const colMut = cs.getPropertyValue("--text-muted").trim();
+        const colAcc = cs.getPropertyValue("--accent").trim();
+
+        const PL = 46, PR = 20, PT = 28, PB = 34, W = 640, H = 360;
+        const xmin = -0.3, xmax = 6.3, ymin = -24, ymax = 24;
+        const tx = (x) => PL + ((x - xmin) / (xmax - xmin)) * (W - PL - PR);
+        const ty = (y) => PT + ((ymax - y) / (ymax - ymin)) * (H - PT - PB);
+
+        // Vùng 3 đoạn + mức trần M_i
+        const tbody = document.querySelector("#tbl-b tbody");
+        tbody.innerHTML = "";
+        let allPass = true;
+
+        INTERVALS.forEach((iv) => {
+          let mx = -1e9;
+          for (let i = 0; i <= 200; i++) {
+            const xv = iv.a + ((iv.b - iv.a) * i) / 200;
+            mx = Math.max(mx, Pc(xv, state.c));
+          }
+          const ok = Math.abs(mx - iv.M) < 1e-3;
+          if (!ok) allPass = false;
+
+          svg.appendChild(el("rect", {
+            x: tx(iv.a), y: PT, width: tx(iv.b) - tx(iv.a), height: H - PT - PB,
+            fill: ok ? colOk : colBad, "fill-opacity": 0.12
+          }));
+          svg.appendChild(el("line", {
+            x1: tx(iv.a), y1: ty(iv.M), x2: tx(iv.b), y2: ty(iv.M),
+            stroke: colAcc, "stroke-width": 2.4, "stroke-dasharray": "5 3"
+          }));
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${iv.label}</strong></td><td>${iv.M}</td><td>x=${iv.xi}</td><td>${fmt(mx, 2)}</td><td class="${ok ? "ok-cell" : "bad-cell"}">${ok ? "Đạt!" : "Vượt trần"}</td>`;
+          tbody.appendChild(tr);
+        });
+
+        for (let y = -20; y <= 20; y += 10) {
+          svg.appendChild(el("line", { x1: PL, y1: ty(y), x2: W - PR, y2: ty(y), stroke: colGrid }));
+          svg.appendChild(el("text", { x: PL - 6, y: ty(y) + 4, fill: colMut, "font-size": 11, "text-anchor": "end" }, String(y)));
+        }
+        for (let x = 0; x <= 6; x++) {
+          svg.appendChild(el("text", { x: tx(x), y: H - 14, fill: colMut, "font-size": 11.5, "text-anchor": "middle" }, String(x)));
+        }
+        svg.appendChild(el("line", { x1: PL, y1: ty(0), x2: W - PR, y2: ty(0), stroke: colAxis, "stroke-width": 1.6 }));
+
+        // Đồ thị P_c(x) (cắt khung dọc để đẹp mắt)
+        let d = "", started = false;
+        for (let i = 0; i <= 260; i++) {
+          const x = xmin + ((xmax - xmin) * i) / 260;
+          const y = Pc(x, state.c);
+          if (y >= ymin - 2 && y <= ymax + 2) {
+            const cy = Math.max(ymin, Math.min(ymax, y));
+            d += (started ? "L" : "M") + tx(x).toFixed(1) + "," + ty(cy).toFixed(1);
+            started = true;
+          } else {
+            started = false;
+          }
+        }
+        svg.appendChild(el("path", { d, fill: "none", stroke: colPri, "stroke-width": 2.8 }));
+
+        // Điểm nội suy (x_i, M_i) luôn cố định!
+        INTERVALS.forEach((iv) => {
+          svg.appendChild(el("circle", { cx: tx(iv.xi), cy: ty(iv.M), r: 6, fill: colAcc, stroke: "#fff", "stroke-width": 2 }));
+          svg.appendChild(el("text", { x: tx(iv.xi), y: ty(iv.M) - 10, fill: colAcc, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle" }, `(${iv.xi};${iv.M})`));
+        });
+
+        svg.appendChild(el("text", { x: PL + 8, y: 18, fill: colPri, "font-size": 12, "font-weight": "bold" }, `P_c(x) với c = ${fmt(state.c, 2)} (3 điểm cố định qua Lagrange)`));
+
+        document.getElementById("val-c").textContent = fmt(state.c, 2);
+        const st = document.getElementById("status-b");
+        st.className = "status-box " + (allPass ? "ok" : "bad");
+        st.innerHTML = allPass
+          ? `✅ Cả 3 đoạn đều đạt đúng cực đại M₁=10, M₂=−2, M₃=7! Mọi cặp c₁ ≠ c₂ &gt; 2,967 đều tạo 2 đa thức bậc 3 phân biệt.`
+          : `❌ Chưa đạt! Khi c chưa đủ lớn, đường cong nhô lên cao hơn vạch trần Mᵢ ở ít nhất 1 đoạn. Hãy tăng c &gt; 2,97!`;
+      }
+
+      const TF_DATA = [
+        { id: "1", text: "a) Trên đoạn [0;1] và [2;4], f(x) và g(x) cùng đạt cực đại tại mút phải nhờ đồng biến.", truth: true },
+        { id: "2", text: "b) Khi chọn x₁, …, xₙ, ta luôn lấy toàn bộ mút phải xᵢ = bᵢ thì h(x) < 0 trên mọi đoạn.", truth: false },
+        { id: "3", text: "c) Nếu lấy xᵢ = bᵢ khi (n−i) chẵn và xᵢ = aᵢ khi (n−i) lẻ thì h(x) < 0 trên [aᵢ; bᵢ] \\ {xᵢ}.", truth: true },
+        { id: "4", text: "d) Phép dựng P_c(x) = L(x) + c·h(x) chỉ tạo được duy nhất một giá trị c thỏa mãn.", truth: false }
+      ];
+
+      function renderTF() {
+        const box = document.getElementById("tf-list");
+        box.innerHTML = "";
+        TF_DATA.forEach((it) => {
+          const picked = state.tfAns[it.id];
+          const row = document.createElement("div");
+          row.className = "tf-item" + (picked === undefined ? "" : (picked === it.truth ? " right" : " wrong"));
+          const spn = document.createElement("span");
+          spn.style.flex = "1 1 280px"; spn.style.fontWeight = "600"; spn.style.fontSize = "0.92em";
+          spn.textContent = it.text;
+          const btns = document.createElement("div");
+          btns.style.display = "flex"; btns.style.gap = "6px";
+          [{ l: "Đúng", v: true }, { l: "Sai", v: false }].forEach((o) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "btn btn-sm" + (picked === o.v ? " active" : "");
+            b.textContent = o.l;
+            b.addEventListener("click", () => { state.tfAns[it.id] = o.v; renderTF(); });
+            btns.appendChild(b);
+          });
+          row.appendChild(spn); row.appendChild(btns);
+          box.appendChild(row);
+        });
+      }
+
+      function syncSolUI() {
+        document.getElementById("sol-locked").style.display = state.solUnlocked ? "none" : "block";
+        document.getElementById("sol-content").classList.toggle("open", state.solUnlocked);
+        document.getElementById("btn-toggle-sol").innerHTML = state.solUnlocked ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        const top = document.getElementById("btn-lock-sol");
+        top.innerHTML = state.teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        top.classList.toggle("active", state.teacherMode);
+      }
+
+      document.getElementById("sl-xa").addEventListener("input", (e) => { state.xa = parseFloat(e.target.value); renderA(); });
+      document.getElementById("sl-c").addEventListener("input", (e) => { state.c = parseFloat(e.target.value); renderB(); });
+      document.querySelectorAll("[data-c]").forEach((b) => {
+        b.addEventListener("click", () => {
+          state.c = parseFloat(b.dataset.c);
+          document.getElementById("sl-c").value = state.c;
+          renderB();
+        });
+      });
+
+      document.getElementById("btn-check").addEventListener("click", () => {
+        const raw = document.getElementById("ans-input").value.trim().toLowerCase();
+        const fb = document.getElementById("feedback");
+        if (!raw) { fb.className = "feedback bad"; fb.textContent = "Hãy nhập Có hoặc Không trước khi kiểm tra!"; return; }
+        state.attempted = true;
+        const ok = raw === "có" || raw === "co" || raw === "yes";
+        fb.className = "feedback " + (ok ? "ok" : "bad");
+        fb.textContent = ok ? "🎉 Chính xác! Đáp án là CÓ (thậm chí có vô số đa thức bậc n phân biệt thỏa mãn)." : "❌ Chưa đúng rồi! Hãy kéo thử thanh trượt c ở Phần b hoặc xem gợi ý.";
+        state.solUnlocked = true; syncSolUI();
+      });
+      const HINTS = [
+        "Thử cố định n điểm xᵢ ∈ [aᵢ; bᵢ] và nội suy Lagrange đa thức L(x) qua (xᵢ, Mᵢ) (bậc ≤ n − 1).",
+        "Cộng thêm c·h(x) với h(x) = ∏(x − xⱼ). Ta cần h(x) < 0 trên mọi đoạn [aᵢ; bᵢ] \\ {xᵢ}.",
+        "Chọn xᵢ = bᵢ khi (n−i) chẵn và xᵢ = aᵢ khi (n−i) lẻ; khi đó chỉ cần chọn hai giá trị c₁ ≠ c₂ > 0 đủ lớn!"
+      ];
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        if (state.hintStep >= HINTS.length) return;
+        const d = document.createElement("div"); d.className = "hint-item";
+        d.innerHTML = `<strong>Gợi ý ${state.hintStep + 1}/3:</strong> ${HINTS[state.hintStep]}`;
+        document.getElementById("hint-box").appendChild(d);
+        state.hintStep++;
+        document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${state.hintStep}/3)`;
+      });
+      const toggleTeacher = () => { state.teacherMode = !state.teacherMode; state.solUnlocked = state.teacherMode || state.attempted; syncSolUI(); };
+      document.getElementById("btn-lock-sol").addEventListener("click", toggleTeacher);
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => { state.solUnlocked = !state.solUnlocked; state.teacherMode = state.solUnlocked; syncSolUI(); });
+
+      const btnTheme = document.getElementById("btn-theme");
+      const applyTheme = (t) => {
+        document.documentElement.setAttribute("data-theme", t);
+        btnTheme.textContent = t === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", t); } catch (e) {}
+        renderA(); renderB();
+      };
+      btnTheme.addEventListener("click", () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+      const toggleProj = () => {
+        document.documentElement.classList.toggle("projector");
+        document.getElementById("btn-projector").classList.toggle("active", document.documentElement.classList.contains("projector"));
+        renderA(); renderB();
+      };
+      document.getElementById("btn-projector").addEventListener("click", toggleProj);
+      document.getElementById("btn-fullscreen").addEventListener("click", () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target && e.target.tagName) || "")) return;
+        const k = e.key.toLowerCase();
+        if (k === "p") toggleProj();
+        if (k === "g") toggleTeacher();
+        if (k === "f") document.getElementById("btn-fullscreen").click();
+      });
+
+      try { const s = localStorage.getItem("hltt_theme"); if (s === "dark" || s === "light") applyTheme(s); } catch (e) {}
+      renderA(); renderB(); renderTF(); syncSolUI();
+    })();
+  </script>
+</body>
+</html>

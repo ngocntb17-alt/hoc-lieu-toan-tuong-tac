@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng đại lượng tỉ lệ thuận và tỉ lệ nghịch | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Kéo thanh trượt khám phá mối liên hệ số lượng - giá tiền và vận tốc - thời gian qua đồ thị, bảng giá trị." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    .lesson-wrap {
+      padding-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .intro-lead {
+      color: var(--text-muted);
+      margin: 0.35rem 0 1rem;
+      line-height: 1.55;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .mode-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
+      font: inherit;
+    }
+
+    .mode-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, var(--bg-surface));
+    }
+
+    .mode-btn.active-inv {
+      border-color: #d97706;
+      background: color-mix(in srgb, #d97706 13%, var(--bg-surface));
+    }
+
+    .mode-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .mode-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-group {
+      margin-bottom: 1.1rem;
+      padding: 0.85rem;
+      border-radius: calc(var(--radius) * 0.85);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.96rem;
+    }
+
+    .control-val {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1.08rem;
+      white-space: nowrap;
+    }
+
+    .is-inverse .control-val {
+      color: #d97706;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 1.4rem;
+    }
+
+    .is-inverse input[type="range"] {
+      accent-color: #d97706;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+
+    .chip-btn {
+      padding: 0.32rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: #d97706;
+      border-color: #d97706;
+      color: #fff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .hide-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.78rem;
+      border-radius: calc(var(--radius) * 0.75);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      user-select: none;
+    }
+
+    .hide-toggle input {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .kpi-box {
+      padding: 0.75rem;
+      border-radius: calc(var(--radius) * 0.8);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .formula-box {
+      padding: 0.8rem 0.95rem;
+      border-radius: calc(var(--radius) * 0.8);
+      border-left: 4px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 9%, var(--bg-body));
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .is-inverse .formula-box {
+      border-left-color: #d97706;
+      background: color-mix(in srgb, #d97706 10%, var(--bg-body));
+    }
+
+    .math-inline {
+      font-weight: 700;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+    }
+
+    .visual-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .svg-frame {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: calc(var(--radius) * 0.85);
+      padding: 0.65rem;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: calc(var(--radius) * 0.75);
+      border: 1px solid var(--border-color);
+    }
+
+    table.val-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+      text-align: center;
+      font-size: 0.96rem;
+    }
+
+    .val-table th,
+    .val-table td {
+      padding: 0.65rem 0.55rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    .val-table th:last-child,
+    .val-table td:last-child {
+      border-right: none;
+    }
+
+    .val-table tr:last-child th,
+    .val-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .val-table th.row-head {
+      text-align: left;
+      background: var(--bg-body);
+      font-weight: 700;
+      width: 210px;
+      min-width: 170px;
+    }
+
+    .val-table td.active-col,
+    .val-table th.active-col {
+      background: color-mix(in srgb, var(--primary) 16%, var(--bg-surface));
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .is-inverse .val-table td.active-col,
+    .is-inverse .val-table th.active-col {
+      background: color-mix(in srgb, #d97706 18%, var(--bg-surface));
+    }
+
+    .hidden-pill {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+      border: 1px dashed var(--text-muted);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .practice-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--primary) 15%, var(--bg-body));
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border-color));
+    }
+
+    .badge.inv {
+      background: color-mix(in srgb, #d97706 15%, var(--bg-body));
+      color: #b45309;
+      border-color: color-mix(in srgb, #d97706 40%, var(--border-color));
+    }
+
+    .problem-text {
+      padding: 0.95rem 1rem;
+      border-radius: calc(var(--radius) * 0.8);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      font-size: 1.03rem;
+      line-height: 1.6;
+      margin-bottom: 0.9rem;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .answer-input {
+      width: 145px;
+      padding: 0.58rem 0.75rem;
+      border-radius: calc(var(--radius) * 0.75);
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .answer-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .unit-label {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .feedback {
+      display: none;
+      padding: 0.85rem 1rem;
+      border-radius: calc(var(--radius) * 0.8);
+      margin-top: 0.75rem;
+      line-height: 1.55;
+      border: 1px solid var(--border-color);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      border-color: #16a34a;
+      background: color-mix(in srgb, #16a34a 13%, var(--bg-surface));
+    }
+
+    .feedback.err {
+      border-color: #dc2626;
+      background: color-mix(in srgb, #dc2626 12%, var(--bg-surface));
+    }
+
+    .hint-area {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .compare-card {
+      padding: 0.95rem 1rem;
+      border-radius: calc(var(--radius) * 0.8);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      line-height: 1.6;
+    }
+
+    .compare-card h4 {
+      margin: 0 0 0.45rem;
+      font-size: 1rem;
+    }
+
+    .compare-card ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+
+    @media (max-width: 860px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .mode-switch,
+      .compare-grid,
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap" id="app-root">
+    <!-- Chọn chế độ mô phỏng -->
+    <section class="card" aria-label="Giới thiệu và chọn mô hình">
+      <p class="intro-lead">
+        Kéo các thanh trượt để quan sát cách <strong>bảng giá trị</strong> và <strong>đồ thị</strong> thay đổi trong hai bài toán quen thuộc:
+        <em>mua vở học sinh</em> (tỉ lệ thuận) và <em>hành trình đến khu dã ngoại</em> (tỉ lệ nghịch).
+      </p>
+      <div class="mode-switch" role="tablist" aria-label="Chọn loại đại lượng">
+        <button type="button" class="mode-btn active" id="tab-direct" role="tab" aria-selected="true">
+          <span class="mode-title">📓 Tỉ lệ thuận: Mua vở học sinh</span>
+          <span class="mode-sub">Số tiền <span class="math-inline">y = k · x</span> — Tỉ số <span class="math-inline">y / x</span> không đổi</span>
+        </button>
+        <button type="button" class="mode-btn" id="tab-inverse" role="tab" aria-selected="false">
+          <span class="mode-title">🚌 Tỉ lệ nghịch: Vận tốc – Thời gian</span>
+          <span class="mode-sub">Thời gian <span class="math-inline">t = a / v</span> — Tích <span class="math-inline">v · t</span> không đổi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Khu vực mô phỏng chính -->
+    <section class="card" aria-label="Khu vực mô phỏng tương tác">
+      <div class="sim-grid">
+        <!-- Điều khiển & số liệu -->
+        <div>
+          <h2 class="section-title" id="sim-heading">🎛️ Điều chỉnh số liệu — Mua vở</h2>
+
+          <!-- Thanh trượt cho Tỉ lệ thuận -->
+          <div id="controls-direct">
+            <div class="control-group">
+              <div class="control-label">
+                <label for="slider-k">Đơn giá mỗi quyển vở (<span class="math-inline">k</span>)</label>
+                <span class="control-val" id="out-k">8 nghìn đồng</span>
+              </div>
+              <input type="range" id="slider-k" min="4" max="15" step="1" value="8" />
+              <div class="range-ticks"><span>4</span><span>7</span><span>10</span><span>13</span><span>15</span></div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="slider-x">Số lượng vở mua (<span class="math-inline">x</span>)</label>
+                <span class="control-val" id="out-x">5 quyển</span>
+              </div>
+              <input type="range" id="slider-x" min="1" max="10" step="1" value="5" />
+              <div class="range-ticks"><span>1</span><span>3</span><span>5</span><span>7</span><span>10</span></div>
+            </div>
+          </div>
+
+          <!-- Thanh trượt cho Tỉ lệ nghịch -->
+          <div id="controls-inverse" style="display: none;">
+            <div class="control-group">
+              <div class="control-label">
+                <label for="slider-a">Quãng đường cố định (<span class="math-inline">a</span>)</label>
+                <span class="control-val" id="out-a">120 km</span>
+              </div>
+              <input type="range" id="slider-a" min="0" max="3" step="1" value="1" />
+              <div class="preset-row" id="distance-presets">
+                <button type="button" class="chip-btn" data-dist-idx="0">60 km</button>
+                <button type="button" class="chip-btn active" data-dist-idx="1">120 km</button>
+                <button type="button" class="chip-btn" data-dist-idx="2">180 km</button>
+                <button type="button" class="chip-btn" data-dist-idx="3">240 km</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="slider-v">Vận tốc di chuyển (<span class="math-inline">v</span>)</label>
+                <span class="control-val" id="out-v">40 km/h</span>
+              </div>
+              <input type="range" id="slider-v" min="15" max="90" step="5" value="40" />
+              <div class="range-ticks"><span>15</span><span>35</span><span>55</span><span>75</span><span>90</span></div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <label class="hide-toggle" for="chk-hide">
+              <input type="checkbox" id="chk-hide" />
+              <span>🙈 Ẩn kết quả để tự tính</span>
+            </label>
+            <button type="button" class="btn" id="btn-random-sim">🎲 Đổi số liệu ngẫu nhiên</button>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label" id="kpi1-label">Số tiền phải trả (<span class="math-inline">y</span>)</div>
+              <div class="kpi-value" id="kpi1-val">40 nghìn</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" id="kpi2-label">Tỉ số không đổi (<span class="math-inline">y / x</span>)</div>
+              <div class="kpi-value" id="kpi2-val">8</div>
+            </div>
+          </div>
+
+          <div class="formula-box" id="formula-box"></div>
+        </div>
+
+        <!-- Đồ thị SVG & minh họa trực quan -->
+        <div class="visual-stack">
+          <div class="svg-frame">
+            <svg id="graph-svg" viewBox="0 0 560 340" role="img" aria-label="Đồ thị tương tác"></svg>
+            <div class="svg-caption" id="graph-caption"></div>
+          </div>
+          <div class="svg-frame">
+            <svg id="visual-svg" viewBox="0 0 560 112" role="img" aria-label="Minh họa trực quan tình huống"></svg>
+            <div class="svg-caption" id="visual-caption"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bảng giá trị -->
+    <section class="card" aria-label="Bảng giá trị tương ứng">
+      <h2 class="section-title" id="table-heading">📊 Bảng giá trị tương ứng</h2>
+      <div class="table-wrap">
+        <table class="val-table" id="val-table"></table>
+      </div>
+    </section>
+
+    <!-- Khu vực tự luyện & kiểm tra đáp số -->
+    <section class="card" aria-label="Thực hành tự tính">
+      <div class="practice-header">
+        <h2 class="section-title" style="margin: 0;">✏️ Thực hành nhanh</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+          <span class="badge" id="problem-badge">Tỉ lệ thuận</span>
+          <button type="button" class="btn" id="btn-sync-problem">🔎 Đưa lên mô phỏng</button>
+          <button type="button" class="btn" id="btn-new-problem">🔄 Đổi bài mới</button>
+        </div>
+      </div>
+
+      <div class="problem-text" id="problem-text"></div>
+
+      <div class="answer-row">
+        <label for="answer-input" style="font-weight: 600;">Đáp số của em:</label>
+        <input type="text" inputmode="decimal" class="answer-input" id="answer-input" placeholder="Ví dụ: 56" />
+        <span class="unit-label" id="answer-unit">nghìn đồng</span>
+        <button type="button" class="btn btn-primary" id="btn-check">✅ Kiểm tra</button>
+      </div>
+
+      <div class="feedback" id="feedback-box" role="status" aria-live="polite"></div>
+
+      <div class="hint-area">
+        <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+        <div id="hint-box" class="hint-box"></div>
+      </div>
+    </section>
+
+    <!-- Ghi nhớ trọng tâm -->
+    <section class="card" aria-label="So sánh nhanh hai loại đại lượng">
+      <h2 class="section-title">📌 Ghi nhớ trọng tâm (Toán 7 — GDPT 2018)</h2>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <h4>Đại lượng tỉ lệ thuận</h4>
+          <ul>
+            <li>Công thức: <span class="math-inline">y = k · x</span> (với <span class="math-inline">k ≠ 0</span> là hệ số tỉ lệ).</li>
+            <li>Tỉ số hai giá trị tương ứng không đổi: <span class="math-inline">y₁/x₁ = y₂/x₂ = k</span>.</li>
+            <li>Khi <span class="math-inline">x</span> tăng bao nhiêu lần thì <span class="math-inline">y</span> tăng bấy nhiêu lần.</li>
+            <li>Đồ thị (với <span class="math-inline">x ≥ 0</span>): là một <strong>tia</strong> đi qua gốc tọa độ <span class="math-inline">O(0; 0)</span>.</li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h4>Đại lượng tỉ lệ nghịch</h4>
+          <ul>
+            <li>Công thức: <span class="math-inline">y = a / x</span> hay <span class="math-inline">x · y = a</span> (với <span class="math-inline">a ≠ 0</span> là hệ số tỉ lệ).</li>
+            <li>Tích hai giá trị tương ứng không đổi: <span class="math-inline">x₁ · y₁ = x₂ · y₂ = a</span>.</li>
+            <li>Khi <span class="math-inline">x</span> tăng bao nhiêu lần thì <span class="math-inline">y</span> giảm bấy nhiêu lần.</li>
+            <li>Đồ thị (với <span class="math-inline">x &gt; 0</span>): là một nhánh <strong>đường cong</strong> càng tăng <span class="math-inline">x</span> càng giảm dần về <span class="math-inline">0</span>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const DISTANCES = [60, 120, 180, 240];
+      const INVERSE_TABLE_SPEEDS = {
+        60: [15, 20, 30, 40, 60],
+        120: [15, 20, 30, 40, 60],
+        180: [15, 20, 30, 45, 60, 90],
+        240: [15, 20, 30, 40, 60, 80]
+      };
+      const DIRECT_TABLE_XS = [1, 2, 4, 6, 8, 10];
+
+      // Ngân hàng bài toán chuẩn xác, khớp 100% với khoảng thanh trượt mô phỏng
+      const PROBLEMS = [
+        {
+          type: "direct",
+          k: 8, x1: 4, y1: 32, x2: 7, y2: 56,
+          ask: "y",
+          unit: "nghìn đồng",
+          text: "Bạn An mua 4 quyển vở cùng loại hết 32 nghìn đồng. Hỏi nếu bạn An mua 7 quyển vở như thế thì phải trả bao nhiêu nghìn đồng?"
+        },
+        {
+          type: "direct",
+          k: 6, x1: 5, y1: 30, x2: 9, y2: 54,
+          ask: "y",
+          unit: "nghìn đồng",
+          text: "Mua 5 quyển vở kẻ ngang hết 30 nghìn đồng. Hỏi mua 9 quyển vở cùng loại hết bao nhiêu nghìn đồng?"
+        },
+        {
+          type: "direct",
+          k: 9, x1: 3, y1: 27, x2: 8, y2: 72,
+          ask: "x",
+          unit: "quyển",
+          text: "Biết 3 quyển vở có giá 27 nghìn đồng. Với 72 nghìn đồng thì em mua được bao nhiêu quyển vở cùng loại?"
+        },
+        {
+          type: "direct",
+          k: 12, x1: 6, y1: 72, x2: 5, y2: 60,
+          ask: "y",
+          unit: "nghìn đồng",
+          text: "Lớp 7A mua 6 quyển vở bìa cứng hết 72 nghìn đồng. Hỏi nếu mua 5 quyển vở loại đó thì hết bao nhiêu nghìn đồng?"
+        },
+        {
+          type: "direct",
+          k: 15, x1: 5, y1: 75, x2: 8, y2: 120,
+          ask: "x",
+          unit: "quyển",
+          text: "Mua 5 quyển vở luyện viết hết 75 nghìn đồng. Hỏi với 120 nghìn đồng có thể mua được bao nhiêu quyển vở cùng loại?"
+        },
+        {
+          type: "direct",
+          k: 10, x1: 3, y1: 30, x2: 8, y2: 80,
+          ask: "y",
+          unit: "nghìn đồng",
+          text: "Mỗi bạn đóng tiền mua 3 quyển vở hết 30 nghìn đồng. Hỏi mua 8 quyển vở cùng loại hết bao nhiêu nghìn đồng?"
+        },
+        {
+          type: "direct",
+          k: 7, x1: 4, y1: 28, x2: 9, y2: 63,
+          ask: "x",
+          unit: "quyển",
+          text: "Bốn quyển vở ô li có giá 28 nghìn đồng. Với 63 nghìn đồng thì mua được bao nhiêu quyển vở loại đó?"
+        },
+        {
+          type: "direct",
+          k: 14, x1: 2, y1: 28, x2: 5, y2: 70,
+          ask: "y",
+          unit: "nghìn đồng",
+          text: "Bạn Lan mua 2 quyển vở dày hết 28 nghìn đồng. Hỏi bạn Lan mua 5 quyển vở cùng loại thì hết bao nhiêu nghìn đồng?"
+        },
+        {
+          type: "inverse",
+          a: 120, v1: 40, t1: 3, v2: 60, t2: 2,
+          ask: "t",
+          unit: "giờ",
+          text: "Một xe khách đi từ trung tâm đến khu dã ngoại với vận tốc 40 km/h hết 3 giờ. Nếu xe đi với vận tốc 60 km/h thì hết bao nhiêu giờ?"
+        },
+        {
+          type: "inverse",
+          a: 120, v1: 30, t1: 4, v2: 20, t2: 6,
+          ask: "t",
+          unit: "giờ",
+          text: "Trên cùng một quãng đường, đi với vận tốc 30 km/h hết 4 giờ. Hỏi nếu đi với vận tốc 20 km/h thì mất bao nhiêu giờ?"
+        },
+        {
+          type: "inverse",
+          a: 180, v1: 60, t1: 3, v2: 45, t2: 4,
+          ask: "v",
+          unit: "km/h",
+          text: "Một ô tô đi trên quãng đường cố định với vận tốc 60 km/h mất 3 giờ. Muốn đi hết quãng đường đó trong 4 giờ thì ô tô cần đi với vận tốc bao nhiêu km/h?"
+        },
+        {
+          type: "inverse",
+          a: 60, v1: 40, t1: 1.5, v2: 30, t2: 2,
+          ask: "t",
+          unit: "giờ",
+          text: "Một chiếc xe đi quãng đường từ huyện lên tỉnh với vận tốc 40 km/h mất 1,5 giờ. Nếu đi với vận tốc 30 km/h thì mất bao nhiêu giờ?"
+        },
+        {
+          type: "inverse",
+          a: 60, v1: 15, t1: 4, v2: 20, t2: 3,
+          ask: "t",
+          unit: "giờ",
+          text: "Bạn Nam đạp xe trên một tuyến đường với vận tốc 15 km/h hết 4 giờ. Nếu tăng vận tốc lên 20 km/h thì thời gian đi là bao nhiêu giờ?"
+        },
+        {
+          type: "inverse",
+          a: 180, v1: 45, t1: 4, v2: 60, t2: 3,
+          ask: "t",
+          unit: "giờ",
+          text: "Chuyến xe tham quan đi với vận tốc 45 km/h mất 4 giờ mới tới nơi. Nếu xe chạy đều với vận tốc 60 km/h thì mất bao nhiêu giờ?"
+        },
+        {
+          type: "inverse",
+          a: 240, v1: 40, t1: 6, v2: 60, t2: 4,
+          ask: "v",
+          unit: "km/h",
+          text: "Một đoàn xe đi hết quãng đường dài với vận tốc 40 km/h mất 6 giờ. Muốn hoàn thành quãng đường trong 4 giờ thì cần đi với vận tốc bao nhiêu km/h?"
+        },
+        {
+          type: "inverse",
+          a: 240, v1: 60, t1: 4, v2: 80, t2: 3,
+          ask: "t",
+          unit: "giờ",
+          text: "Một ô tô đi từ A đến B với vận tốc 60 km/h hết 4 giờ. Nếu đi với vận tốc 80 km/h thì thời gian đi là bao nhiêu giờ?"
+        }
+      ];
+
+      const state = {
+        mode: "direct", // "direct" | "inverse"
+        k: 8,
+        x: 5,
+        distIdx: 1,     // a = 120 km
+        v: 40,
+        hideResult: false,
+        problemIdx: 0
+      };
+
+      const el = {
+        root: document.getElementById("app-root"),
+        tabDirect: document.getElementById("tab-direct"),
+        tabInverse: document.getElementById("tab-inverse"),
+        simHeading: document.getElementById("sim-heading"),
+        controlsDirect: document.getElementById("controls-direct"),
+        controlsInverse: document.getElementById("controls-inverse"),
+        sliderK: document.getElementById("slider-k"),
+        sliderX: document.getElementById("slider-x"),
+        sliderA: document.getElementById("slider-a"),
+        sliderV: document.getElementById("slider-v"),
+        outK: document.getElementById("out-k"),
+        outX: document.getElementById("out-x"),
+        outA: document.getElementById("out-a"),
+        outV: document.getElementById("out-v"),
+        distancePresets: document.getElementById("distance-presets"),
+        chkHide: document.getElementById("chk-hide"),
+        btnRandomSim: document.getElementById("btn-random-sim"),
+        kpi1Label: document.getElementById("kpi1-label"),
+        kpi1Val: document.getElementById("kpi1-val"),
+        kpi2Label: document.getElementById("kpi2-label"),
+        kpi2Val: document.getElementById("kpi2-val"),
+        formulaBox: document.getElementById("formula-box"),
+        graphSvg: document.getElementById("graph-svg"),
+        graphCaption: document.getElementById("graph-caption"),
+        visualSvg: document.getElementById("visual-svg"),
+        visualCaption: document.getElementById("visual-caption"),
+        tableHeading: document.getElementById("table-heading"),
+        valTable: document.getElementById("val-table"),
+        problemBadge: document.getElementById("problem-badge"),
+        problemText: document.getElementById("problem-text"),
+        answerInput: document.getElementById("answer-input"),
+        answerUnit: document.getElementById("answer-unit"),
+        btnCheck: document.getElementById("btn-check"),
+        btnNewProblem: document.getElementById("btn-new-problem"),
+        btnSyncProblem: document.getElementById("btn-sync-problem"),
+        feedbackBox: document.getElementById("feedback-box")
+      };
+
+      function fmtNum(val, maxDec = 2) {
+        const rounded = Math.round(val * Math.pow(10, maxDec)) / Math.pow(10, maxDec);
+        return String(rounded).replace(".", ",");
+      }
+
+      function formatTimeExact(a, v) {
+        const exact = a / v;
+        const rounded = Math.round(exact * 100) / 100;
+        const isExact = Math.abs(exact - rounded) < 1e-9;
+        return {
+          exact,
+          text: (isExact ? "" : "≈ ") + fmtNum(rounded, 2),
+          plain: fmtNum(rounded, 2),
+          isExact
+        };
+      }
+
+      function renderDirectGraph() {
+        const W = 560, H = 340;
+        const padL = 62, padR = 30, padT = 26, padB = 52;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMax = 11, yMax = 160;
+        const sx = (x) => padL + (x / xMax) * plotW;
+        const sy = (y) => padT + plotH - (y / yMax) * plotH;
+
+        const k = state.k;
+        const cx = state.x;
+        const cy = k * cx;
+        const hide = state.hideResult;
+
+        const parts = [];
+        parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" rx="4" />`);
+
+        // Lưới dọc và ngang
+        for (let xi = 1; xi <= 10; xi++) {
+          const px = sx(xi);
+          parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="var(--border-color)" stroke-width="1" opacity="0.55" />`);
+          parts.push(`<text x="${px}" y="${padT + plotH + 19}" text-anchor="middle" font-size="12" fill="var(--text-muted)">${xi}</text>`);
+        }
+        for (let yi = 20; yi <= yMax; yi += 20) {
+          const py = sy(yi);
+          const isMajor = yi % 40 === 0;
+          parts.push(`<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="var(--border-color)" stroke-width="${isMajor ? 1.2 : 0.8}" opacity="${isMajor ? 0.75 : 0.4}" />`);
+          if (isMajor) {
+            parts.push(`<text x="${padL - 10}" y="${py + 4}" text-anchor="end" font-size="12" fill="var(--text-muted)">${yi}</text>`);
+          }
+        }
+
+        // Trục tọa độ
+        parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW + 10}" y2="${padT + plotH}" stroke="var(--text-main)" stroke-width="2" />`);
+        parts.push(`<polygon points="${padL + plotW + 14},${padT + plotH} ${padL + plotW + 6},${padT + plotH - 4} ${padL + plotW + 6},${padT + plotH + 4}" fill="var(--text-main)" />`);
+        parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL}" y2="${padT - 10}" stroke="var(--text-main)" stroke-width="2" />`);
+        parts.push(`<polygon points="${padL},${padT - 14} ${padL - 4},${padT - 6} ${padL + 4},${padT - 6}" fill="var(--text-main)" />`);
+        parts.push(`<text x="${padL - 10}" y="${padT + plotH + 18}" text-anchor="end" font-size="12" font-weight="700" fill="var(--text-main)">O</text>`);
+        parts.push(`<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)">Số lượng vở x (quyển)</text>`);
+        parts.push(`<text x="18" y="${padT + plotH / 2}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)" transform="rotate(-90 18 ${padT + plotH / 2})">Số tiền y (nghìn đồng)</text>`);
+
+        // Tia đồ thị y = k * x
+        const xEnd = Math.min(10.6, yMax / k);
+        const yEnd = k * xEnd;
+        parts.push(`<line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(xEnd)}" y2="${sy(yEnd)}" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />`);
+
+        // Các điểm trên bảng giá trị
+        if (!hide) {
+          DIRECT_TABLE_XS.forEach((xi) => {
+            if (xi === cx) return;
+            const yi = k * xi;
+            if (yi <= yMax) {
+              parts.push(`<circle cx="${sx(xi)}" cy="${sy(yi)}" r="4.2" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="2" />`);
+            }
+          });
+        }
+
+        // Tam giác tỉ số & đường gióng cho điểm hiện tại
+        const px = sx(cx), py = sy(cy);
+        if (!hide) {
+          parts.push(`<polygon points="${sx(0)},${sy(0)} ${px},${sy(0)} ${px},${py}" fill="var(--primary)" opacity="0.1" />`);
+          parts.push(`<line x1="${px}" y1="${sy(0)}" x2="${px}" y2="${py}" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="5,4" />`);
+          parts.push(`<line x1="${sx(0)}" y1="${py}" x2="${px}" y2="${py}" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="5,4" />`);
+          parts.push(`<circle cx="${px}" cy="${py}" r="6.5" fill="var(--primary)" stroke="var(--bg-surface)" stroke-width="2" />`);
+
+          const labelX = cx >= 8 ? px - 10 : px + 10;
+          const anchor = cx >= 8 ? "end" : "start";
+          const labelY = cy >= 135 ? py + 20 : py - 10;
+          parts.push(`<rect x="${anchor === "end" ? labelX - 96 : labelX - 4}" y="${labelY - 14}" width="100" height="20" rx="5" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="1" opacity="0.94" />`);
+          parts.push(`<text x="${anchor === "end" ? labelX - 46 : labelX + 46}" y="${labelY}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-main)">(${cx}; ${cy})</text>`);
+        } else {
+          parts.push(`<line x1="${px}" y1="${sy(0)}" x2="${px}" y2="${padT}" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="5,4" opacity="0.65" />`);
+          parts.push(`<text x="${px}" y="${padT + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)">x = ${cx} → y = ?</text>`);
+        }
+
+        // Chú thích công thức trên đồ thị
+        parts.push(`<rect x="${padL + 12}" y="${padT + 10}" width="142" height="28" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" opacity="0.94" />`);
+        parts.push(`<text x="${padL + 83}" y="${padT + 29}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--primary)">y = ${k} · x</text>`);
+
+        el.graphSvg.innerHTML = parts.join("");
+        el.graphCaption.innerHTML = hide
+          ? `Đang ẩn kết quả tại <strong>x = ${cx}</strong>. Em hãy tự tính số tiền <strong>y</strong> rồi bỏ chọn "Ẩn kết quả" để đối chiếu.`
+          : `Đồ thị là một <strong>tia xuất phát từ gốc tọa độ O(0; 0)</strong>. Khi tăng đơn giá <strong>k</strong>, tia càng dốc hơn; tỉ số <strong>${cy}/${cx} = ${k}</strong> luôn không đổi.`;
+      }
+
+      function renderDirectVisual() {
+        const W = 560, H = 112;
+        const count = state.x;
+        const k = state.k;
+        const total = count * k;
+        const hide = state.hideResult;
+
+        const parts = [];
+        const maxAreaW = 350;
+        const gap = 8;
+        const slotW = Math.min(34, (maxAreaW - (count - 1) * gap) / count);
+        const startX = 24;
+        const bookH = 54;
+        const bookY = 30;
+
+        for (let i = 0; i < count; i++) {
+          const bx = startX + i * (slotW + gap);
+          parts.push(`<rect x="${bx}" y="${bookY}" width="${slotW}" height="${bookH}" rx="4" fill="var(--primary)" opacity="${0.78 + (i % 2) * 0.14}" stroke="var(--bg-surface)" stroke-width="1.2" />`);
+          parts.push(`<line x1="${bx + 5}" y1="${bookY + 6}" x2="${bx + 5}" y2="${bookY + bookH - 6}" stroke="var(--bg-surface)" stroke-width="1.6" opacity="0.7" />`);
+          if (slotW >= 22) {
+            parts.push(`<text x="${bx + slotW / 2 + 2}" y="${bookY + bookH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg-surface)">${k}k</text>`);
+          }
+        }
+        parts.push(`<text x="${startX}" y="18" font-size="12.5" font-weight="700" fill="var(--text-main)">Giỏ hàng: ${count} quyển × ${k} nghìn đồng/quyển</text>`);
+
+        // Mũi tên tổng tiền
+        parts.push(`<line x1="390" y1="57" x2="416" y2="57" stroke="var(--text-muted)" stroke-width="2.5" />`);
+        parts.push(`<polygon points="424,57 414,51 414,63" fill="var(--text-muted)" />`);
+        parts.push(`<rect x="432" y="24" width="112" height="66" rx="10" fill="var(--bg-surface)" stroke="var(--primary)" stroke-width="2" />`);
+        parts.push(`<text x="488" y="45" text-anchor="middle" font-size="11.5" fill="var(--text-muted)">Tổng số tiền</text>`);
+        parts.push(`<text x="488" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="var(--primary)">${hide ? "?" : total + "k"}</text>`);
+
+        el.visualSvg.innerHTML = parts.join("");
+        el.visualCaption.innerHTML = hide
+          ? `Mỗi quyển vở giá <strong>${k} nghìn đồng</strong>. Em hãy tính tổng tiền cho <strong>${count} quyển</strong>.`
+          : `Mỗi quyển thêm vào cộng thêm đúng <strong>${k} nghìn đồng</strong> (tỉ lệ thuận với hệ số tỉ lệ k = ${k}).`;
+      }
+
+      function renderInverseGraph() {
+        const W = 560, H = 340;
+        const padL = 62, padR = 30, padT = 26, padB = 52;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xMax = 100, yMax = 18;
+        const sx = (v) => padL + (v / xMax) * plotW;
+        const sy = (t) => padT + plotH - (t / yMax) * plotH;
+
+        const a = DISTANCES[state.distIdx];
+        const cv = state.v;
+        const tInfo = formatTimeExact(a, cv);
+        const ct = tInfo.exact;
+        const hide = state.hideResult;
+
+        const parts = [];
+        parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1" rx="4" />`);
+
+        // Lưới
+        for (let vi = 20; vi <= xMax; vi += 20) {
+          const px = sx(vi);
+          parts.push(`<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="var(--border-color)" stroke-width="1" opacity="0.6" />`);
+          parts.push(`<text x="${px}" y="${padT + plotH + 19}" text-anchor="middle" font-size="12" fill="var(--text-muted)">${vi}</text>`);
+        }
+        for (let ti = 3; ti <= yMax; ti += 3) {
+          const py = sy(ti);
+          parts.push(`<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="var(--border-color)" stroke-width="1" opacity="0.6" />`);
+          parts.push(`<text x="${padL - 10}" y="${py + 4}" text-anchor="end" font-size="12" fill="var(--text-muted)">${ti}</text>`);
+        }
+
+        // Trục tọa độ
+        parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW + 10}" y2="${padT + plotH}" stroke="var(--text-main)" stroke-width="2" />`);
+        parts.push(`<polygon points="${padL + plotW + 14},${padT + plotH} ${padL + plotW + 6},${padT + plotH - 4} ${padL + plotW + 6},${padT + plotH + 4}" fill="var(--text-main)" />`);
+        parts.push(`<line x1="${padL}" y1="${padT + plotH}" x2="${padL}" y2="${padT - 10}" stroke="var(--text-main)" stroke-width="2" />`);
+        parts.push(`<polygon points="${padL},${padT - 14} ${padL - 4},${padT - 6} ${padL + 4},${padT - 6}" fill="var(--text-main)" />`);
+        parts.push(`<text x="${padL - 10}" y="${padT + plotH + 18}" text-anchor="end" font-size="12" font-weight="700" fill="var(--text-main)">O</text>`);
+        parts.push(`<text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)">Vận tốc v (km/h)</text>`);
+        parts.push(`<text x="18" y="${padT + plotH / 2}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)" transform="rotate(-90 18 ${padT + plotH / 2})">Thời gian t (giờ)</text>`);
+
+        // Đường cong hypebol t = a / v
+        const vStart = Math.max(12, a / yMax);
+        const curvePts = [];
+        for (let vi = vStart; vi <= 98; vi += 1.5) {
+          const ti = a / vi;
+          if (ti <= yMax) {
+            curvePts.push(`${sx(vi).toFixed(1)},${sy(ti).toFixed(1)}`);
+          }
+        }
+        parts.push(`<polyline points="${curvePts.join(" ")}" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />`);
+
+        // Hình chữ nhật có diện tích = v * t = a không đổi
+        const px = sx(cv), py = sy(ct);
+        if (!hide) {
+          parts.push(`<rect x="${sx(0)}" y="${py}" width="${px - sx(0)}" height="${sy(0) - py}" fill="#d97706" opacity="0.14" stroke="#d97706" stroke-width="1.4" stroke-dasharray="5,4" />`);
+          const areaLabelX = sx(cv / 2);
+          const areaLabelY = sy(ct / 2) + 4;
+          if (cv >= 20 && ct >= 2.2) {
+            parts.push(`<text x="${areaLabelX}" y="${areaLabelY}" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">S = ${a} km</text>`);
+          }
+
+          // Các điểm tham khảo từ bảng
+          INVERSE_TABLE_SPEEDS[a].forEach((vi) => {
+            if (vi === cv) return;
+            const ti = a / vi;
+            if (ti <= yMax) {
+              parts.push(`<circle cx="${sx(vi)}" cy="${sy(ti)}" r="4.2" fill="var(--bg-surface)" stroke="#d97706" stroke-width="2" />`);
+            }
+          });
+
+          parts.push(`<circle cx="${px}" cy="${py}" r="6.5" fill="#d97706" stroke="var(--bg-surface)" stroke-width="2" />`);
+          const anchor = cv >= 70 ? "end" : "start";
+          const lx = cv >= 70 ? px - 10 : px + 10;
+          const ly = ct >= 15 ? py + 24 : py - 12;
+          const boxX = anchor === "end" ? lx - 108 : lx - 4;
+          parts.push(`<rect x="${boxX}" y="${ly - 14}" width="112" height="20" rx="5" fill="var(--bg-surface)" stroke="#d97706" stroke-width="1" opacity="0.95" />`);
+          parts.push(`<text x="${boxX + 56}" y="${ly}" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text-main)">(${cv}; ${tInfo.plain})</text>`);
+        } else {
+          parts.push(`<line x1="${px}" y1="${sy(0)}" x2="${px}" y2="${padT}" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,4" opacity="0.65" />`);
+          parts.push(`<text x="${px}" y="${padT + 22}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-main)">v = ${cv} → t = ?</text>`);
+        }
+
+        // Chú thích công thức
+        parts.push(`<rect x="${padL + plotW - 152}" y="${padT + 10}" width="140" height="28" rx="6" fill="var(--bg-surface)" stroke="var(--border-color)" opacity="0.95" />`);
+        parts.push(`<text x="${padL + plotW - 82}" y="${padT + 29}" text-anchor="middle" font-size="13" font-weight="700" fill="#d97706">t = ${a} / v</text>`);
+
+        el.graphSvg.innerHTML = parts.join("");
+        el.graphCaption.innerHTML = hide
+          ? `Đang ẩn thời gian <strong>t</strong> khi <strong>v = ${cv} km/h</strong>. Gợi ý: hãy lấy quãng đường <strong>${a} km</strong> chia cho vận tốc.`
+          : `Phần tô màu hình chữ nhật có diện tích <strong>S = v · t = ${a}</strong> luôn không đổi! Tăng vận tốc <strong>v</strong> thì thời gian <strong>t</strong> giảm theo nhánh đường cong.`;
+      }
+
+      function renderInverseVisual() {
+        const a = DISTANCES[state.distIdx];
+        const v = state.v;
+        const tInfo = formatTimeExact(a, v);
+        const t = tInfo.exact;
+        const hide = state.hideResult;
+
+        const barX = 28, barY = 48, barW = 504, barH = 32;
+        const parts = [];
+        parts.push(`<text x="${barX}" y="25" font-size="12.5" font-weight="700" fill="var(--text-main)">Quãng đường cố định: ${a} km (mỗi đoạn biểu diễn 1 giờ đi được ${v} km)</text>`);
+        parts.push(`<rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="8" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.5" />`);
+
+        if (!hide) {
+          const fullHours = Math.floor(t + 1e-9);
+          const frac = t - fullHours;
+          const unitW = barW / t;
+
+          for (let i = 0; i < fullHours; i++) {
+            const sx = barX + i * unitW;
+            parts.push(`<rect x="${sx + 1}" y="${barY + 2}" width="${Math.max(0, unitW - 2)}" height="${barH - 4}" rx="5" fill="#d97706" opacity="${0.72 + (i % 2) * 0.16}" />`);
+            if (unitW >= 36) {
+              parts.push(`<text x="${sx + unitW / 2}" y="${barY + 21}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${v} km</text>`);
+            }
+          }
+          if (frac > 0.04) {
+            const sx = barX + fullHours * unitW;
+            const fw = frac * unitW;
+            parts.push(`<rect x="${sx + 1}" y="${barY + 2}" width="${Math.max(2, fw - 2)}" height="${barH - 4}" rx="5" fill="#f59e0b" opacity="0.82" />`);
+          }
+          parts.push(`<text x="${barX}" y="99" font-size="12" fill="var(--text-muted)">0 km</text>`);
+          parts.push(`<text x="${barX + barW / 2}" y="99" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">Cần ${tInfo.text} giờ để đi hết ${a} km</text>`);
+          parts.push(`<text x="${barX + barW}" y="99" text-anchor="end" font-size="12" fill="var(--text-muted)">${a} km</text>`);
+        } else {
+          parts.push(`<text x="${barX + barW / 2}" y="${barY + 21}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-muted)">Cần bao nhiêu đoạn ${v} km để đầy ${a} km? (t = ?)</text>`);
+          parts.push(`<text x="${barX}" y="99" font-size="12" fill="var(--text-muted)">0 km</text>`);
+          parts.push(`<text x="${barX + barW}" y="99" text-anchor="end" font-size="12" fill="var(--text-muted)">${a} km</text>`);
+        }
+
+        el.visualSvg.innerHTML = parts.join("");
+        el.visualCaption.innerHTML = hide
+          ? `Thử ước lượng xem cần bao nhiêu đoạn <strong>${v} km</strong> để lấp đầy quãng đường <strong>${a} km</strong>.`
+          : `Khi <strong>v</strong> càng lớn, mỗi đoạn giờ đi được càng dài nên số đoạn giờ cần dùng (<strong>t</strong>) càng ít.`;
+      }
+
+      function renderTable() {
+        const hide = state.hideResult;
+        if (state.mode === "direct") {
+          const k = state.k;
+          const xs = [...DIRECT_TABLE_XS];
+          if (!xs.includes(state.x)) {
+            xs.push(state.x);
+            xs.sort((m, n) => m - n);
+          }
+
+          el.tableHeading.textContent = "📊 Bảng giá trị tương ứng — Số lượng vở (x) và Số tiền (y)";
+          let html = `<thead><tr><th class="row-head">Số lượng vở <span class="math-inline">x</span> (quyển)</th>`;
+          xs.forEach((xi) => {
+            html += `<th class="${xi === state.x ? "active-col" : ""}">${xi}</th>`;
+          });
+          html += `</tr></thead><tbody>`;
+
+          html += `<tr><th class="row-head">Số tiền <span class="math-inline">y</span> (nghìn đồng)</th>`;
+          xs.forEach((xi) => {
+            const isAct = xi === state.x;
+            const val = hide && isAct ? `<span class="hidden-pill">?</span>` : `${k * xi}`;
+            html += `<td class="${isAct ? "active-col" : ""}">${val}</td>`;
+          });
+          html += `</tr>`;
+
+          html += `<tr><th class="row-head">Tỉ số <span class="math-inline">y / x</span></th>`;
+          xs.forEach((xi) => {
+            const isAct = xi === state.x;
+            const val = hide && isAct ? `<span class="hidden-pill">?</span>` : `${k}`;
+            html += `<td class="${isAct ? "active-col" : ""}">${val}</td>`;
+          });
+          html += `</tr></tbody>`;
+          el.valTable.innerHTML = html;
+        } else {
+          const a = DISTANCES[state.distIdx];
+          const vs = [...INVERSE_TABLE_SPEEDS[a]];
+          if (!vs.includes(state.v)) {
+            vs.push(state.v);
+            vs.sort((m, n) => m - n);
+          }
+
+          el.tableHeading.textContent = `📊 Bảng giá trị tương ứng — Vận tốc (v) và Thời gian (t) trên quãng đường ${a} km`;
+          let html = `<thead><tr><th class="row-head">Vận tốc <span class="math-inline">v</span> (km/h)</th>`;
+          vs.forEach((vi) => {
+            html += `<th class="${vi === state.v ? "active-col" : ""}">${vi}</th>`;
+          });
+          html += `</tr></thead><tbody>`;
+
+          html += `<tr><th class="row-head">Thời gian <span class="math-inline">t</span> (giờ)</th>`;
+          vs.forEach((vi) => {
+            const isAct = vi === state.v;
+            const tInfo = formatTimeExact(a, vi);
+            const val = hide && isAct ? `<span class="hidden-pill">?</span>` : `${tInfo.text}`;
+            html += `<td class="${isAct ? "active-col" : ""}">${val}</td>`;
+          });
+          html += `</tr>`;
+
+          html += `<tr><th class="row-head">Tích <span class="math-inline">v · t</span> (km)</th>`;
+          vs.forEach((vi) => {
+            const isAct = vi === state.v;
+            const val = hide && isAct ? `<span class="hidden-pill">?</span>` : `${a}`;
+            html += `<td class="${isAct ? "active-col" : ""}">${val}</td>`;
+          });
+          html += `</tr></tbody>`;
+          el.valTable.innerHTML = html;
+        }
+      }
+
+      function renderSimulation() {
+        const isInv = state.mode === "inverse";
+        el.root.classList.toggle("is-inverse", isInv);
+
+        el.tabDirect.classList.toggle("active", !isInv);
+        el.tabDirect.setAttribute("aria-selected", String(!isInv));
+        el.tabInverse.classList.toggle("active-inv", isInv);
+        el.tabInverse.setAttribute("aria-selected", String(isInv));
+
+        el.controlsDirect.style.display = isInv ? "none" : "block";
+        el.controlsInverse.style.display = isInv ? "block" : "none";
+
+        if (!isInv) {
+          el.simHeading.textContent = "🎛️ Điều chỉnh số liệu — Mua vở";
+          el.sliderK.value = state.k;
+          el.sliderX.value = state.x;
+          el.outK.textContent = `${state.k} nghìn đồng`;
+          el.outX.textContent = `${state.x} quyển`;
+
+          const total = state.k * state.x;
+          el.kpi1Label.innerHTML = `Số tiền phải trả (<span class="math-inline">y</span>)`;
+          el.kpi1Val.innerHTML = state.hideResult ? `<span class="hidden-pill">? nghìn</span>` : `${total} nghìn`;
+          el.kpi2Label.innerHTML = `Tỉ số không đổi (<span class="math-inline">y / x</span>)`;
+          el.kpi2Val.innerHTML = state.hideResult ? `<span class="hidden-pill">?</span>` : `${state.k}`;
+
+          el.formulaBox.innerHTML = state.hideResult
+            ? `Công thức: <span class="math-inline">y = k · x = ${state.k} · ${state.x} = ?</span><br/>Nhận xét: số tiền <strong>tỉ lệ thuận</strong> với số quyển vở.`
+            : `Công thức: <span class="math-inline">y = ${state.k} · x</span> → với <span class="math-inline">x = ${state.x}</span> thì <span class="math-inline">y = ${state.k} · ${state.x} = <strong>${total}</strong></span> (nghìn đồng).`;
+
+          renderDirectGraph();
+          renderDirectVisual();
+        } else {
+          const a = DISTANCES[state.distIdx];
+          const tInfo = formatTimeExact(a, state.v);
+
+          el.simHeading.textContent = "🎛️ Điều chỉnh số liệu — Vận tốc & Thời gian";
+          el.sliderA.value = state.distIdx;
+          el.sliderV.value = state.v;
+          el.outA.textContent = `${a} km`;
+          el.outV.textContent = `${state.v} km/h`;
+
+          Array.from(el.distancePresets.querySelectorAll(".chip-btn")).forEach((btn) => {
+            btn.classList.toggle("active", Number(btn.dataset.distIdx) === state.distIdx);
+          });
+
+          el.kpi1Label.innerHTML = `Thời gian di chuyển (<span class="math-inline">t</span>)`;
+          el.kpi1Val.innerHTML = state.hideResult ? `<span class="hidden-pill">? giờ</span>` : `${tInfo.text} giờ`;
+          el.kpi2Label.innerHTML = `Tích không đổi (<span class="math-inline">v · t</span>)`;
+          el.kpi2Val.innerHTML = state.hideResult ? `<span class="hidden-pill">? km</span>` : `${a} km`;
+
+          el.formulaBox.innerHTML = state.hideResult
+            ? `Công thức: <span class="math-inline">t = a / v = ${a} / ${state.v} = ?</span><br/>Nhận xét: thời gian <strong>tỉ lệ nghịch</strong> với vận tốc.`
+            : `Công thức: <span class="math-inline">t = ${a} / v</span> → với <span class="math-inline">v = ${state.v}</span> thì <span class="math-inline">t = ${a} / ${state.v} ${tInfo.isExact ? "=" : "≈"} <strong>${tInfo.plain}</strong></span> (giờ).`;
+
+          renderInverseGraph();
+          renderInverseVisual();
+        }
+
+        renderTable();
+      }
+
+      function renderProblem() {
+        const p = PROBLEMS[state.problemIdx];
+        const isInv = p.type === "inverse";
+        el.problemBadge.textContent = isInv ? "Tỉ lệ nghịch" : "Tỉ lệ thuận";
+        el.problemBadge.classList.toggle("inv", isInv);
+        el.problemText.textContent = p.text;
+        el.answerUnit.textContent = p.unit;
+        el.answerInput.value = "";
+        el.answerInput.placeholder = isInv ? (p.ask === "t" ? "Ví dụ: 2" : "Ví dụ: 45") : "Ví dụ: 56";
+        el.feedbackBox.className = "feedback";
+        el.feedbackBox.innerHTML = "";
+      }
+
+      function parseUserNumber(raw) {
+        const cleaned = raw.trim().replace(/\s+/g, "").replace(",", ".");
+        if (!cleaned) return NaN;
+        return Number(cleaned);
+      }
+
+      function checkAnswer() {
+        const p = PROBLEMS[state.problemIdx];
+        const userVal = parseUserNumber(el.answerInput.value);
+        if (Number.isNaN(userVal)) {
+          el.feedbackBox.className = "feedback show err";
+          el.feedbackBox.innerHTML = "⚠️ Em hãy nhập một số vào ô đáp số trước khi bấm kiểm tra.";
+          return;
+        }
+
+        let expected = 0;
+        let explanation = "";
+        if (p.type === "direct") {
+          if (p.ask === "y") {
+            expected = p.y2;
+            explanation = `Số tiền <span class="math-inline">y</span> tỉ lệ thuận với số vở <span class="math-inline">x</span>.<br/>` +
+              `• Hệ số tỉ lệ (đơn giá): <span class="math-inline">k = ${p.y1} / ${p.x1} = ${p.k}</span> (nghìn đồng/quyển).<br/>` +
+              `• Mua ${p.x2} quyển hết: <span class="math-inline">y = ${p.k} · ${p.x2} = <strong>${p.y2}</strong></span> nghìn đồng.`;
+          } else {
+            expected = p.x2;
+            explanation = `Số tiền <span class="math-inline">y</span> tỉ lệ thuận với số vở <span class="math-inline">x</span>.<br/>` +
+              `• Hệ số tỉ lệ (đơn giá): <span class="math-inline">k = ${p.y1} / ${p.x1} = ${p.k}</span> (nghìn đồng/quyển).<br/>` +
+              `• Với ${p.y2} nghìn đồng mua được: <span class="math-inline">x = ${p.y2} / ${p.k} = <strong>${p.x2}</strong></span> quyển vở.`;
+          }
+        } else {
+          if (p.ask === "t") {
+            expected = p.t2;
+            explanation = `Trên cùng quãng đường, thời gian <span class="math-inline">t</span> tỉ lệ nghịch với vận tốc <span class="math-inline">v</span>.<br/>` +
+              `• Hệ số tỉ lệ (quãng đường): <span class="math-inline">a = ${p.v1} · ${fmtNum(p.t1)} = ${p.a}</span> (km).<br/>` +
+              `• Với vận tốc ${p.v2} km/h thì thời gian là: <span class="math-inline">t = ${p.a} / ${p.v2} = <strong>${fmtNum(p.t2)}</strong></span> giờ.`;
+          } else {
+            expected = p.v2;
+            explanation = `Trên cùng quãng đường, vận tốc <span class="math-inline">v</span> tỉ lệ nghịch với thời gian <span class="math-inline">t</span>.<br/>` +
+              `• Hệ số tỉ lệ (quãng đường): <span class="math-inline">a = ${p.v1} · ${fmtNum(p.t1)} = ${p.a}</span> (km).<br/>` +
+              `• Muốn đi hết trong ${fmtNum(p.t2)} giờ cần vận tốc: <span class="math-inline">v = ${p.a} / ${fmtNum(p.t2)} = <strong>${p.v2}</strong></span> km/h.`;
+          }
+        }
+
+        const isCorrect = Math.abs(userVal - expected) < 1e-6;
+        if (isCorrect) {
+          el.feedbackBox.className = "feedback show ok";
+          el.feedbackBox.innerHTML = `<strong>✅ Chính xác! Đáp số là ${fmtNum(expected)} ${p.unit}.</strong><br/>${explanation}`;
+        } else {
+          el.feedbackBox.className = "feedback show err";
+          el.feedbackBox.innerHTML = `<strong>❌ Chưa đúng.</strong> Em đã nhập <strong>${fmtNum(userVal)} ${p.unit}</strong>.<br/>Gợi ý cách giải chuẩn:<br/>${explanation}`;
+        }
+      }
+
+      function syncProblemToSim() {
+        const p = PROBLEMS[state.problemIdx];
+        if (p.type === "direct") {
+          state.mode = "direct";
+          state.k = p.k;
+          state.x = p.x2;
+        } else {
+          state.mode = "inverse";
+          state.distIdx = DISTANCES.indexOf(p.a);
+          if (state.distIdx < 0) state.distIdx = 1;
+          state.v = p.v2;
+        }
+        renderSimulation();
+        el.graphSvg.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function randomizeSim() {
+        if (state.mode === "direct") {
+          let nk = state.k;
+          while (nk === state.k) nk = 4 + Math.floor(Math.random() * 12);
+          let nx = state.x;
+          while (nx === state.x) nx = 1 + Math.floor(Math.random() * 10);
+          state.k = nk;
+          state.x = nx;
+        } else {
+          const nd = Math.floor(Math.random() * DISTANCES.length);
+          const cleanSpeeds = INVERSE_TABLE_SPEEDS[DISTANCES[nd]];
+          const nv = cleanSpeeds[Math.floor(Math.random() * cleanSpeeds.length)];
+          state.distIdx = nd;
+          state.v = nv;
+        }
+        renderSimulation();
+      }
+
+      // Gắn sự kiện
+      el.tabDirect.addEventListener("click", () => {
+        state.mode = "direct";
+        renderSimulation();
+      });
+      el.tabInverse.addEventListener("click", () => {
+        state.mode = "inverse";
+        renderSimulation();
+      });
+      el.sliderK.addEventListener("input", (e) => {
+        state.k = Number(e.target.value);
+        renderSimulation();
+      });
+      el.sliderX.addEventListener("input", (e) => {
+        state.x = Number(e.target.value);
+        renderSimulation();
+      });
+      el.sliderA.addEventListener("input", (e) => {
+        state.distIdx = Number(e.target.value);
+        renderSimulation();
+      });
+      el.sliderV.addEventListener("input", (e) => {
+        state.v = Number(e.target.value);
+        renderSimulation();
+      });
+      el.distancePresets.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        state.distIdx = Number(btn.dataset.distIdx);
+        renderSimulation();
+      });
+      el.chkHide.addEventListener("change", (e) => {
+        state.hideResult = e.target.checked;
+        renderSimulation();
+      });
+      el.btnRandomSim.addEventListener("click", randomizeSim);
+      el.btnCheck.addEventListener("click", checkAnswer);
+      el.answerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+      el.btnNewProblem.addEventListener("click", () => {
+        let next = state.problemIdx;
+        while (next === state.problemIdx) {
+          next = Math.floor(Math.random() * PROBLEMS.length);
+        }
+        state.problemIdx = next;
+        renderProblem();
+      });
+      el.btnSyncProblem.addEventListener("click", syncProblemToSim);
+
+      // Khởi tạo giao diện ban đầu
+      renderSimulation();
+      renderProblem();
+
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Mô phỏng đại lượng tỉ lệ thuận và tỉ lệ nghịch", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+          "Tầng 1 — Xác định loại quan hệ: Mua nhiều vở hơn thì số tiền tăng tương ứng (tỉ lệ thuận). Đi cùng một quãng đường với vận tốc nhanh hơn thì thời gian giảm xuống (tỉ lệ nghịch).",
+          "Tầng 2 — Tìm hệ số tỉ lệ không đổi: Với bài toán mua vở, tìm đơn giá k = y₁ / x₁. Với bài toán vận tốc – thời gian, tìm quãng đường cố định a = v₁ · t₁.",
+          "Tầng 3 — Tính đại lượng còn lại: Với tỉ lệ thuận dùng y = k · x (hoặc x = y / k). Với tỉ lệ nghịch dùng t = a / v (hoặc v = a / t). Em có thể bấm 'Đưa lên mô phỏng' để kiểm chứng trên đồ thị!"
+        ]);
+      });
+    })();
+  </script>
+</body>
+</html>

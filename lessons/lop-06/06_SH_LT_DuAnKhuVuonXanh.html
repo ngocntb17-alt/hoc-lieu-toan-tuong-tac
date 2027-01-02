@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân số &amp; Dự án Khu vườn xanh lớp 6A | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Toán 6: 1 đề gốc chung Khu vườn xanh chia 8 tab (Đề gốc + 7 ý tự luận liên kết) về phân số, sơ đồ SVG động, gợi ý 3 tầng và tự kiểm tra." />
+  <meta name="hltt-level" content="Cơ bản - Vận dụng" />
+  <style>
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --rau: #15803d;
+      --rau-bg: #dcfce7;
+      --hoa: #be123c;
+      --hoa-bg: #ffe4e6;
+      --thuoc: #0f766e;
+      --thuoc-bg: #ccfbf1;
+      --loi: #b45309;
+      --loi-bg: #fef3c7;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --border-color: #cbd5e1;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(15, 23, 42, 0.08);
+      --font-size-base: 15.5px;
+    }
+
+    html[data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1b2742;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-hover: #93c5fd;
+      --primary-soft: #1e3a5f;
+      --rau: #4ade80;
+      --rau-bg: #052e16;
+      --hoa: #fb7185;
+      --hoa-bg: #4c0519;
+      --thuoc: #2dd4bf;
+      --thuoc-bg: #134e4a;
+      --loi: #fbbf24;
+      --loi-bg: #451a03;
+      --ok: #4ade80;
+      --ok-bg: #052e16;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --bad: #f87171;
+      --bad-bg: #450a0a;
+      --border-color: #334155;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+    }
+
+    html.projector {
+      --bg-body: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #000000;
+      --text-muted: #1e293b;
+      --primary: #0038a8;
+      --primary-hover: #00236b;
+      --primary-soft: #dbeafe;
+      --rau: #0f5132;
+      --rau-bg: #d1e7dd;
+      --hoa: #842029;
+      --hoa-bg: #f8d7da;
+      --thuoc: #055160;
+      --thuoc-bg: #cff4fc;
+      --loi: #664d03;
+      --loi-bg: #fff3cd;
+      --border-color: #000000;
+      --shadow: none;
+      --font-size-base: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--font-size-base);
+      line-height: 1.55;
+      background: var(--bg-body);
+      color: var(--text-main);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-color);
+      padding: 10px 14px;
+    }
+
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group, .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.86em;
+    }
+
+    .btn-home:hover { border-color: var(--primary); color: var(--primary); }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82em;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+
+    .hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero h1 { margin: 0 0 4px; font-size: 1.4em; line-height: 1.25; }
+    .hero p { margin: 0; color: var(--text-muted); font-size: 0.93em; }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+    .tag.nb { background: var(--rau-bg); color: var(--rau); border-color: var(--rau); }
+    .tag.th { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .tag.vd { background: var(--loi-bg); color: var(--loi); border-color: var(--loi); }
+    .tag.vdc { background: var(--hoa-bg); color: var(--hoa); border-color: var(--hoa); }
+
+    .progress-bar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .prog-track {
+      flex: 1 1 200px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s;
+    }
+
+    .tabs-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 0.85em;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.done:not(.active) { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    html.projector .card { border-width: 2px; }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 1.08em;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 0.86em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 0.82em; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .svg-box {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .svg-box svg { display: block; width: 100%; height: auto; }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 10px;
+      font-size: 0.84em;
+      font-weight: 700;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      vertical-align: -2px;
+      margin-right: 4px;
+    }
+
+    .root-summary {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border-left: 5px solid var(--primary);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.94em;
+      margin-bottom: 12px;
+    }
+
+    .mini-root {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+      font-size: 0.86em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      line-height: 1.05;
+      font-size: 0.96em;
+      font-weight: 700;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; }
+    .frac .den { padding: 1px 3px 0; }
+
+    .question-stem {
+      font-size: 1.02em;
+      font-weight: 700;
+      margin: 0 0 12px;
+      line-height: 1.6;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .answer-input, .answer-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .answer-input:focus, .answer-select:focus { outline: none; border-color: var(--primary); }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92em;
+      display: none;
+    }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad); }
+
+    .hint-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .hint-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--text-main);
+      border-left: 4px solid var(--warn);
+      font-size: 0.9em;
+    }
+
+    .sol-wrap {
+      margin-top: 12px;
+      border: 1px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg-subtle);
+    }
+
+    .sol-locked { text-align: center; color: var(--text-muted); font-weight: 600; padding: 8px 4px; font-size: 0.92em; }
+    .sol-content { display: none; line-height: 1.75; font-size: 0.94em; }
+    .sol-content.open { display: block; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .formula-details {
+      margin-top: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      font-size: 0.88em;
+    }
+    .formula-details summary { font-weight: 800; cursor: pointer; color: var(--primary); }
+
+    .blur-val { filter: blur(6px); user-select: none; }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      font-family: ui-monospace, monospace;
+      font-size: 0.85em;
+    }
+
+    .note-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.85em;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .hero { padding: 14px; }
+      .hero h1 { font-size: 1.2em; }
+      .card { padding: 12px; }
+      .tab-btn { font-size: 0.8em; padding: 6px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="btn-home" href="../../index.html" title="Quay về trang chủ Học liệu Toán Tương tác">← Trang chủ</a>
+        <span class="brand-badge">🎓 Cô Ngọc Toán trường Nguyễn Du</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btn-theme" class="btn btn-sm" type="button">🌙 Nền tối</button>
+        <button id="btn-projector" class="btn btn-sm" type="button">📽️ Máy chiếu (<span class="kbd">P</span>)</button>
+        <button id="btn-lock-sol" class="btn btn-sm" type="button">🔒 Khóa GV (<span class="kbd">G</span>)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Phân số &amp; Hai bài toán về phân số — Dự án Khu vườn xanh lớp 6A</h1>
+        <p>Mô hình <strong>1 Đề gốc chung + 7 Ý tự luận liên kết</strong> tăng nhẹ mức độ từ Nhận biết đến Vận dụng thực tế, giúp học sinh tự học trọn vẹn bài Phân số (SGK Toán 6 GDPT 2018).</p>
+      </div>
+      <div class="tags">
+        <span class="tag">Toán 6 • Số học</span>
+        <span class="tag">8 Tab liên kết</span>
+        <span class="tag">Cơ bản - Vận dụng</span>
+      </div>
+    </section>
+
+    <section class="progress-bar-card">
+      <div style="font-weight:800;font-size:0.9em;">
+        Tiến độ tự học: <span id="prog-text" style="color:var(--ok);">0/7 ý đúng</span>
+      </div>
+      <div class="prog-track"><div id="prog-fill" class="prog-fill"></div></div>
+      <div class="btn-row" style="margin:0;">
+        <button id="btn-v0" class="btn btn-sm active" type="button">Đề gốc (180 m²)</button>
+        <button id="btn-v1" class="btn btn-sm" type="button">Đổi số 1 (240 m²)</button>
+        <button id="btn-v2" class="btn btn-sm" type="button">Đổi số 2 (150 m²)</button>
+      </div>
+    </section>
+
+    <!-- THANH 8 TAB: TAB 1 ĐỀ GỐC + TAB 2..8 LÀ 7 Ý HỎI LIÊN KẾT -->
+    <nav id="tabs-strip" class="tabs-strip" aria-label="Chuyển đổi giữa Đề gốc và 7 ý hỏi"></nav>
+
+    <div class="main-grid">
+      <!-- CỘT TRÁI: NỘI DUNG TAB ĐANG CHỌN -->
+      <section class="card">
+        <div class="card-title">
+          <span id="panel-title">📋 Tab 1: Đề gốc chung</span>
+          <span id="panel-level" class="tag">Bối cảnh chung</span>
+        </div>
+
+        <div id="tab-root-view"></div>
+        <div id="tab-question-view" style="display:none;">
+          <div id="mini-root" class="mini-root"></div>
+          <p id="q-stem" class="question-stem"></p>
+          <div id="q-inputs" class="inputs-grid"></div>
+          <div class="btn-row">
+            <button id="btn-check" class="btn btn-primary" type="button">✔ Kiểm tra đáp số</button>
+            <button id="btn-hint" class="btn" type="button">💡 Xem gợi ý (0/3)</button>
+          </div>
+          <div id="q-feedback" class="feedback"></div>
+          <div id="q-hints" class="hint-box"></div>
+
+          <div class="sol-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+              <strong>📘 Lời giải tự luận từng bước</strong>
+              <button id="btn-toggle-sol" class="btn btn-sm" type="button">🔓 Mở lời giải (<span class="kbd">G</span>)</button>
+            </div>
+            <div id="sol-locked" class="sol-locked">🔒 Lời giải đang khóa để chống học vẹt. Hãy thử bấm <strong>Kiểm tra đáp số</strong> hoặc nhấn phím <span class="kbd">G</span> (chế độ GV).</div>
+            <div id="sol-content" class="sol-content"></div>
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button id="btn-prev" class="btn btn-sm" type="button">← Tab trước</button>
+          <span id="tab-counter" style="font-size:0.84em;font-weight:700;color:var(--text-muted);">Tab 1 / 8</span>
+          <button id="btn-next" class="btn btn-primary btn-sm" type="button">Bắt đầu Ý 1 →</button>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: SƠ ĐỒ MẢNH VƯỜN SVG ĐỘNG ĐỒNG BỘ THEO TỪNG TAB -->
+      <section class="card">
+        <div class="card-title">
+          <span>🌱 Sơ đồ Khu vườn xanh (SVG đồng bộ)</span>
+          <label style="font-size:0.82em;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input id="chk-hide-svg" type="checkbox" /> Ẩn số đo để tự tính
+          </label>
+        </div>
+
+        <div class="svg-box">
+          <svg id="garden-svg" viewBox="0 0 560 350" role="img" aria-label="Sơ đồ phân chia diện tích khu vườn lớp 6A"></svg>
+        </div>
+
+        <div class="legend-row">
+          <span><span class="swatch" style="background:var(--rau);"></span>Rau sạch</span>
+          <span><span class="swatch" style="background:var(--hoa);"></span>Vườn hoa</span>
+          <span><span class="swatch" style="background:var(--thuoc);"></span>Cây thuốc nam</span>
+          <span><span class="swatch" style="background:var(--loi);"></span>Lối đi</span>
+        </div>
+
+        <div id="svg-caption" style="margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-color);font-size:0.87em;"></div>
+
+        <details class="formula-details">
+          <summary>📖 Sổ tay công thức nhanh (SGK Toán 6 GDPT 2018)</summary>
+          <div style="margin-top:8px;line-height:1.7;">
+            • <strong>Rút gọn phân số:</strong> chia cả tử và mẫu cho ước chung lớn nhất (ƯCLN) để được phân số tối giản.<br/>
+            • <strong>So sánh hai phân số:</strong> quy đồng về mẫu chung dương nhỏ nhất (BCNN) rồi so sánh tử số.<br/>
+            • <strong>Bài toán 1 (Tìm giá trị phân số của một số cho trước):</strong> muốn tìm <span class="frac"><span class="num">m</span><span class="den">n</span></span> của số <em>a</em>, ta tính <code>a · (m/n)</code>.<br/>
+            • <strong>Bài toán 2 (Tìm một số biết giá trị phân số của nó):</strong> biết <span class="frac"><span class="num">m</span><span class="den">n</span></span> của số cần tìm bằng <em>b</em>, ta tính <code>b : (m/n) = b · (n/m)</code>.
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <p class="note-footer">Học liệu Toán Tương tác • Thương hiệu <strong>Cô Ngọc Toán trường Nguyễn Du</strong> • Phím tắt: <span class="kbd">P</span> Máy chiếu, <span class="kbd">G</span> Mở/Khóa lời giải GV.</p>
+  </main>
+
+  <script>
+    (function () {
+      const VARIANTS = [{"label": "Đề gốc (180 m²)", "S": 180, "rauRawN": 15, "rauRawD": 45, "fRauN": 1, "fRauD": 3, "fAfterN": 2, "fAfterD": 3, "hoaRemN": 3, "hoaRemD": 5, "fHoaN": 2, "fHoaD": 5, "lcmRH": 15, "rauEqN": 5, "hoaEqN": 6, "cmpSym": "<", "moreCrop": "hoa", "fLastN": 4, "fLastD": 15, "aRau": 60, "aHoa": 72, "aLast": 48, "aThuoc": 36, "aLoi": 12, "fLoiN": 1, "fLoiD": 15, "tgtN": 3, "tgtD": 20, "SNew": 240, "SAdd": 60, "pRau": 25000, "pHoa": 40000, "cRau": 1500000, "cHoa": 2880000, "cTot": 4380000}, {"label": "Đổi số 1 (240 m²)", "S": 240, "rauRawN": 18, "rauRawD": 72, "fRauN": 1, "fRauD": 4, "fAfterN": 3, "fAfterD": 4, "hoaRemN": 2, "hoaRemD": 3, "fHoaN": 1, "fHoaD": 2, "lcmRH": 4, "rauEqN": 1, "hoaEqN": 2, "cmpSym": "<", "moreCrop": "hoa", "fLastN": 1, "fLastD": 4, "aRau": 60, "aHoa": 120, "aLast": 60, "aThuoc": 45, "aLoi": 15, "fLoiN": 1, "fLoiD": 16, "tgtN": 3, "tgtD": 20, "SNew": 300, "SAdd": 60, "pRau": 20000, "pHoa": 35000, "cRau": 1200000, "cHoa": 4200000, "cTot": 5400000}, {"label": "Đổi số 2 (150 m²)", "S": 150, "rauRawN": 16, "rauRawD": 40, "fRauN": 2, "fRauD": 5, "fAfterN": 3, "fAfterD": 5, "hoaRemN": 1, "hoaRemD": 2, "fHoaN": 3, "fHoaD": 10, "lcmRH": 10, "rauEqN": 4, "hoaEqN": 3, "cmpSym": ">", "moreCrop": "rau", "fLastN": 3, "fLastD": 10, "aRau": 60, "aHoa": 45, "aLast": 45, "aThuoc": 30, "aLoi": 15, "fLoiN": 1, "fLoiD": 10, "tgtN": 3, "tgtD": 20, "SNew": 200, "SAdd": 50, "pRau": 30000, "pHoa": 45000, "cRau": 1800000, "cHoa": 2025000, "cTot": 3825000}];
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      let vIdx = 0;
+      let activeTab = 0; // 0 = Tab 1 (Đề gốc), 1..7 = Tab 2..8 (Ý 1..7)
+      let hideSvgNums = false;
+      let teacherMode = false;
+
+      // Lưu trạng thái từng ý theo từng biến thể
+      let doneMap = {};
+      let unlockedMap = {};
+      let hintStepMap = {};
+      let savedInputs = {};
+
+      const fracHtml = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+      const fmtMoney = (v) => Number(v).toLocaleString("vi-VN");
+      const keyOf = (t) => `${vIdx}_${t}`;
+
+      function parseFracOrNum(raw) {
+        let s = String(raw || "").trim().replace(/−/g, "-").replace(/\./g, "").replace(/,/g, ".").replace(/\s+/g, "");
+        // Giữ dấu chấm thập phân nếu có dạng như 1.5 chứ không phải 1.500.000
+        const orig = String(raw || "").trim().replace(/−/g, "-").replace(/\s+/g, "");
+        if (/^\d+\.\d{1,2}$/.test(orig)) s = orig;
+        else if (/^\d+,\d+$/.test(orig)) s = orig.replace(",", ".");
+        else s = orig.replace(/\./g, "").replace(/,/g, "");
+
+        if (!s) return NaN;
+        if (/^[+-]?\d+\/[+-]?\d+$/.test(s)) {
+          const [a, b] = s.split("/").map(Number);
+          return b === 0 ? NaN : a / b;
+        }
+        if (/^[+-]?\d+(\.\d+)?$/.test(s)) return Number(s);
+        return NaN;
+      }
+
+      function buildTabs(V) {
+        return [
+          {
+            id: 0,
+            short: "📋 Tab 1: Đề gốc",
+            title: "📋 Tab 1: Đề gốc chung — Dự án Khu vườn xanh lớp 6A",
+            level: "Bối cảnh chung",
+            levelCls: "",
+            highlight: "all",
+            caption: `Toàn bộ mảnh vườn hình chữ nhật diện tích <strong>${V.S} m²</strong> được chia làm 4 phần liên kết: Rau sạch, Vườn hoa, Cây thuốc nam và Lối đi.`
+          },
+          {
+            id: 1,
+            short: "Tab 2 • Ý 1",
+            title: "Tab 2 — Ý 1: Rút gọn phân số & Phần còn lại sau trồng rau",
+            level: "Nhận biết",
+            levelCls: "nb",
+            highlight: "rau",
+            caption: `Ý 1 tập trung vào <strong>khu trồng rau sạch</strong> (tô đậm màu xanh lá) chiếm ${V.rauRawN}/${V.rauRawD} = ${V.fRauN}/${V.fRauD} diện tích cả vườn và phần đất còn lại.`,
+            stem: `Diện tích trồng rau sạch chiếm ${fracHtml(V.rauRawN, V.rauRawD)} diện tích cả vườn. Hãy rút gọn phân số này về dạng tối giản và viết phân số chỉ <strong>phần diện tích còn lại</strong> sau khi trồng rau.`,
+            fields: [
+              { id: "f1", label: "Phân số tối giản chỉ diện tích trồng rau (a/b)", placeholder: "Ví dụ: 1/3", check: (raw) => Math.abs(parseFracOrNum(raw) - V.fRauN / V.fRauD) < 1e-4 && raw.includes("/") },
+              { id: "f2", label: "Phân số chỉ phần đất còn lại sau trồng rau (a/b)", placeholder: "Ví dụ: 2/3", check: (raw) => Math.abs(parseFracOrNum(raw) - V.fAfterN / V.fAfterD) < 1e-4 && raw.includes("/") }
+            ],
+            hints: [
+              `Tìm ƯCLN(${V.rauRawN}, ${V.rauRawD}) rồi chia cả tử và mẫu cho ƯCLN đó để rút gọn phân số.`,
+              `ƯCLN(${V.rauRawN}, ${V.rauRawD}) = ${V.rauRawN / V.fRauN}, nên ${V.rauRawN}/${V.rauRawD} = ${V.fRauN}/${V.fRauD}.`,
+              `Cả mảnh vườn là 1 đơn vị, vậy phần còn lại sau khi trồng rau là 1 − ${V.fRauN}/${V.fRauD} = ${V.fAfterN}/${V.fAfterD}.`
+            ],
+            solution:
+              `• Chia cả tử và mẫu của ${fracHtml(V.rauRawN, V.rauRawD)} cho ƯCLN(${V.rauRawN}, ${V.rauRawD}) = ${V.rauRawN / V.fRauN}:<br/>` +
+              `&nbsp;&nbsp;Phân số tối giản chỉ diện tích trồng rau sạch là: <strong>${fracHtml(V.fRauN, V.fRauD)}</strong>.<br/>` +
+              `• Phân số chỉ phần diện tích còn lại sau khi trồng rau là:<br/>` +
+              `&nbsp;&nbsp;1 − ${fracHtml(V.fRauN, V.fRauD)} = <strong>${fracHtml(V.fAfterN, V.fAfterD)}</strong> (diện tích cả vườn).`
+          },
+          {
+            id: 2,
+            short: "Tab 3 • Ý 2",
+            title: "Tab 3 — Ý 2: Tìm phân số diện tích trồng hoa & So sánh",
+            level: "Thông hiểu",
+            levelCls: "th",
+            highlight: "rau_hoa",
+            caption: `Ý 2 lấy ${V.hoaRemN}/${V.hoaRemD} của <em>phần còn lại</em> để tìm tỉ lệ <strong>vườn hoa</strong> so với cả vườn rồi so sánh với khu <strong>rau sạch</strong>.`,
+            stem: `Biết diện tích trồng hoa bằng ${fracHtml(V.hoaRemN, V.hoaRemD)} <strong>phần diện tích còn lại</strong> ở Ý 1. Tìm phân số tối giản chỉ diện tích trồng hoa so với <strong>cả vườn</strong> và cho biết khu nào rộng hơn (Rau sạch hay Vườn hoa)?`,
+            fields: [
+              { id: "f1", label: "Phân số chỉ diện tích trồng hoa so với cả vườn (a/b)", placeholder: "Ví dụ: 2/5", check: (raw) => Math.abs(parseFracOrNum(raw) - V.fHoaN / V.fHoaD) < 1e-4 && raw.includes("/") },
+              { id: "f2", label: "Khu nào có diện tích lớn hơn?", type: "select", options: [["", "-- Chọn đáp án --"], ["hoa", "Vườn hoa lớn hơn Rau sạch"], ["rau", "Rau sạch lớn hơn Vườn hoa"]], check: (raw) => raw === V.moreCrop }
+            ],
+            hints: [
+              `Kế thừa Ý 1: phần còn lại sau khi trồng rau là ${V.fAfterN}/${V.fAfterD} cả vườn. Diện tích hoa bằng ${V.hoaRemN}/${V.hoaRemD} của phần này.`,
+              `Áp dụng phép nhân phân số: (${V.hoaRemN}/${V.hoaRemD}) × (${V.fAfterN}/${V.fAfterD}) = ${V.fHoaN}/${V.fHoaD}.`,
+              `Quy đồng ${V.fRauN}/${V.fRauD} = ${V.rauEqN}/${V.lcmRH} và ${V.fHoaN}/${V.fHoaD} = ${V.hoaEqN}/${V.lcmRH} để so sánh tử số.`
+            ],
+            solution:
+              `• Phân số chỉ diện tích trồng hoa so với cả vườn là:<br/>` +
+              `&nbsp;&nbsp;${fracHtml(V.hoaRemN, V.hoaRemD)} · ${fracHtml(V.fAfterN, V.fAfterD)} = <strong>${fracHtml(V.fHoaN, V.fHoaD)}</strong>.<br/>` +
+              `• Quy đồng mẫu chung dương nhỏ nhất (BCNN = ${V.lcmRH}):<br/>` +
+              `&nbsp;&nbsp;${fracHtml(V.fRauN, V.fRauD)} = ${fracHtml(V.rauEqN, V.lcmRH)} và ${fracHtml(V.fHoaN, V.fHoaD)} = ${fracHtml(V.hoaEqN, V.lcmRH)}.<br/>` +
+              `• Vì ${V.rauEqN} ${V.cmpSym} ${V.hoaEqN} nên ${fracHtml(V.fRauN, V.fRauD)} ${V.cmpSym} ${fracHtml(V.fHoaN, V.fHoaD)} ⇒ <strong>${V.moreCrop === "hoa" ? "Vườn hoa rộng hơn khu Rau sạch" : "Khu Rau sạch rộng hơn Vườn hoa"}</strong>.`
+          },
+          {
+            id: 3,
+            short: "Tab 4 • Ý 3",
+            title: "Tab 4 — Ý 3: Phân số chỉ phần đất còn lại sau cùng",
+            level: "Thông hiểu",
+            levelCls: "th",
+            highlight: "last",
+            caption: `Ý 3 gộp phần đất sau cùng (gồm <strong>Cây thuốc nam + Lối đi</strong>) bằng phép trừ phân số từ tổng diện tích 1 cả vườn.`,
+            stem: `Dựa vào kết quả Ý 1 và Ý 2, tính phân số tối giản chỉ <strong>phần diện tích đất còn lại sau cùng</strong> (dành cho cây thuốc nam và lối đi) so với diện tích cả vườn.`,
+            fields: [
+              { id: "f1", label: "Phân số chỉ phần đất còn lại sau cùng (a/b)", placeholder: "Ví dụ: 4/15", check: (raw) => Math.abs(parseFracOrNum(raw) - V.fLastN / V.fLastD) < 1e-4 && raw.includes("/") }
+            ],
+            hints: [
+              `Lấy 1 trừ đi tổng hai phân số của khu Rau sạch (Ý 1) và Vườn hoa (Ý 2).`,
+              `Tính tổng phần đã trồng rau và hoa: ${V.fRauN}/${V.fRauD} + ${V.fHoaN}/${V.fHoaD} = ${V.rauEqN}/${V.lcmRH} + ${V.hoaEqN}/${V.lcmRH} = ${V.rauEqN + V.hoaEqN}/${V.lcmRH}.`,
+              `Lấy 1 − ${V.rauEqN + V.hoaEqN}/${V.lcmRH} rồi rút gọn về phân số tối giản ${V.fLastN}/${V.fLastD}.`
+            ],
+            solution:
+              `• Tổng phân số chỉ diện tích trồng rau và trồng hoa là:<br/>` +
+              `&nbsp;&nbsp;${fracHtml(V.fRauN, V.fRauD)} + ${fracHtml(V.fHoaN, V.fHoaD)} = ${fracHtml(V.rauEqN, V.lcmRH)} + ${fracHtml(V.hoaEqN, V.lcmRH)} = ${fracHtml(V.rauEqN + V.hoaEqN, V.lcmRH)}.<br/>` +
+              `• Phân số chỉ phần đất còn lại sau cùng là:<br/>` +
+              `&nbsp;&nbsp;1 − ${fracHtml(V.rauEqN + V.hoaEqN, V.lcmRH)} = <strong>${fracHtml(V.fLastN, V.fLastD)}</strong> (diện tích cả vườn).`
+          },
+          {
+            id: 4,
+            short: "Tab 5 • Ý 4",
+            title: "Tab 5 — Ý 4: Tính diện tích thực tế từng khu (Bài toán 1)",
+            level: "Thông hiểu",
+            levelCls: "th",
+            highlight: "all_areas",
+            caption: `Áp dụng <strong>Bài toán 1 về phân số</strong> trên tổng diện tích <strong>${V.S} m²</strong> để tìm số m² cụ thể của Rau sạch, Vườn hoa và Phần còn lại sau cùng.`,
+            stem: `Biết cả mảnh vườn rộng <strong>${V.S} m²</strong>. Áp dụng Bài toán 1 về phân số, tính diện tích trồng rau sạch, diện tích trồng hoa và diện tích phần đất còn lại sau cùng (đơn vị: m²).`,
+            fields: [
+              { id: "f1", label: "Diện tích trồng rau sạch (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.aRau) < 1e-4 },
+              { id: "f2", label: "Diện tích trồng hoa (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.aHoa) < 1e-4 },
+              { id: "f3", label: "Diện tích phần còn lại sau cùng (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.aLast) < 1e-4 }
+            ],
+            hints: [
+              `Muốn tìm giá trị phân số m/n của số ${V.S}, ta nhân ${V.S} với m/n.`,
+              `S_rau = ${V.S} · (${V.fRauN}/${V.fRauD}) = ${V.aRau} m²; S_hoa = ${V.S} · (${V.fHoaN}/${V.fHoaD}) = ${V.aHoa} m².`,
+              `Kiểm tra lại tổng ba phần phải bằng đúng ${V.S} m²: ${V.aRau} + ${V.aHoa} + ${V.aLast} = ${V.S}.`
+            ],
+            solution:
+              `• Diện tích trồng rau sạch: ${V.S} · ${fracHtml(V.fRauN, V.fRauD)} = <strong>${V.aRau} m²</strong>.<br/>` +
+              `• Diện tích trồng hoa: ${V.S} · ${fracHtml(V.fHoaN, V.fHoaD)} = <strong>${V.aHoa} m²</strong>.<br/>` +
+              `• Diện tích phần còn lại sau cùng: ${V.S} · ${fracHtml(V.fLastN, V.fLastD)} = <strong>${V.aLast} m²</strong> (kiểm tra: ${V.aRau} + ${V.aHoa} + ${V.aLast} = ${V.S} m²).`
+          },
+          {
+            id: 5,
+            short: "Tab 6 • Ý 5",
+            title: "Tab 6 — Ý 5: Diện tích lối đi & Tỉ số với cả vườn",
+            level: "Vận dụng",
+            levelCls: "vd",
+            highlight: "loi",
+            caption: `Trong phần đất cuối cùng rộng ${V.aLast} m², đã dành <strong>${V.aThuoc} m²</strong> trồng cây thuốc nam — phần tô vàng là <strong>Lối đi</strong>.`,
+            stem: `Trong phần đất còn lại sau cùng ở Ý 4, lớp 6A dành <strong>${V.aThuoc} m²</strong> trồng cây thuốc nam, còn lại làm lối đi. Tính diện tích lối đi (m²) và viết phân số tối giản biểu thị <strong>tỉ số giữa diện tích lối đi với diện tích cả vườn</strong>.`,
+            fields: [
+              { id: "f1", label: "Diện tích lối đi (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.aLoi) < 1e-4 },
+              { id: "f2", label: "Phân số tối giản chỉ diện tích lối đi / cả vườn (a/b)", placeholder: "Ví dụ: 1/15", check: (raw) => Math.abs(parseFracOrNum(raw) - V.fLoiN / V.fLoiD) < 1e-4 && raw.includes("/") }
+            ],
+            hints: [
+              `Kế thừa Ý 4: phần đất còn lại sau cùng rộng ${V.aLast} m². Trừ đi ${V.aThuoc} m² trồng cây thuốc nam để ra diện tích lối đi.`,
+              `Diện tích lối đi là ${V.aLast} − ${V.aThuoc} = ${V.aLoi} m².`,
+              `Lập phân số ${V.aLoi}/${V.S} rồi rút gọn về tối giản là ${V.fLoiN}/${V.fLoiD}.`
+            ],
+            solution:
+              `• Diện tích lối đi là: ${V.aLast} − ${V.aThuoc} = <strong>${V.aLoi} m²</strong>.<br/>` +
+              `• Tỉ số diện tích lối đi so với cả vườn là: ${fracHtml(V.aLoi, V.S)} = <strong>${fracHtml(V.fLoiN, V.fLoiD)}</strong>.`
+          },
+          {
+            id: 6,
+            short: "Tab 7 • Ý 6",
+            title: "Tab 7 — Ý 6: Mở rộng khu vườn (Bài toán 2 về phân số)",
+            level: "Vận dụng",
+            levelCls: "vd",
+            highlight: "expand",
+            caption: `Áp dụng <strong>Bài toán 2 (bài toán ngược)</strong>: biết khu thuốc nam <strong>${V.aThuoc} m²</strong> chiếm ${V.tgtN}/${V.tgtD} diện tích khu vườn mới để tính tổng diện tích mới.`,
+            stem: `Học kỳ II, lớp 6A dự định mở rộng khu vườn sao cho khu cây thuốc nam hiện tại (<strong>${V.aThuoc} m²</strong>) chiếm đúng ${fracHtml(V.tgtN, V.tgtD)} diện tích khu vườn mới. Hỏi khu vườn mới rộng bao nhiêu m² và cần <strong>mở rộng thêm</strong> bao nhiêu m² so với khu vườn ban đầu?`,
+            fields: [
+              { id: "f1", label: "Diện tích khu vườn mới (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.SNew) < 1e-4 },
+              { id: "f2", label: "Phần diện tích cần mở rộng thêm (m²)", placeholder: "Nhập số", check: (raw) => Math.abs(parseFracOrNum(raw) - V.SAdd) < 1e-4 }
+            ],
+            hints: [
+              `Đây là Bài toán 2 (tìm một số biết giá trị phân số của nó): biết ${V.tgtN}/${V.tgtD} của S_mới bằng ${V.aThuoc} m².`,
+              `Áp dụng phép chia phân số: S_mới = ${V.aThuoc} : (${V.tgtN}/${V.tgtD}) = ${V.aThuoc} · (${V.tgtD}/${V.tgtN}) = ${V.SNew} m².`,
+              `Phần cần mở rộng thêm = S_mới − S_ban đầu = ${V.SNew} − ${V.S} = ${V.SAdd} m².`
+            ],
+            solution:
+              `• Diện tích khu vườn mới là:<br/>` +
+              `&nbsp;&nbsp;${V.aThuoc} : ${fracHtml(V.tgtN, V.tgtD)} = ${V.aThuoc} · ${fracHtml(V.tgtD, V.tgtN)} = <strong>${V.SNew} m²</strong>.<br/>` +
+              `• Diện tích cần mở rộng thêm so với ban đầu (${V.S} m²) là:<br/>` +
+              `&nbsp;&nbsp;${V.SNew} − ${V.S} = <strong>${V.SAdd} m²</strong>.`
+          },
+          {
+            id: 7,
+            short: "Tab 8 • Ý 7",
+            title: "Tab 8 — Ý 7: Dự toán chi phí mua hạt giống (Thực tế)",
+            level: "Vận dụng thực tế",
+            levelCls: "vdc",
+            highlight: "cost",
+            caption: `Kế thừa diện tích Rau sạch (<strong>${V.aRau} m²</strong>) và Vườn hoa (<strong>${V.aHoa} m²</strong>) từ Ý 4 để lập bảng dự toán chi phí giống cho lớp 6A.`,
+            stem: `Biết chi phí mua giống rau sạch là <strong>${fmtMoney(V.pRau)} đồng/m²</strong> và chi phí mua giống hoa là <strong>${fmtMoney(V.pHoa)} đồng/m²</strong>. Tính tổng chi phí mua giống cho cả hai khu rau và hoa (đơn vị: đồng).`,
+            fields: [
+              { id: "f1", label: "Tổng chi phí mua giống rau và hoa (đồng)", placeholder: "Ví dụ: 4380000", check: (raw) => Math.abs(parseFracOrNum(raw) - V.cTot) < 1 }
+            ],
+            hints: [
+              `Lấy lại kết quả từ Ý 4: diện tích rau là ${V.aRau} m², diện tích hoa là ${V.aHoa} m².`,
+              `Tiền giống rau = ${V.aRau} × ${fmtMoney(V.pRau)} = ${fmtMoney(V.cRau)} đồng; Tiền giống hoa = ${V.aHoa} × ${fmtMoney(V.pHoa)} = ${fmtMoney(V.cHoa)} đồng.`,
+              `Cộng hai khoản tiền lại để được tổng chi phí: ${fmtMoney(V.cTot)} đồng.`
+            ],
+            solution:
+              `• Chi phí mua giống rau sạch: ${V.aRau} × ${fmtMoney(V.pRau)} = <strong>${fmtMoney(V.cRau)} đồng</strong>.<br/>` +
+              `• Chi phí mua giống hoa: ${V.aHoa} × ${fmtMoney(V.pHoa)} = <strong>${fmtMoney(V.cHoa)} đồng</strong>.<br/>` +
+              `• Tổng chi phí mua giống: ${fmtMoney(V.cRau)} + ${fmtMoney(V.cHoa)} = <strong>${fmtMoney(V.cTot)} đồng</strong>.`
+          }
+        ];
+      }
+
+      function el(tag, attrs = {}, txt = null) {
+        const n = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (txt !== null) n.textContent = txt;
+        return n;
+      }
+
+      function renderGardenSVG(V, tab) {
+        const svg = document.getElementById("garden-svg");
+        svg.innerHTML = "";
+        const cs = getComputedStyle(document.documentElement);
+        const cRau = cs.getPropertyValue("--rau").trim();
+        const cRauBg = cs.getPropertyValue("--rau-bg").trim();
+        const cHoa = cs.getPropertyValue("--hoa").trim();
+        const cHoaBg = cs.getPropertyValue("--hoa-bg").trim();
+        const cThuoc = cs.getPropertyValue("--thuoc").trim();
+        const cThuocBg = cs.getPropertyValue("--thuoc-bg").trim();
+        const cLoi = cs.getPropertyValue("--loi").trim();
+        const cLoiBg = cs.getPropertyValue("--loi-bg").trim();
+        const cMain = cs.getPropertyValue("--text-main").trim();
+        const cMuted = cs.getPropertyValue("--text-muted").trim();
+        const cPrim = cs.getPropertyValue("--primary").trim();
+
+        const X0 = 28, Y0 = 46, W = 504, H = 190;
+        const wRau = W * (V.fRauN / V.fRauD);
+        const wHoa = W * (V.fHoaN / V.fHoaD);
+        const wLast = W - wRau - wHoa;
+        const hThuoc = H * (V.aThuoc / V.aLast);
+        const hLoi = H - hThuoc;
+
+        const hl = tab.highlight;
+        const opOf = (zone) => {
+          if (hl === "all" || hl === "all_areas") return 1;
+          if (hl === "rau") return zone === "rau" ? 1 : 0.35;
+          if (hl === "rau_hoa") return (zone === "rau" || zone === "hoa") ? 1 : 0.28;
+          if (hl === "last") return (zone === "thuoc" || zone === "loi") ? 1 : 0.28;
+          if (hl === "loi") return zone === "loi" ? 1 : (zone === "thuoc" ? 0.65 : 0.25);
+          if (hl === "expand") return zone === "thuoc" ? 1 : 0.3;
+          if (hl === "cost") return (zone === "rau" || zone === "hoa") ? 1 : 0.25;
+          return 1;
+        };
+
+        // Tiêu đề tổng diện tích phía trên
+        svg.appendChild(el("text", { x: X0 + W / 2, y: 24, fill: cMain, "font-size": 14, "font-weight": "bold", "text-anchor": "middle" },
+          `Mảnh vườn lớp 6A — Tổng diện tích S = ${V.S} m²`));
+        svg.appendChild(el("line", { x1: X0, y1: 34, x2: X0 + W, y2: 34, stroke: cMuted, "stroke-width": 1.3 }));
+
+        // 1. Khu Rau sạch
+        svg.appendChild(el("rect", { x: X0, y: Y0, width: wRau, height: H, fill: cRauBg, stroke: cRau, "stroke-width": hl==="rau"||hl==="cost"?3.2:2, opacity: opOf("rau") }));
+        svg.appendChild(el("text", { x: X0 + wRau / 2, y: Y0 + H / 2 - 10, fill: cRau, "font-size": 14, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("rau") }, "🥬 RAU SẠCH"));
+        svg.appendChild(el("text", { x: X0 + wRau / 2, y: Y0 + H / 2 + 12, fill: cRau, "font-size": 12.5, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("rau") },
+          hideSvgNums ? `${V.rauRawN}/${V.rauRawD} vườn` : `${V.fRauN}/${V.fRauD} (${V.aRau} m²)`));
+
+        // 2. Khu Vườn hoa
+        svg.appendChild(el("rect", { x: X0 + wRau, y: Y0, width: wHoa, height: H, fill: cHoaBg, stroke: cHoa, "stroke-width": hl==="rau_hoa"||hl==="cost"?3.2:2, opacity: opOf("hoa") }));
+        svg.appendChild(el("text", { x: X0 + wRau + wHoa / 2, y: Y0 + H / 2 - 10, fill: cHoa, "font-size": 14, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("hoa") }, "🌸 VƯỜN HOA"));
+        svg.appendChild(el("text", { x: X0 + wRau + wHoa / 2, y: Y0 + H / 2 + 12, fill: cHoa, "font-size": 12.5, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("hoa") },
+          hideSvgNums ? `${V.hoaRemN}/${V.hoaRemD} phần còn lại` : `${V.fHoaN}/${V.fHoaD} (${V.aHoa} m²)`));
+
+        // 3. Khu Cây thuốc nam
+        svg.appendChild(el("rect", { x: X0 + wRau + wHoa, y: Y0, width: wLast, height: hThuoc, fill: cThuocBg, stroke: cThuoc, "stroke-width": hl==="last"||hl==="expand"?3.2:2, opacity: opOf("thuoc") }));
+        svg.appendChild(el("text", { x: X0 + wRau + wHoa + wLast / 2, y: Y0 + hThuoc / 2 - 6, fill: cThuoc, "font-size": 12.5, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("thuoc") }, "🌿 THUỐC NAM"));
+        svg.appendChild(el("text", { x: X0 + wRau + wHoa + wLast / 2, y: Y0 + hThuoc / 2 + 13, fill: cThuoc, "font-size": 12, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("thuoc") }, `${V.aThuoc} m²`));
+
+        // 4. Khu Lối đi
+        svg.appendChild(el("rect", { x: X0 + wRau + wHoa, y: Y0 + hThuoc, width: wLast, height: hLoi, fill: cLoiBg, stroke: cLoi, "stroke-width": hl==="loi"||hl==="last"?3.2:2, opacity: opOf("loi") }));
+        svg.appendChild(el("text", { x: X0 + wRau + wHoa + wLast / 2, y: Y0 + hThuoc + hLoi / 2 + 4, fill: cLoi, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle", opacity: opOf("loi") },
+          hideSvgNums ? "🚶 Lối đi (?)" : `🚶 Lối đi (${V.aLoi} m²)`));
+
+        // Thanh băng tỉ lệ bên dưới (hoặc băng mở rộng cho Ý 6)
+        const barY = 268;
+        if (hl === "expand") {
+          const totalW = W;
+          const oldW = totalW * (V.S / V.SNew);
+          const addW = totalW - oldW;
+          svg.appendChild(el("text", { x: X0, y: barY - 8, fill: cMain, "font-size": 12.5, "font-weight": "bold" },
+            `Sơ đồ mở rộng Ý 6: Khu thuốc nam (${V.aThuoc} m²) chiếm ${V.tgtN}/${V.tgtD} khu vườn mới`));
+          svg.appendChild(el("rect", { x: X0, y: barY, width: oldW, height: 32, rx: 6, fill: cRauBg, stroke: cRau, "stroke-width": 1.8 }));
+          svg.appendChild(el("text", { x: X0 + oldW / 2, y: barY + 21, fill: cRau, "font-size": 12, "font-weight": "bold", "text-anchor": "middle" }, `Vườn cũ: ${V.S} m²`));
+          svg.appendChild(el("rect", { x: X0 + oldW + 2, y: barY, width: addW - 2, height: 32, rx: 6, fill: cLoiBg, stroke: cLoi, "stroke-width": 1.8, "stroke-dasharray": "5 3" }));
+          svg.appendChild(el("text", { x: X0 + oldW + addW / 2, y: barY + 21, fill: cLoi, "font-size": 12, "font-weight": "bold", "text-anchor": "middle" },
+            hideSvgNums ? "+ ? m²" : `+ ${V.SAdd} m²`));
+          svg.appendChild(el("text", { x: X0 + totalW / 2, y: barY + 52, fill: cPrim, "font-size": 12.5, "font-weight": "bold", "text-anchor": "middle" },
+            hideSvgNums ? "Tổng khu vườn mới = ? m²" : `Tổng khu vườn mới = ${V.SNew} m²`));
+        } else {
+          svg.appendChild(el("text", { x: X0, y: barY - 8, fill: cMuted, "font-size": 12, "font-weight": "bold" }, "Thanh tỉ lệ các phần so với cả khu vườn (tổng = 1):"));
+          svg.appendChild(el("rect", { x: X0, y: barY, width: wRau, height: 24, fill: cRau, opacity: opOf("rau") }));
+          svg.appendChild(el("rect", { x: X0 + wRau, y: barY, width: wHoa, height: 24, fill: cHoa, opacity: opOf("hoa") }));
+          svg.appendChild(el("rect", { x: X0 + wRau + wHoa, y: barY, width: wLast * (V.aThuoc / V.aLast), height: 24, fill: cThuoc, opacity: opOf("thuoc") }));
+          svg.appendChild(el("rect", { x: X0 + wRau + wHoa + wLast * (V.aThuoc / V.aLast), y: barY, width: wLast * (V.aLoi / V.aLast), height: 24, fill: cLoi, opacity: opOf("loi") }));
+
+          svg.appendChild(el("text", { x: X0 + wRau / 2, y: barY + 42, fill: cRau, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle" }, hideSvgNums ? "?" : `${V.fRauN}/${V.fRauD}`));
+          svg.appendChild(el("text", { x: X0 + wRau + wHoa / 2, y: barY + 42, fill: cHoa, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle" }, hideSvgNums ? "?" : `${V.fHoaN}/${V.fHoaD}`));
+          svg.appendChild(el("text", { x: X0 + wRau + wHoa + wLast / 2, y: barY + 42, fill: cThuoc, "font-size": 11.5, "font-weight": "bold", "text-anchor": "middle" }, hideSvgNums ? "?" : `${V.fLastN}/${V.fLastD}`));
+        }
+      }
+
+      function renderAll() {
+        const V = VARIANTS[vIdx];
+        const tabs = buildTabs(V);
+        const cur = tabs[activeTab];
+
+        // 1. Progress bar
+        let doneCount = 0;
+        for (let t = 1; t <= 7; t++) if (doneMap[keyOf(t)]) doneCount++;
+        document.getElementById("prog-text").textContent = `${doneCount}/7 ý đúng`;
+        document.getElementById("prog-fill").style.width = `${(doneCount / 7) * 100}%`;
+
+        // 2. Tabs strip
+        const strip = document.getElementById("tabs-strip");
+        strip.innerHTML = "";
+        tabs.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab-btn" + (idx === activeTab ? " active" : "") + (idx > 0 && doneMap[keyOf(idx)] ? " done" : "");
+          btn.textContent = (idx > 0 && doneMap[keyOf(idx)] ? "✔ " : "") + t.short;
+          btn.addEventListener("click", () => { activeTab = idx; renderAll(); });
+          strip.appendChild(btn);
+        });
+
+        // 3. Header & Level badge
+        document.getElementById("panel-title").textContent = cur.title;
+        const lv = document.getElementById("panel-level");
+        lv.textContent = cur.level;
+        lv.className = "tag " + cur.levelCls;
+
+        // 4. Root view vs Question view
+        const rootView = document.getElementById("tab-root-view");
+        const qView = document.getElementById("tab-question-view");
+
+        if (activeTab === 0) {
+          rootView.style.display = "block";
+          qView.style.display = "none";
+          rootView.innerHTML = `
+            <div class="root-summary">
+              <strong>Đề gốc chung (dùng xuyên suốt từ Ý 1 đến Ý 7):</strong><br/>
+              Lớp 6A nhận chăm sóc một mảnh vườn hình chữ nhật có tổng diện tích <strong>${V.S} m²</strong>.<br/>
+              • Khu <strong>trồng rau sạch</strong> chiếm ${fracHtml(V.rauRawN, V.rauRawD)} diện tích cả vườn.<br/>
+              • Khu <strong>trồng hoa</strong> chiếm ${fracHtml(V.hoaRemN, V.hoaRemD)} <em>phần diện tích còn lại</em> sau khi trồng rau.<br/>
+              • Phần đất còn lại sau cùng dành trồng <strong>cây thuốc nam</strong> (rộng <strong>${V.aThuoc} m²</strong>) và làm <strong>lối đi</strong>.<br/>
+              • Chi phí giống: rau sạch <strong>${fmtMoney(V.pRau)} đồng/m²</strong>, hoa <strong>${fmtMoney(V.pHoa)} đồng/m²</strong>.
+            </div>
+            <div style="font-size:0.92em;line-height:1.7;">
+              <strong>Lộ trình 7 ý tự luận liên kết (mức độ tăng nhẹ):</strong>
+              <ol style="margin:6px 0 0;padding-left:20px;">
+                <li><strong>Tab 2 (Ý 1 — Nhận biết):</strong> Rút gọn phân số khu rau &amp; tìm phân số phần còn lại.</li>
+                <li><strong>Tab 3 (Ý 2 — Thông hiểu):</strong> Tìm phân số khu hoa &amp; quy đồng so sánh với khu rau.</li>
+                <li><strong>Tab 4 (Ý 3 — Thông hiểu):</strong> Tìm phân số phần đất còn lại sau cùng.</li>
+                <li><strong>Tab 5 (Ý 4 — Thông hiểu):</strong> Tính diện tích (m²) từng khu (<em>Bài toán 1 về phân số</em>).</li>
+                <li><strong>Tab 6 (Ý 5 — Vận dụng):</strong> Tính diện tích lối đi &amp; tỉ số với cả vườn.</li>
+                <li><strong>Tab 7 (Ý 6 — Vận dụng):</strong> Tính diện tích vườn mới khi mở rộng (<em>Bài toán 2 về phân số</em>).</li>
+                <li><strong>Tab 8 (Ý 7 — Thực tế):</strong> Tính tổng chi phí mua giống rau và hoa.</li>
+              </ol>
+            </div>`;
+        } else {
+          rootView.style.display = "none";
+          qView.style.display = "block";
+          document.getElementById("mini-root").innerHTML =
+            `<strong>Nhắc nhanh Đề gốc:</strong> S = ${V.S} m² | Rau = ${V.rauRawN}/${V.rauRawD} vườn | Hoa = ${V.hoaRemN}/${V.hoaRemD} phần còn lại | Thuốc nam = ${V.aThuoc} m² | Giống rau ${fmtMoney(V.pRau)} đ/m², hoa ${fmtMoney(V.pHoa)} đ/m².`;
+          document.getElementById("q-stem").innerHTML = cur.stem;
+
+          const k = keyOf(activeTab);
+          if (!savedInputs[k]) savedInputs[k] = {};
+          const inputsWrap = document.getElementById("q-inputs");
+          inputsWrap.innerHTML = "";
+          cur.fields.forEach((f) => {
+            const grp = document.createElement("div");
+            grp.className = "field-group";
+            const lbl = document.createElement("label");
+            lbl.textContent = f.label;
+            grp.appendChild(lbl);
+
+            if (f.type === "select") {
+              const sel = document.createElement("select");
+              sel.className = "answer-select";
+              sel.dataset.fid = f.id;
+              f.options.forEach(([val, txt]) => {
+                const opt = document.createElement("option");
+                opt.value = val; opt.textContent = txt;
+                sel.appendChild(opt);
+              });
+              sel.value = savedInputs[k][f.id] || "";
+              sel.addEventListener("change", () => { savedInputs[k][f.id] = sel.value; });
+              grp.appendChild(sel);
+            } else {
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.className = "answer-input";
+              inp.placeholder = f.placeholder || "";
+              inp.dataset.fid = f.id;
+              inp.autocomplete = "off";
+              inp.value = savedInputs[k][f.id] || "";
+              inp.addEventListener("input", () => { savedInputs[k][f.id] = inp.value; });
+              inp.addEventListener("keydown", (e) => { if (e.key === "Enter") checkCurrentTab(); });
+              grp.appendChild(inp);
+            }
+            inputsWrap.appendChild(grp);
+          });
+
+          // Hints
+          const hs = hintStepMap[k] || 0;
+          const hBox = document.getElementById("q-hints");
+          hBox.innerHTML = "";
+          for (let i = 0; i < hs; i++) {
+            const d = document.createElement("div");
+            d.className = "hint-item";
+            d.innerHTML = `<strong>Gợi ý ${i + 1}/3:</strong> ${cur.hints[i]}`;
+            hBox.appendChild(d);
+          }
+          document.getElementById("btn-hint").textContent = `💡 Xem gợi ý (${hs}/3)`;
+
+          // Feedback & solution lock
+          const fb = document.getElementById("q-feedback");
+          if (doneMap[k]) {
+            fb.className = "feedback ok";
+            fb.textContent = "🎉 Chính xác! Bạn đã hoàn thành ý này — có thể chuyển sang tab tiếp theo.";
+          } else {
+            fb.className = "feedback";
+            fb.textContent = "";
+          }
+          document.getElementById("sol-content").innerHTML = cur.solution;
+          syncSolUI();
+        }
+
+        // 5. Nav footer
+        document.getElementById("btn-prev").disabled = activeTab === 0;
+        document.getElementById("btn-next").disabled = activeTab === tabs.length - 1;
+        document.getElementById("btn-next").textContent = activeTab === 0 ? "Bắt đầu Ý 1 →" : (activeTab === tabs.length - 1 ? "Hết 7 ý ✔" : `Sang Ý ${activeTab + 1} →`);
+        document.getElementById("tab-counter").textContent = `Tab ${activeTab + 1} / ${tabs.length}`;
+
+        // 6. SVG + caption
+        document.getElementById("svg-caption").innerHTML = cur.caption;
+        renderGardenSVG(V, cur);
+      }
+
+      function syncSolUI() {
+        const k = keyOf(activeTab);
+        const isOpen = teacherMode || Boolean(unlockedMap[k]);
+        document.getElementById("sol-locked").style.display = isOpen ? "none" : "block";
+        document.getElementById("sol-content").classList.toggle("open", isOpen);
+        document.getElementById("btn-toggle-sol").innerHTML = isOpen ? '🔒 Ẩn lời giải (<span class="kbd">G</span>)' : '🔓 Mở lời giải (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").innerHTML = teacherMode ? '🔓 Đang mở GV (<span class="kbd">G</span>)' : '🔒 Khóa GV (<span class="kbd">G</span>)';
+        document.getElementById("btn-lock-sol").classList.toggle("active", teacherMode);
+      }
+
+      function checkCurrentTab() {
+        if (activeTab === 0) return;
+        const V = VARIANTS[vIdx];
+        const cur = buildTabs(V)[activeTab];
+        const k = keyOf(activeTab);
+        const vals = savedInputs[k] || {};
+        const fb = document.getElementById("q-feedback");
+
+        const missing = cur.fields.some((f) => !String(vals[f.id] || "").trim());
+        if (missing) {
+          fb.className = "feedback bad";
+          fb.textContent = "Bạn hãy điền đủ các ô đáp số trước khi bấm kiểm tra nhé!";
+          return;
+        }
+
+        const results = cur.fields.map((f) => f.check(String(vals[f.id] || "").trim()));
+        const allOk = results.every(Boolean);
+        unlockedMap[k] = true;
+
+        if (allOk) {
+          doneMap[k] = true;
+          fb.className = "feedback ok";
+          fb.textContent = "🎉 Chính xác! Lời giải tự luận từng bước đã được mở để bạn đối chiếu cách trình bày.";
+          renderAll();
+        } else {
+          fb.className = "feedback bad";
+          fb.textContent = `❌ Chưa chính xác (đúng ${results.filter(Boolean).length}/${results.length} mục). Hãy xem gợi ý hoặc đối chiếu lời giải bên dưới.`;
+          syncSolUI();
+        }
+      }
+
+      // Button events
+      document.getElementById("btn-check").addEventListener("click", checkCurrentTab);
+      document.getElementById("btn-hint").addEventListener("click", () => {
+        if (activeTab === 0) return;
+        const k = keyOf(activeTab);
+        const hs = hintStepMap[k] || 0;
+        if (hs < 3) { hintStepMap[k] = hs + 1; renderAll(); }
+      });
+      document.getElementById("btn-prev").addEventListener("click", () => { if (activeTab > 0) { activeTab--; renderAll(); } });
+      document.getElementById("btn-next").addEventListener("click", () => { if (activeTab < 7) { activeTab++; renderAll(); } });
+
+      ["btn-v0", "btn-v1", "btn-v2"].forEach((id, idx) => {
+        document.getElementById(id).addEventListener("click", () => {
+          vIdx = idx;
+          ["btn-v0", "btn-v1", "btn-v2"].forEach((b, j) => document.getElementById(b).classList.toggle("active", j === idx));
+          renderAll();
+        });
+      });
+
+      document.getElementById("chk-hide-svg").addEventListener("change", (e) => {
+        hideSvgNums = e.target.checked;
+        renderGardenSVG(VARIANTS[vIdx], buildTabs(VARIANTS[vIdx])[activeTab]);
+      });
+
+      const toggleTeacher = () => { teacherMode = !teacherMode; syncSolUI(); };
+      document.getElementById("btn-lock-sol").addEventListener("click", toggleTeacher);
+      document.getElementById("btn-toggle-sol").addEventListener("click", () => {
+        const k = keyOf(activeTab);
+        const currentlyOpen = teacherMode || Boolean(unlockedMap[k]);
+        if (currentlyOpen) { teacherMode = false; unlockedMap[k] = false; }
+        else { unlockedMap[k] = true; }
+        syncSolUI();
+      });
+
+      // Theme & projector
+      const applyTheme = (th) => {
+        document.documentElement.setAttribute("data-theme", th);
+        document.getElementById("btn-theme").textContent = th === "dark" ? "☀️ Nền sáng" : "🌙 Nền tối";
+        try { localStorage.setItem("hltt_theme", th); } catch (e) {}
+        renderGardenSVG(VARIANTS[vIdx], buildTabs(VARIANTS[vIdx])[activeTab]);
+      };
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      const toggleProj = () => {
+        document.documentElement.classList.toggle("projector");
+        document.getElementById("btn-projector").classList.toggle("active");
+        renderGardenSVG(VARIANTS[vIdx], buildTabs(VARIANTS[vIdx])[activeTab]);
+      };
+      document.getElementById("btn-projector").addEventListener("click", toggleProj);
+
+      document.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target || {}).tagName)) return;
+        const k = e.key.toLowerCase();
+        if (k === "p") toggleProj();
+        if (k === "g") toggleTeacher();
+      });
+
+      try { const s = localStorage.getItem("hltt_theme"); if (s === "dark" || s === "light") applyTheme(s); } catch (e) {}
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -96,6 +96,16 @@
       "path": "lessons/lop-06/06_HH_MP_C8_VD_06.html"
     },
     {
+      "id": "06_SH_MP_CongTruSoNguyenTrenTrucSo",
+      "title": "Cộng trừ số nguyên trên trục số",
+      "grade": 6,
+      "topic": "SH",
+      "type": "MP",
+      "description": "Mô phỏng phép cộng, trừ số nguyên trên trục số nằm ngang bằng thanh trượt giúp hiểu bản chất bước di chuyển trái, phải.",
+      "path": "lessons/lop-06/06_SH_MP_CongTruSoNguyenTrenTrucSo.html",
+      "level": "Cơ bản"
+    },
+    {
       "id": "06_SH_MP_MoPhongUclnVaBcnnBangSoDoThanh",
       "title": "Mô phỏng ƯCLN và BCNN bằng sơ đồ thanh",
       "grade": 6,

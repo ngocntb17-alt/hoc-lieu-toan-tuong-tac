@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bất phương trình hai ẩn và tối ưu F = ax + by | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Kéo hệ số khám phá miền nghiệm bất phương trình bậc nhất hai ẩn trên SVG và tìm giá trị lớn nhất của F = ax + by." />
+  <meta name="hltt-level" content="Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    .lesson-wrap {
+      padding: 16px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .intro-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .intro-bar p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.5;
+      max-width: 720px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .svg-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .svg-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      justify-content: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid var(--border-color);
+    }
+
+    .swatch-region {
+      background: rgba(37, 99, 235, 0.24);
+      border-color: var(--primary);
+    }
+
+    .swatch-line {
+      height: 3px;
+      background: var(--primary);
+      border: none;
+    }
+
+    .swatch-obj {
+      height: 3px;
+      background: #d97706;
+      border: none;
+    }
+
+    .swatch-opt {
+      border-radius: 50%;
+      background: #16a34a;
+      border-color: #166534;
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .formula-banner {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .formula-big {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .control-group h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .slider-row label {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .sign-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sign-pill {
+      min-width: 44px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sign-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .quick-pts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-note {
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .status-note.ok {
+      border-color: #16a34a;
+      background: rgba(22, 163, 74, 0.12);
+    }
+
+    .status-note.warn {
+      border-color: #d97706;
+      background: rgba(217, 119, 6, 0.12);
+    }
+
+    .status-note.err {
+      border-color: #dc2626;
+      background: rgba(220, 38, 38, 0.12);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .context-box {
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      padding: 10px 12px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .context-box b {
+      color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.vertex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.vertex-table th,
+    table.vertex-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.vertex-table th {
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    table.vertex-table tr.row-max {
+      background: rgba(22, 163, 74, 0.14);
+      font-weight: 700;
+    }
+
+    .practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-field label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .input-field input[type="text"] {
+      padding: 9px 11px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-field input[type="text"]:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .toggle-hide {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .toggle-hide input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .solution-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .svg-label {
+      paint-order: stroke;
+      stroke: var(--bg-surface);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container lesson-wrap">
+    <section class="card intro-bar">
+      <p>
+        Kéo các thanh trượt hệ số để quan sát <strong>nửa mặt phẳng nghiệm</strong> của bất phương trình bậc nhất hai ẩn,
+        sau đó tìm <strong>giá trị lớn nhất</strong> của biểu thức <i>F</i>(<i>x</i>; <i>y</i>) = <i>ax</i> + <i>by</i> trên miền đa giác nghiệm.
+      </p>
+      <div class="mode-tabs" role="tablist" aria-label="Chế độ mô phỏng">
+        <button id="tab-mode-2" class="mode-tab active" type="button" role="tab" aria-selected="true">
+          Tối ưu <i>F</i> = <i>ax</i> + <i>by</i> trên miền đa giác
+        </button>
+        <button id="tab-mode-1" class="mode-tab" type="button" role="tab" aria-selected="false">
+          Khám phá nửa mặt phẳng nghiệm
+        </button>
+      </div>
+    </section>
+
+    <!-- CHẾ ĐỘ 2: HỆ BPT & TỐI ƯU F = ax + by -->
+    <section id="panel-mode-2" class="card">
+      <div class="lab-grid">
+        <div class="svg-stage">
+          <div class="svg-box">
+            <svg id="svg-opt" viewBox="0 0 560 560" aria-label="Đồ thị miền nghiệm hệ bất phương trình và đường thẳng F = k"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-region"></span>Miền nghiệm</span>
+            <span class="legend-item"><span class="swatch swatch-line"></span>Đường biên (1) &amp; (2)</span>
+            <span class="legend-item"><span class="swatch swatch-obj"></span>Đường mức <i>ax</i> + <i>by</i> = <i>k</i></span>
+            <span class="legend-item"><span class="swatch swatch-opt"></span>Điểm đạt GTLN</span>
+          </div>
+          <div class="control-group">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <h3>Trượt đường thẳng <i>F</i> = <i>ax</i> + <i>by</i> = <i>k</i> để quan sát điểm cuối cùng rời miền nghiệm</h3>
+              <button id="btn-sweep" class="btn btn-primary" type="button">▶ Quét đường mức</button>
+            </div>
+            <div class="slider-row">
+              <label for="sl-k">Giá trị <i>k</i></label>
+              <input id="sl-k" type="range" min="0" max="40" step="0.5" value="18" />
+              <span id="val-k" class="slider-val">18</span>
+            </div>
+            <div id="sweep-status" class="status-note"></div>
+          </div>
+        </div>
+
+        <div class="controls-col">
+          <div class="context-box" id="context-text">
+            <strong>Tình huống vận dụng (Xưởng gốm mỹ nghệ):</strong>
+            Gọi <i>x</i>, <i>y</i> (<i>x</i> ≥ 0, <i>y</i> ≥ 0) lần lượt là số lô bình gốm loại I và loại II sản xuất trong tuần.
+            Tìm lợi nhuận lớn nhất <i>F</i>(<i>x</i>; <i>y</i>) (triệu đồng) thỏa mãn hai ràng buộc nguồn lực bên dưới.
+          </div>
+
+          <div class="formula-banner">
+            Hệ bất phương trình bậc nhất hai ẩn &amp; hàm mục tiêu:
+            <span class="formula-big" id="system-display"></span>
+          </div>
+
+          <div class="control-group">
+            <h3>Hàm mục tiêu <i>F</i>(<i>x</i>; <i>y</i>) = <i>ax</i> + <i>by</i></h3>
+            <div class="slider-row">
+              <label for="sl-a">Hệ số <i>a</i></label>
+              <input id="sl-a" type="range" min="0" max="8" step="1" value="3" />
+              <span id="val-a" class="slider-val">3</span>
+            </div>
+            <div class="slider-row">
+              <label for="sl-b">Hệ số <i>b</i></label>
+              <input id="sl-b" type="range" min="0" max="8" step="1" value="4" />
+              <span id="val-b" class="slider-val">4</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Ràng buộc (1): <span id="lbl-c1"></span></h3>
+            <div class="slider-row">
+              <label for="sl-m1">Hệ số <i>m</i><sub>1</sub></label>
+              <input id="sl-m1" type="range" min="0" max="4" step="1" value="1" />
+              <span id="val-m1" class="slider-val">1</span>
+            </div>
+            <div class="slider-row">
+              <label for="sl-n1">Hệ số <i>n</i><sub>1</sub></label>
+              <input id="sl-n1" type="range" min="0" max="4" step="1" value="2" />
+              <span id="val-n1" class="slider-val">2</span>
+            </div>
+            <div class="slider-row">
+              <label for="sl-c1">Vế phải <i>c</i><sub>1</sub></label>
+              <input id="sl-c1" type="range" min="4" max="20" step="1" value="12" />
+              <span id="val-c1" class="slider-val">12</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Ràng buộc (2): <span id="lbl-c2"></span></h3>
+            <div class="slider-row">
+              <label for="sl-m2">Hệ số <i>m</i><sub>2</sub></label>
+              <input id="sl-m2" type="range" min="0" max="4" step="1" value="2" />
+              <span id="val-m2" class="slider-val">2</span>
+            </div>
+            <div class="slider-row">
+              <label for="sl-n2">Hệ số <i>n</i><sub>2</sub></label>
+              <input id="sl-n2" type="range" min="0" max="4" step="1" value="1" />
+              <span id="val-n2" class="slider-val">1</span>
+            </div>
+            <div class="slider-row">
+              <label for="sl-c2">Vế phải <i>c</i><sub>2</sub></label>
+              <input id="sl-c2" type="range" min="4" max="20" step="1" value="12" />
+              <span id="val-c2" class="slider-val">12</span>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-random" class="btn btn-primary" type="button">🎲 Đổi bài toán ngẫu nhiên (số nguyên đẹp)</button>
+            <button id="btn-reset" class="btn" type="button">↺ Khôi phục mặc định</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KHU VỰC TỰ TÍNH & KIỂM TRA ĐÁP SỐ -->
+      <div style="margin-top: 18px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:1.05rem;">Tự tính &amp; Kiểm tra đáp số</h3>
+          <label class="toggle-hide">
+            <input id="chk-hide" type="checkbox" checked />
+            Ẩn kết quả để tự tính
+          </label>
+        </div>
+
+        <div id="practice-section">
+          <div class="practice-grid">
+            <div class="input-field">
+              <label for="inp-fmax">Giá trị lớn nhất của <i>F</i> = <i>ax</i> + <i>by</i> (nhập số hoặc phân số a/b):</label>
+              <input id="inp-fmax" type="text" placeholder="Ví dụ: 28 hoặc 25/2" inputmode="decimal" />
+            </div>
+            <div class="input-field">
+              <label for="inp-xopt">Hoành độ đỉnh tối ưu <i>x</i><sub>0</sub>:</label>
+              <input id="inp-xopt" type="text" placeholder="Ví dụ: 4" inputmode="decimal" />
+            </div>
+            <div class="input-field">
+              <label for="inp-yopt">Tung độ đỉnh tối ưu <i>y</i><sub>0</sub>:</label>
+              <input id="inp-yopt" type="text" placeholder="Ví dụ: 4" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-check" class="btn btn-primary" type="button">✓ Kiểm tra đáp số</button>
+            <button id="btn-reveal" class="btn" type="button">👁 Hiện / Ẩn bảng giá trị &amp; lời giải</button>
+          </div>
+          <div id="check-feedback" class="status-note hidden" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="result-panel" class="hidden" style="margin-top:14px;">
+          <div class="table-wrap">
+            <table class="vertex-table" aria-label="Bảng giá trị F tại các đỉnh miền nghiệm">
+              <thead>
+                <tr>
+                  <th>Đỉnh</th>
+                  <th>Tọa độ (<i>x</i>; <i>y</i>)</th>
+                  <th>Giá trị <i>F</i>(<i>x</i>; <i>y</i>) = <span id="tbl-expr"></span></th>
+                  <th>Nhận xét</th>
+                </tr>
+              </thead>
+              <tbody id="vertex-tbody"></tbody>
+            </table>
+          </div>
+          <div id="solution-box" class="solution-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHẾ ĐỘ 1: KHÁM PHÁ MỘT BPT BẬC NHẤT HAI ẨN -->
+    <section id="panel-mode-1" class="card hidden">
+      <div class="lab-grid">
+        <div class="svg-stage">
+          <div class="svg-box">
+            <svg id="svg-single" viewBox="0 0 560 560" aria-label="Biểu diễn nửa mặt phẳng nghiệm của bất phương trình bậc nhất hai ẩn"></svg>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-region"></span>Miền nghiệm (vùng tô màu)</span>
+            <span class="legend-item"><span class="swatch swatch-line"></span>Đường thẳng bờ <i>d</i></span>
+            <span class="legend-item"><span class="swatch swatch-opt"></span>Điểm thử <i>M</i> (kéo trực tiếp trên đồ thị)</span>
+          </div>
+        </div>
+
+        <div class="controls-col">
+          <div class="formula-banner">
+            Bất phương trình đang xét:
+            <span class="formula-big" id="single-display"></span>
+            <span id="boundary-note" style="font-size:0.9rem; color:var(--text-muted);"></span>
+          </div>
+
+          <div class="control-group">
+            <h3>Kéo hệ số của <i>m</i><i>x</i> + <i>n</i><i>y</i> so với <i>c</i></h3>
+            <div class="slider-row">
+              <label for="s1-m">Hệ số <i>m</i></label>
+              <input id="s1-m" type="range" min="-5" max="5" step="1" value="1" />
+              <span id="v1-m" class="slider-val">1</span>
+            </div>
+            <div class="slider-row">
+              <label for="s1-n">Hệ số <i>n</i></label>
+              <input id="s1-n" type="range" min="-5" max="5" step="1" value="2" />
+              <span id="v1-n" class="slider-val">2</span>
+            </div>
+            <div class="slider-row">
+              <label for="s1-c">Số tự do <i>c</i></label>
+              <input id="s1-c" type="range" min="-10" max="10" step="1" value="4" />
+              <span id="v1-c" class="slider-val">4</span>
+            </div>
+            <div>
+              <div style="font-size:0.9rem; font-weight:600; margin-bottom:6px;">Dấu bất đẳng thức:</div>
+              <div class="sign-pills" id="sign-pills">
+                <button type="button" class="sign-pill active" data-op="<=">≤</button>
+                <button type="button" class="sign-pill" data-op=">=">≥</button>
+                <button type="button" class="sign-pill" data-op="<">&lt;</button>
+                <button type="button" class="sign-pill" data-op=">">&gt;</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <h3>Kiểm tra miền nghiệm bằng điểm thử <i>M</i>(<i>x</i><sub><i>M</i></sub>; <i>y</i><sub><i>M</i></sub>)</h3>
+            <div class="quick-pts">
+              <button type="button" class="btn" data-pt="0,0"><i>O</i>(0; 0)</button>
+              <button type="button" class="btn" data-pt="1,1">(1; 1)</button>
+              <button type="button" class="btn" data-pt="3,0">(3; 0)</button>
+              <button type="button" class="btn" data-pt="0,3">(0; 3)</button>
+              <button type="button" class="btn" data-pt="-2,1">(−2; 1)</button>
+            </div>
+            <div id="test-pt-status" class="status-note"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GỢI Ý 3 TẦNG -->
+    <section class="card hint-area">
+      <div class="btn-row">
+        <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+      </div>
+      <div id="hint-box" class="hint-box"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const EPS = 1e-9;
+
+      const PRESETS = [
+        {
+          name: "Xưởng gốm mỹ nghệ",
+          desc: "Gọi <i>x</i>, <i>y</i> (<i>x</i> ≥ 0, <i>y</i> ≥ 0) lần lượt là số lô bình gốm loại I và loại II sản xuất trong tuần. Tìm lợi nhuận lớn nhất <i>F</i>(<i>x</i>; <i>y</i>) (triệu đồng) thỏa mãn ràng buộc đất sét và giờ nung.",
+          m1: 1, n1: 2, c1: 12,
+          m2: 2, n2: 1, c2: 12,
+          a: 3, b: 4
+        },
+        {
+          name: "Pha chế nước trái cây",
+          desc: "Một cửa hàng pha chế <i>x</i> lít nước cam và <i>y</i> lít nước dứa (<i>x</i> ≥ 0, <i>y</i> ≥ 0). Với hai ràng buộc về lượng đường và thời gian ép, tìm lợi nhuận lớn nhất <i>F</i>(<i>x</i>; <i>y</i>) (trăm nghìn đồng).",
+          m1: 1, n1: 1, c1: 8,
+          m2: 2, n2: 1, c2: 12,
+          a: 5, b: 3
+        },
+        {
+          name: "Xưởng mộc nội thất",
+          desc: "Một xưởng đóng <i>x</i> bộ bàn học và <i>y</i> kệ sách (<i>x</i> ≥ 0, <i>y</i> ≥ 0). Dưới hai ràng buộc về gỗ sồi và ngày công thợ, tìm doanh thu lợi nhuận cực đại <i>F</i>(<i>x</i>; <i>y</i>).",
+          m1: 1, n1: 2, c1: 14,
+          m2: 3, n2: 1, c2: 12,
+          a: 4, b: 5
+        },
+        {
+          name: "Lắp ráp bộ đèn LED",
+          desc: "Gọi <i>x</i>, <i>y</i> là số hộp đèn LED bàn và đèn ốp trần sản xuất mỗi ngày (<i>x</i> ≥ 0, <i>y</i> ≥ 0). Xác định phương án tối ưu để biểu thức lợi nhuận <i>F</i>(<i>x</i>; <i>y</i>) đạt giá trị lớn nhất.",
+          m1: 2, n1: 3, c1: 18,
+          m2: 2, n2: 1, c2: 10,
+          a: 5, b: 4
+        },
+        {
+          name: "Sản xuất bánh thủ công",
+          desc: "Tiệm bánh làm <i>x</i> khay bánh quy và <i>y</i> khay bánh mì hoa cúc (<i>x</i> ≥ 0, <i>y</i> ≥ 0). Chú ý: đỉnh tối ưu không nhất thiết nằm bên trong góc phần tư thứ nhất mà có thể nằm trên trục tọa độ!",
+          m1: 1, n1: 1, c1: 9,
+          m2: 2, n2: 1, c2: 14,
+          a: 6, b: 2
+        },
+        {
+          name: "Trường hợp đặc biệt (nhiều điểm tối ưu)",
+          desc: "Một hợp tác xã trồng <i>x</i> sào rau xanh và <i>y</i> sào dưa leo (<i>x</i> ≥ 0, <i>y</i> ≥ 0). Quan sát đường mức <i>F</i> = <i>k</i> khi song song với một cạnh của đa giác miền nghiệm!",
+          m1: 1, n1: 2, c1: 12,
+          m2: 1, n2: 1, c2: 8,
+          a: 2, b: 4
+        }
+      ];
+
+      let lastPresetIdx = 0;
+
+      // Utility formatting
+      function gcd(p, q) {
+        p = Math.abs(Math.round(p));
+        q = Math.abs(Math.round(q));
+        while (q) {
+          const t = q;
+          q = p % q;
+          p = t;
+        }
+        return p || 1;
+      }
+
+      function fmtNum(v) {
+        if (Math.abs(v) < 1e-8) return "0";
+        const r = Math.round(v * 100) / 100;
+        if (Math.abs(r - Math.round(r)) < 1e-6) return String(Math.round(r));
+        // Try exact small fraction
+        for (let den = 2; den <= 16; den++) {
+          const num = v * den;
+          if (Math.abs(num - Math.round(num)) < 1e-6) {
+            const g = gcd(Math.round(num), den);
+            return `${Math.round(num) / g}/${den / g}`;
+          }
+        }
+        return String(r).replace(".", ",");
+      }
+
+      function fmtDec(v) {
+        if (Math.abs(v) < 1e-8) return "0";
+        const r = Math.round(v * 100) / 100;
+        return String(r).replace(".", ",");
+      }
+
+      function fmtLinear(mx, my) {
+        const parts = [];
+        if (mx !== 0) {
+          if (mx === 1) parts.push("<i>x</i>");
+          else if (mx === -1) parts.push("−<i>x</i>");
+          else parts.push(`${mx < 0 ? "−" + Math.abs(mx) : mx}<i>x</i>`);
+        }
+        if (my !== 0) {
+          if (parts.length === 0) {
+            if (my === 1) parts.push("<i>y</i>");
+            else if (my === -1) parts.push("−<i>y</i>");
+            else parts.push(`${my < 0 ? "−" + Math.abs(my) : my}<i>y</i>`);
+          } else {
+            const sign = my > 0 ? " + " : " − ";
+            const absY = Math.abs(my);
+            parts.push(`${sign}${absY === 1 ? "" : absY}<i>y</i>`);
+          }
+        }
+        return parts.length ? parts.join("") : "0";
+      }
+
+      function fmtLinearPlain(mx, my) {
+        return fmtLinear(mx, my).replace(/<\/?i>/g, "");
+      }
+
+      function opSymbol(op) {
+        if (op === "<=") return "≤";
+        if (op === ">=") return "≥";
+        if (op === "<") return "<";
+        return ">";
+      }
+
+      function parseNumOrFrac(str) {
+        if (typeof str !== "string") return NaN;
+        const cleaned = str.trim().replace(/−/g, "-").replace(/,/g, ".");
+        if (!cleaned) return NaN;
+        if (cleaned.includes("/")) {
+          const parts = cleaned.split("/");
+          if (parts.length !== 2) return NaN;
+          const n = Number(parts[0].trim());
+          const d = Number(parts[1].trim());
+          if (!isFinite(n) || !isFinite(d) || Math.abs(d) < EPS) return NaN;
+          return n / d;
+        }
+        const num = Number(cleaned);
+        return isFinite(num) ? num : NaN;
+      }
+
+      // Half-plane clipping: A*x + B*y <= C
+      function clipPolygon(poly, A, B, C) {
+        if (!poly.length) return [];
+        const out = [];
+        const val = (p) => A * p.x + B * p.y - C;
+        for (let i = 0; i < poly.length; i++) {
+          const p1 = poly[i];
+          const p2 = poly[(i + 1) % poly.length];
+          const d1 = val(p1);
+          const d2 = val(p2);
+          const in1 = d1 <= EPS;
+          const in2 = d2 <= EPS;
+          if (in1 && in2) {
+            out.push({ x: p2.x, y: p2.y });
+          } else if (in1 && !in2) {
+            const t = d1 / (d1 - d2);
+            out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+          } else if (!in1 && in2) {
+            const t = d1 / (d1 - d2);
+            out.push({ x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) });
+            out.push({ x: p2.x, y: p2.y });
+          }
+        }
+        // Deduplicate
+        const clean = [];
+        for (const p of out) {
+          const prev = clean[clean.length - 1];
+          if (!prev || Math.hypot(p.x - prev.x, p.y - prev.y) > 1e-6) {
+            clean.push(p);
+          }
+        }
+        if (clean.length > 1 && Math.hypot(clean[0].x - clean[clean.length - 1].x, clean[0].y - clean[clean.length - 1].y) < 1e-6) {
+          clean.pop();
+        }
+        return clean;
+      }
+
+      function clipLineToBox(A, B, C, xMin, xMax, yMin, yMax) {
+        const pts = [];
+        const addIfNew = (x, y) => {
+          if (x < xMin - 1e-6 || x > xMax + 1e-6 || y < yMin - 1e-6 || y > yMax + 1e-6) return;
+          for (const p of pts) {
+            if (Math.hypot(p.x - x, p.y - y) < 1e-5) return;
+          }
+          pts.push({ x, y });
+        };
+        if (Math.abs(B) > EPS) {
+          addIfNew(xMin, (C - A * xMin) / B);
+          addIfNew(xMax, (C - A * xMax) / B);
+        }
+        if (Math.abs(A) > EPS) {
+          addIfNew((C - B * yMin) / A, yMin);
+          addIfNew((C - B * yMax) / A, yMax);
+        }
+        if (pts.length < 2) return null;
+        return [pts[0], pts[1]];
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      // ================== MODE SWITCH ==================
+      const tab1 = document.getElementById("tab-mode-1");
+      const tab2 = document.getElementById("tab-mode-2");
+      const panel1 = document.getElementById("panel-mode-1");
+      const panel2 = document.getElementById("panel-mode-2");
+
+      function switchMode(mode) {
+        const isMode2 = mode === 2;
+        tab2.classList.toggle("active", isMode2);
+        tab2.setAttribute("aria-selected", String(isMode2));
+        tab1.classList.toggle("active", !isMode2);
+        tab1.setAttribute("aria-selected", String(!isMode2));
+        panel2.classList.toggle("hidden", !isMode2);
+        panel1.classList.toggle("hidden", isMode2);
+        if (!isMode2) stopSweep();
+      }
+
+      tab2.addEventListener("click", () => switchMode(2));
+      tab1.addEventListener("click", () => switchMode(1));
+
+      // ================== MODE 2: OPTIMIZATION ==================
+      const optEls = {
+        svg: document.getElementById("svg-opt"),
+        slA: document.getElementById("sl-a"),
+        slB: document.getElementById("sl-b"),
+        slM1: document.getElementById("sl-m1"),
+        slN1: document.getElementById("sl-n1"),
+        slC1: document.getElementById("sl-c1"),
+        slM2: document.getElementById("sl-m2"),
+        slN2: document.getElementById("sl-n2"),
+        slC2: document.getElementById("sl-c2"),
+        slK: document.getElementById("sl-k"),
+        valA: document.getElementById("val-a"),
+        valB: document.getElementById("val-b"),
+        valM1: document.getElementById("val-m1"),
+        valN1: document.getElementById("val-n1"),
+        valC1: document.getElementById("val-c1"),
+        valM2: document.getElementById("val-m2"),
+        valN2: document.getElementById("val-n2"),
+        valC2: document.getElementById("val-c2"),
+        valK: document.getElementById("val-k"),
+        lblC1: document.getElementById("lbl-c1"),
+        lblC2: document.getElementById("lbl-c2"),
+        sysDisplay: document.getElementById("system-display"),
+        contextText: document.getElementById("context-text"),
+        sweepStatus: document.getElementById("sweep-status"),
+        btnSweep: document.getElementById("btn-sweep"),
+        btnRandom: document.getElementById("btn-random"),
+        btnReset: document.getElementById("btn-reset"),
+        chkHide: document.getElementById("chk-hide"),
+        btnReveal: document.getElementById("btn-reveal"),
+        btnCheck: document.getElementById("btn-check"),
+        inpFmax: document.getElementById("inp-fmax"),
+        inpXopt: document.getElementById("inp-xopt"),
+        inpYopt: document.getElementById("inp-yopt"),
+        checkFeedback: document.getElementById("check-feedback"),
+        resultPanel: document.getElementById("result-panel"),
+        tblExpr: document.getElementById("tbl-expr"),
+        vertexTbody: document.getElementById("vertex-tbody"),
+        solutionBox: document.getElementById("solution-box")
+      };
+
+      let sweepTimer = null;
+      let currentOptState = null;
+
+      function stopSweep() {
+        if (sweepTimer !== null) {
+          clearInterval(sweepTimer);
+          sweepTimer = null;
+          optEls.btnSweep.textContent = "▶ Quét đường mức";
+        }
+      }
+
+      function readOptParams() {
+        return {
+          a: Number(optEls.slA.value),
+          b: Number(optEls.slB.value),
+          m1: Number(optEls.slM1.value),
+          n1: Number(optEls.slN1.value),
+          c1: Number(optEls.slC1.value),
+          m2: Number(optEls.slM2.value),
+          n2: Number(optEls.slN2.value),
+          c2: Number(optEls.slC2.value)
+        };
+      }
+
+      function labelVertices(rawPoly) {
+        if (!rawPoly.length) return [];
+        let poly = rawPoly.map((p) => ({ x: p.x, y: p.y }));
+        const oIdx = poly.findIndex((p) => Math.hypot(p.x, p.y) < 1e-6);
+        if (oIdx > 0) {
+          poly = [...poly.slice(oIdx), ...poly.slice(0, oIdx)];
+        }
+        const letters = ["A", "B", "C", "D", "E", "F"];
+        let lIdx = 0;
+        return poly.map((p) => {
+          if (Math.hypot(p.x, p.y) < 1e-6) return { ...p, label: "O" };
+          return { ...p, label: letters[lIdx++] || "P" };
+        });
+      }
+
+      function updateOpt(adjustK = true) {
+        const p = readOptParams();
+        optEls.valA.textContent = p.a;
+        optEls.valB.textContent = p.b;
+        optEls.valM1.textContent = p.m1;
+        optEls.valN1.textContent = p.n1;
+        optEls.valC1.textContent = p.c1;
+        optEls.valM2.textContent = p.m2;
+        optEls.valN2.textContent = p.n2;
+        optEls.valC2.textContent = p.c2;
+
+        const expr1 = `${fmtLinear(p.m1, p.n1)} ≤ ${p.c1}`;
+        const expr2 = `${fmtLinear(p.m2, p.n2)} ≤ ${p.c2}`;
+        const exprF = fmtLinear(p.a, p.b);
+        optEls.lblC1.innerHTML = expr1;
+        optEls.lblC2.innerHTML = expr2;
+        optEls.sysDisplay.innerHTML = `<i>x</i> ≥ 0; <i>y</i> ≥ 0; ${expr1}; ${expr2} &nbsp;|&nbsp; Max <i>F</i> = ${exprF}`;
+        optEls.tblExpr.innerHTML = exprF;
+
+        const hasXBound = p.m1 > 0 || p.m2 > 0;
+        const hasYBound = p.n1 > 0 || p.n2 > 0;
+        const isBounded = hasXBound && hasYBound;
+
+        // Compute feasible polygon in huge box
+        let poly = [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 1000 }, { x: 0, y: 1000 }];
+        poly = clipPolygon(poly, p.m1, p.n1, p.c1);
+        poly = clipPolygon(poly, p.m2, p.n2, p.c2);
+
+        const labeledVerts = isBounded ? labelVertices(poly) : [];
+
+        // Viewport calculation
+        let maxCoord = 10;
+        if (isBounded && labeledVerts.length) {
+          for (const v of labeledVerts) {
+            maxCoord = Math.max(maxCoord, v.x, v.y);
+          }
+          maxCoord = Math.min(24, Math.max(8, Math.ceil(maxCoord * 1.25)));
+        } else {
+          maxCoord = 12;
+        }
+        const xMin = -1.2;
+        const yMin = -1.2;
+        const xMax = maxCoord;
+        const yMax = maxCoord;
+
+        // Compute F values at vertices
+        let fMin = 0;
+        let fMax = 0;
+        let optVerts = [];
+        if (isBounded && labeledVerts.length) {
+          const vals = labeledVerts.map((v) => p.a * v.x + p.b * v.y);
+          fMin = Math.min(...vals);
+          fMax = Math.max(...vals);
+          optVerts = labeledVerts.filter((v) => Math.abs((p.a * v.x + p.b * v.y) - fMax) < 1e-6);
+        }
+
+        // Adjust sweep slider k range
+        const kMax = isBounded ? Math.max(10, Math.ceil(fMax + Math.max(4, (fMax - fMin) * 0.25))) : 40;
+        optEls.slK.min = "0";
+        optEls.slK.max = String(kMax);
+        optEls.slK.step = "0.5";
+        if (adjustK) {
+          const defaultK = isBounded ? Math.round((fMin + (fMax - fMin) * 0.5) * 2) / 2 : 10;
+          optEls.slK.value = String(Math.max(0, Math.min(kMax, defaultK)));
+        } else {
+          if (Number(optEls.slK.value) > kMax) optEls.slK.value = String(kMax);
+        }
+
+        const kVal = Number(optEls.slK.value);
+        optEls.valK.textContent = fmtDec(kVal);
+
+        currentOptState = {
+          params: p,
+          isBounded,
+          verts: labeledVerts,
+          fMin,
+          fMax,
+          optVerts,
+          kVal,
+          xMin, xMax, yMin, yMax
+        };
+
+        renderOptSVG();
+        renderOptDetails();
+        updateSweepNote();
+      }
+
+      function renderOptSVG() {
+        const st = currentOptState;
+        const svg = optEls.svg;
+        svg.innerHTML = "";
+        const W = 560, H = 560, pad = 42;
+        const { xMin, xMax, yMin, yMax, params: p, verts, optVerts, kVal, isBounded } = st;
+        const hideAns = optEls.chkHide.checked;
+
+        const sx = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+        const sy = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+        // Defs (arrow & clipPath)
+        const defs = svgEl("defs");
+        const marker = svgEl("marker", { id: "arrowOpt", markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: "auto" });
+        marker.appendChild(svgEl("path", { d: "M0,0 L0,6 L6,3 z", fill: "var(--text-main)" }));
+        defs.appendChild(marker);
+
+        const clip = svgEl("clipPath", { id: "plotClipOpt" });
+        clip.appendChild(svgEl("rect", { x: pad, y: pad, width: W - 2 * pad, height: H - 2 * pad }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Grid
+        const gridStep = xMax > 16 ? 2 : 1;
+        const gGrid = svgEl("g");
+        for (let x = 0; x <= Math.floor(xMax); x += gridStep) {
+          gGrid.appendChild(svgEl("line", {
+            x1: sx(x), y1: sy(yMin), x2: sx(x), y2: sy(yMax),
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+          if (x > 0) {
+            const tx = svgEl("text", {
+              x: sx(x), y: sy(0) + 18, "text-anchor": "middle",
+              fill: "var(--text-muted)", "font-size": 12
+            });
+            tx.textContent = x;
+            gGrid.appendChild(tx);
+          }
+        }
+        for (let y = 0; y <= Math.floor(yMax); y += gridStep) {
+          gGrid.appendChild(svgEl("line", {
+            x1: sx(xMin), y1: sy(y), x2: sx(xMax), y2: sy(y),
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+          if (y > 0) {
+            const ty = svgEl("text", {
+              x: sx(0) - 10, y: sy(y) + 4, "text-anchor": "end",
+              fill: "var(--text-muted)", "font-size": 12
+            });
+            ty.textContent = y;
+            gGrid.appendChild(ty);
+          }
+        }
+        svg.appendChild(gGrid);
+
+        // Axes
+        svg.appendChild(svgEl("line", {
+          x1: sx(xMin), y1: sy(0), x2: sx(xMax), y2: sy(0),
+          stroke: "var(--text-main)", "stroke-width": 2, "marker-end": "url(#arrowOpt)"
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: sx(0), y1: sy(yMin), x2: sx(0), y2: sy(yMax),
+          stroke: "var(--text-main)", "stroke-width": 2, "marker-end": "url(#arrowOpt)"
+        }));
+        const lblX = svgEl("text", { x: sx(xMax) + 8, y: sy(0) + 5, fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 });
+        lblX.textContent = "x";
+        svg.appendChild(lblX);
+        const lblY = svgEl("text", { x: sx(0), y: sy(yMax) - 10, "text-anchor": "middle", fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 });
+        lblY.textContent = "y";
+        svg.appendChild(lblY);
+
+        const gPlot = svgEl("g", { "clip-path": "url(#plotClipOpt)" });
+
+        // Shaded feasible region (even if unbounded, clip to view box)
+        let drawPoly = [{ x: 0, y: 0 }, { x: xMax + 2, y: 0 }, { x: xMax + 2, y: yMax + 2 }, { x: 0, y: yMax + 2 }];
+        drawPoly = clipPolygon(drawPoly, p.m1, p.n1, p.c1);
+        drawPoly = clipPolygon(drawPoly, p.m2, p.n2, p.c2);
+        if (drawPoly.length >= 3) {
+          const ptsAttr = drawPoly.map((pt) => `${sx(pt.x).toFixed(1)},${sy(pt.y).toFixed(1)}`).join(" ");
+          gPlot.appendChild(svgEl("polygon", {
+            points: ptsAttr,
+            fill: "rgba(37, 99, 235, 0.22)",
+            stroke: "var(--primary)",
+            "stroke-width": 2
+          }));
+        }
+
+        // Boundary line (1)
+        const seg1 = clipLineToBox(p.m1, p.n1, p.c1, xMin, xMax, yMin, yMax);
+        if (seg1) {
+          gPlot.appendChild(svgEl("line", {
+            x1: sx(seg1[0].x), y1: sy(seg1[0].y), x2: sx(seg1[1].x), y2: sy(seg1[1].y),
+            stroke: "#2563eb", "stroke-width": 2.6
+          }));
+        }
+
+        // Boundary line (2)
+        const seg2 = clipLineToBox(p.m2, p.n2, p.c2, xMin, xMax, yMin, yMax);
+        if (seg2) {
+          gPlot.appendChild(svgEl("line", {
+            x1: sx(seg2[0].x), y1: sy(seg2[0].y), x2: sx(seg2[1].x), y2: sy(seg2[1].y),
+            stroke: "#7c3aed", "stroke-width": 2.6
+          }));
+        }
+
+        // Sweep objective line ax + by = k
+        if (p.a !== 0 || p.b !== 0) {
+          const segObj = clipLineToBox(p.a, p.b, kVal, xMin, xMax, yMin, yMax);
+          if (segObj) {
+            gPlot.appendChild(svgEl("line", {
+              x1: sx(segObj[0].x), y1: sy(segObj[0].y), x2: sx(segObj[1].x), y2: sy(segObj[1].y),
+              stroke: "#d97706", "stroke-width": 3, "stroke-dasharray": "8 5"
+            }));
+          }
+        }
+
+        // Highlight optimal edge if multiple optimal vertices
+        if (!hideAns && isBounded && optVerts.length === 2) {
+          gPlot.appendChild(svgEl("line", {
+            x1: sx(optVerts[0].x), y1: sy(optVerts[0].y), x2: sx(optVerts[1].x), y2: sy(optVerts[1].y),
+            stroke: "#16a34a", "stroke-width": 6, "stroke-linecap": "round"
+          }));
+        }
+
+        svg.appendChild(gPlot);
+
+        // Draw vertices & labels
+        if (isBounded) {
+          for (const v of verts) {
+            const isOpt = !hideAns && optVerts.some((o) => o.label === v.label);
+            svg.appendChild(svgEl("circle", {
+              cx: sx(v.x), cy: sy(v.y), r: isOpt ? 7.5 : 5,
+              fill: isOpt ? "#16a34a" : "var(--bg-surface)",
+              stroke: isOpt ? "#14532d" : "var(--primary)",
+              "stroke-width": 2.5
+            }));
+
+            const offX = v.x === 0 ? -16 : 10;
+            const offY = v.y === 0 ? 18 : -10;
+            const txt = svgEl("text", {
+              x: sx(v.x) + offX,
+              y: sy(v.y) + offY,
+              "text-anchor": v.x === 0 ? "end" : "start",
+              fill: isOpt ? "#15803d" : "var(--text-main)",
+              "font-size": 12.5,
+              "font-weight": 700,
+              class: "svg-label"
+            });
+            txt.textContent = v.label === "O"
+              ? "O(0; 0)"
+              : `${v.label}(${fmtNum(v.x)}; ${fmtNum(v.y)})`;
+            svg.appendChild(txt);
+          }
+        }
+
+        // Line equation tags near top/right inside view
+        if (seg1) {
+          const mid1x = (seg1[0].x + seg1[1].x) * 0.5;
+          const mid1y = (seg1[0].y + seg1[1].y) * 0.5;
+          const t1 = svgEl("text", {
+            x: Math.min(W - pad - 10, Math.max(pad + 10, sx(mid1x))),
+            y: Math.min(H - pad - 10, Math.max(pad + 18, sy(mid1y) - 8)),
+            fill: "#2563eb", "font-size": 12, "font-weight": 700, "text-anchor": "middle", class: "svg-label"
+          });
+          t1.textContent = `(d₁): ${fmtLinearPlain(p.m1, p.n1)} = ${p.c1}`;
+          svg.appendChild(t1);
+        }
+        if (seg2) {
+          const mid2x = (seg2[0].x + seg2[1].x) * 0.5;
+          const mid2y = (seg2[0].y + seg2[1].y) * 0.5;
+          const t2 = svgEl("text", {
+            x: Math.min(W - pad - 10, Math.max(pad + 10, sx(mid2x))),
+            y: Math.min(H - pad - 10, Math.max(pad + 18, sy(mid2y) + 16)),
+            fill: "#7c3aed", "font-size": 12, "font-weight": 700, "text-anchor": "middle", class: "svg-label"
+          });
+          t2.textContent = `(d₂): ${fmtLinearPlain(p.m2, p.n2)} = ${p.c2}`;
+          svg.appendChild(t2);
+        }
+      }
+
+      function updateSweepNote() {
+        const st = currentOptState;
+        const box = optEls.sweepStatus;
+        if (!st.isBounded) {
+          box.className = "status-note warn";
+          box.innerHTML = "Miền nghiệm <strong>không bị chặn</strong> ở góc phần tư thứ nhất (vì thiếu ràng buộc cho <i>x</i> hoặc <i>y</i>). Biểu thức <i>F</i> có thể không có GTLN khi <i>a</i>, <i>b</i> &gt; 0.";
+          return;
+        }
+        const { kVal, fMin, fMax, params: p } = st;
+        if (p.a === 0 && p.b === 0) {
+          box.className = "status-note";
+          box.innerHTML = "Hàm mục tiêu đang là hằng số <i>F</i> = 0 trên toàn bộ miền nghiệm.";
+          return;
+        }
+        const hideAns = optEls.chkHide.checked;
+        if (kVal < fMin - 1e-6) {
+          box.className = "status-note";
+          box.innerHTML = `Đường mức <i>k</i> = <strong>${fmtDec(kVal)}</strong> chưa cắt miền nghiệm.`;
+        } else if (kVal <= fMax + 1e-6) {
+          if (!hideAns && Math.abs(kVal - fMax) < 0.26) {
+            box.className = "status-note ok";
+            box.innerHTML = `Đường mức đang tiếp xúc điểm cuối cùng của miền nghiệm! GTLN là <strong><i>F</i><sub>max</sub> = ${fmtNum(fMax)}</strong>.`;
+          } else {
+            box.className = "status-note ok";
+            box.innerHTML = `Đường mức <i>k</i> = <strong>${fmtDec(kVal)}</strong> <strong>có điểm chung</strong> với miền nghiệm. Tiếp tục tăng <i>k</i> để xem khi nào đường mức rời miền nghiệm!`;
+          }
+        } else {
+          box.className = "status-note warn";
+          box.innerHTML = `Đường mức <i>k</i> = <strong>${fmtDec(kVal)}</strong> đã <strong>nằm ngoài</strong> miền nghiệm (không còn điểm chung). Hãy giảm <i>k</i> dần về vị trí chạm cuối cùng!`;
+        }
+      }
+
+      function renderOptDetails() {
+        const st = currentOptState;
+        const hideAns = optEls.chkHide.checked;
+        optEls.resultPanel.classList.toggle("hidden", hideAns);
+        if (hideAns) return;
+
+        if (!st.isBounded || !st.verts.length) {
+          optEls.vertexTbody.innerHTML = `<tr><td colspan="4">Miền nghiệm không bị chặn nên không lập bảng GTLN trên các đỉnh.</td></tr>`;
+          optEls.solutionBox.innerHTML = `Hãy điều chỉnh để có ít nhất một hệ số <i>m</i> &gt; 0 (chặn theo <i>x</i>) và một hệ số <i>n</i> &gt; 0 (chặn theo <i>y</i>).`;
+          return;
+        }
+
+        const { verts, params: p, fMax, optVerts } = st;
+        optEls.vertexTbody.innerHTML = verts.map((v) => {
+          const val = p.a * v.x + p.b * v.y;
+          const isMax = Math.abs(val - fMax) < 1e-6;
+          return `<tr class="${isMax ? "row-max" : ""}">
+            <td><strong>${v.label}</strong></td>
+            <td>(${fmtNum(v.x)}; ${fmtNum(v.y)})</td>
+            <td>${fmtNum(val)}</td>
+            <td>${isMax ? "★ Giá trị lớn nhất" : "—"}</td>
+          </tr>`;
+        }).join("");
+
+        const optText = optVerts.length === 1
+          ? `tại đỉnh <strong>${optVerts[0].label}(${fmtNum(optVerts[0].x)}; ${fmtNum(optVerts[0].y)})</strong>`
+          : `tại cả đoạn thẳng nối các đỉnh <strong>${optVerts.map((v) => `${v.label}(${fmtNum(v.x)}; ${fmtNum(v.y)})`).join(" và ")}</strong>`;
+
+        optEls.solutionBox.innerHTML = `
+          <strong>Lời giải tóm tắt theo GDPT 2018:</strong><br/>
+          1. Biểu diễn miền nghiệm của hệ bất phương trình trên mặt phẳng tọa độ <i>Oxy</i>: được miền đa giác lồi với các đỉnh ${verts.map((v) => `${v.label}(${fmtNum(v.x)}; ${fmtNum(v.y)})`).join(", ")}.<br/>
+          2. Tính giá trị của <i>F</i>(<i>x</i>; <i>y</i>) = ${fmtLinear(p.a, p.b)} tại từng đỉnh (xem bảng trên).<br/>
+          3. So sánh các giá trị thu được, suy ra <strong><i>F</i><sub>max</sub> = ${fmtNum(fMax)}</strong> đạt được ${optText}.
+        `;
+      }
+
+      // Sweep animation
+      optEls.btnSweep.addEventListener("click", () => {
+        if (sweepTimer !== null) {
+          stopSweep();
+          return;
+        }
+        const st = currentOptState;
+        if (!st || !st.isBounded) return;
+        const hideAns = optEls.chkHide.checked;
+        let cur = 0;
+        const target = hideAns ? Number(optEls.slK.max) : st.fMax;
+        optEls.slK.value = "0";
+        optEls.btnSweep.textContent = "⏸ Dừng quét";
+        sweepTimer = setInterval(() => {
+          cur = Math.round((cur + 0.5) * 10) / 10;
+          if (cur >= target) {
+            cur = target;
+            optEls.slK.value = String(cur);
+            updateOpt(false);
+            stopSweep();
+            return;
+          }
+          optEls.slK.value = String(cur);
+          updateOpt(false);
+        }, 70);
+      });
+
+      [optEls.slA, optEls.slB, optEls.slM1, optEls.slN1, optEls.slC1, optEls.slM2, optEls.slN2, optEls.slC2].forEach((sl) => {
+        sl.addEventListener("input", () => {
+          stopSweep();
+          optEls.checkFeedback.classList.add("hidden");
+          updateOpt(true);
+        });
+      });
+
+      optEls.slK.addEventListener("input", () => {
+        stopSweep();
+        currentOptState.kVal = Number(optEls.slK.value);
+        optEls.valK.textContent = fmtDec(currentOptState.kVal);
+        renderOptSVG();
+        updateSweepNote();
+      });
+
+      optEls.chkHide.addEventListener("change", () => {
+        renderOptSVG();
+        renderOptDetails();
+        updateSweepNote();
+      });
+
+      optEls.btnReveal.addEventListener("click", () => {
+        optEls.chkHide.checked = !optEls.chkHide.checked;
+        renderOptSVG();
+        renderOptDetails();
+        updateSweepNote();
+      });
+
+      function applyPreset(idx) {
+        stopSweep();
+        const pr = PRESETS[idx];
+        optEls.slM1.value = pr.m1;
+        optEls.slN1.value = pr.n1;
+        optEls.slC1.value = pr.c1;
+        optEls.slM2.value = pr.m2;
+        optEls.slN2.value = pr.n2;
+        optEls.slC2.value = pr.c2;
+        optEls.slA.value = pr.a;
+        optEls.slB.value = pr.b;
+        optEls.contextText.innerHTML = `<strong>Tình huống vận dụng (${pr.name}):</strong> ${pr.desc}`;
+        optEls.inpFmax.value = "";
+        optEls.inpXopt.value = "";
+        optEls.inpYopt.value = "";
+        optEls.checkFeedback.classList.add("hidden");
+        optEls.chkHide.checked = true;
+        updateOpt(true);
+      }
+
+      optEls.btnRandom.addEventListener("click", () => {
+        let next = Math.floor(Math.random() * PRESETS.length);
+        if (next === lastPresetIdx) next = (next + 1) % PRESETS.length;
+        lastPresetIdx = next;
+        applyPreset(next);
+      });
+
+      optEls.btnReset.addEventListener("click", () => {
+        lastPresetIdx = 0;
+        applyPreset(0);
+      });
+
+      // Answer checker
+      optEls.btnCheck.addEventListener("click", () => {
+        const st = currentOptState;
+        const fb = optEls.checkFeedback;
+        fb.classList.remove("hidden");
+        if (!st || !st.isBounded) {
+          fb.className = "status-note warn";
+          fb.innerHTML = "Miền nghiệm hiện tại không bị chặn, chưa xác định được GTLN hữu hạn.";
+          return;
+        }
+        const fUser = parseNumOrFrac(optEls.inpFmax.value);
+        if (isNaN(fUser)) {
+          fb.className = "status-note warn";
+          fb.innerHTML = "Vui lòng nhập giá trị lớn nhất <i>F</i><sub>max</sub> (dạng số hoặc phân số như 25/2).";
+          return;
+        }
+        const fCorrect = Math.abs(fUser - st.fMax) < 0.02;
+
+        const xStr = optEls.inpXopt.value.trim();
+        const yStr = optEls.inpYopt.value.trim();
+        let coordMsg = "";
+        let coordOk = true;
+        if (xStr || yStr) {
+          const xu = parseNumOrFrac(xStr);
+          const yu = parseNumOrFrac(yStr);
+          if (isNaN(xu) || isNaN(yu)) {
+            coordOk = false;
+            coordMsg = " Bạn hãy kiểm tra lại định dạng tọa độ (<i>x</i><sub>0</sub>; <i>y</i><sub>0</sub>).";
+          } else {
+            // Check if point is feasible and yields fMax (works even for tie edge!)
+            const p = st.params;
+            const feasible = xu >= -0.02 && yu >= -0.02 &&
+              p.m1 * xu + p.n1 * yu <= p.c1 + 0.03 &&
+              p.m2 * xu + p.n2 * yu <= p.c2 + 0.03;
+            const valOk = Math.abs((p.a * xu + p.b * yu) - st.fMax) < 0.03;
+            if (feasible && valOk) {
+              coordMsg = ` Tọa độ (${fmtNum(xu)}; ${fmtNum(yu)}) cũng <strong>chính xác</strong>!`;
+            } else {
+              coordOk = false;
+              coordMsg = ` Tuy nhiên, điểm (${fmtNum(xu)}; ${fmtNum(yu)}) chưa đạt GTLN trên miền nghiệm.`;
+            }
+          }
+        }
+
+        if (fCorrect && coordOk) {
+          fb.className = "status-note ok";
+          fb.innerHTML = `<strong>Chính xác!</strong> Giá trị lớn nhất là <i>F</i><sub>max</sub> = <strong>${fmtNum(st.fMax)}</strong>.${coordMsg} Em có thể bỏ chọn “Ẩn kết quả để tự tính” để xem bảng so sánh các đỉnh.`;
+          optEls.chkHide.checked = false;
+          renderOptSVG();
+          renderOptDetails();
+          updateSweepNote();
+        } else if (fCorrect && !coordOk) {
+          fb.className = "status-note warn";
+          fb.innerHTML = `Bạn tính đúng <i>F</i><sub>max</sub> = <strong>${fmtNum(st.fMax)}</strong>!${coordMsg}`;
+        } else {
+          fb.className = "status-note err";
+          fb.innerHTML = `Chưa chính xác (bạn nhập <i>F</i><sub>max</sub> = ${fmtNum(fUser)}). Hãy tìm giao điểm của hai đường thẳng biên (<i>d</i><sub>1</sub>), (<i>d</i><sub>2</sub>), kiểm tra giá trị <i>F</i> tại tất cả các đỉnh hoặc kéo thanh trượt đường mức <i>F</i> = <i>k</i> nhé!`;
+        }
+      });
+
+      // ================== MODE 1: SINGLE INEQUALITY ==================
+      const s1Els = {
+        svg: document.getElementById("svg-single"),
+        m: document.getElementById("s1-m"),
+        n: document.getElementById("s1-n"),
+        c: document.getElementById("s1-c"),
+        vm: document.getElementById("v1-m"),
+        vn: document.getElementById("v1-n"),
+        vc: document.getElementById("v1-c"),
+        display: document.getElementById("single-display"),
+        bNote: document.getElementById("boundary-note"),
+        testStatus: document.getElementById("test-pt-status"),
+        pills: document.querySelectorAll("#sign-pills .sign-pill"),
+        quickBtns: document.querySelectorAll("#panel-mode-1 .quick-pts button")
+      };
+
+      const s1State = { op: "<=", tx: 0, ty: 0, dragging: false };
+      const S1_MIN = -6, S1_MAX = 6;
+      const S1_W = 560, S1_H = 560, S1_PAD = 42;
+      const s1sx = (x) => S1_PAD + ((x - S1_MIN) / (S1_MAX - S1_MIN)) * (S1_W - 2 * S1_PAD);
+      const s1sy = (y) => S1_H - S1_PAD - ((y - S1_MIN) / (S1_MAX - S1_MIN)) * (S1_H - 2 * S1_PAD);
+
+      function updateSingle() {
+        const m = Number(s1Els.m.value);
+        const n = Number(s1Els.n.value);
+        const c = Number(s1Els.c.value);
+        const op = s1State.op;
+        s1Els.vm.textContent = m;
+        s1Els.vn.textContent = n;
+        s1Els.vc.textContent = c;
+
+        const isStrict = op === "<" || op === ">";
+        s1Els.display.innerHTML = `${fmtLinear(m, n)} ${opSymbol(op)} ${c}`;
+        if (m === 0 && n === 0) {
+          s1Els.bNote.textContent = "Chú ý: Khi m = n = 0, bất đẳng thức không có đường thẳng bờ.";
+        } else {
+          s1Els.bNote.textContent = isStrict
+            ? "Dấu nghiêm ngặt (<, >): đường bờ vẽ nét đứt (không thuộc miền nghiệm)."
+            : "Dấu không nghiêm ngặt (≤, ≥): đường bờ vẽ nét liền (thuộc miền nghiệm).";
+        }
+
+        // Test point check
+        const lhs = m * s1State.tx + n * s1State.ty;
+        let ok = false;
+        if (op === "<=") ok = lhs <= c + EPS;
+        else if (op === ">=") ok = lhs >= c - EPS;
+        else if (op === "<") ok = lhs < c - EPS;
+        else ok = lhs > c + EPS;
+
+        s1Els.testStatus.className = ok ? "status-note ok" : "status-note err";
+        s1Els.testStatus.innerHTML = `Thay <i>M</i>(${s1State.tx}; ${s1State.ty}) vào vế trái: ${m}·(${s1State.tx}) + ${n}·(${s1State.ty}) = <strong>${lhs}</strong>. So sánh với ${c}: <strong>${lhs} ${opSymbol(op)} ${c}</strong> là <strong>${ok ? "ĐÚNG" : "SAI"}</strong> ⇒ Điểm <i>M</i> ${ok ? "<strong>thuộc</strong> miền nghiệm" : "<strong>không thuộc</strong> miền nghiệm"}.`;
+
+        renderSingleSVG(m, n, c, op, isStrict, ok);
+      }
+
+      function renderSingleSVG(m, n, c, op, isStrict, testOk) {
+        const svg = s1Els.svg;
+        svg.innerHTML = "";
+
+        const defs = svgEl("defs");
+        const marker = svgEl("marker", { id: "arrowS1", markerWidth: 8, markerHeight: 8, refX: 6, refY: 3, orient: "auto" });
+        marker.appendChild(svgEl("path", { d: "M0,0 L0,6 L6,3 z", fill: "var(--text-main)" }));
+        defs.appendChild(marker);
+
+        const clip = svgEl("clipPath", { id: "clipS1" });
+        clip.appendChild(svgEl("rect", { x: S1_PAD, y: S1_PAD, width: S1_W - 2 * S1_PAD, height: S1_H - 2 * S1_PAD }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Grid
+        for (let k = S1_MIN; k <= S1_MAX; k++) {
+          svg.appendChild(svgEl("line", {
+            x1: s1sx(k), y1: s1sy(S1_MIN), x2: s1sx(k), y2: s1sy(S1_MAX),
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+          svg.appendChild(svgEl("line", {
+            x1: s1sx(S1_MIN), y1: s1sy(k), x2: s1sx(S1_MAX), y2: s1sy(k),
+            stroke: "var(--border-color)", "stroke-width": 1
+          }));
+          if (k !== 0) {
+            const tx = svgEl("text", { x: s1sx(k), y: s1sy(0) + 16, "text-anchor": "middle", fill: "var(--text-muted)", "font-size": 11.5 });
+            tx.textContent = k < 0 ? `−${Math.abs(k)}` : k;
+            svg.appendChild(tx);
+            const ty = svgEl("text", { x: s1sx(0) - 8, y: s1sy(k) + 4, "text-anchor": "end", fill: "var(--text-muted)", "font-size": 11.5 });
+            ty.textContent = k < 0 ? `−${Math.abs(k)}` : k;
+            svg.appendChild(ty);
+          }
+        }
+
+        // Axes
+        svg.appendChild(svgEl("line", {
+          x1: s1sx(S1_MIN), y1: s1sy(0), x2: s1sx(S1_MAX), y2: s1sy(0),
+          stroke: "var(--text-main)", "stroke-width": 2, "marker-end": "url(#arrowS1)"
+        }));
+        svg.appendChild(svgEl("line", {
+          x1: s1sx(0), y1: s1sy(S1_MIN), x2: s1sx(0), y2: s1sy(S1_MAX),
+          stroke: "var(--text-main)", "stroke-width": 2, "marker-end": "url(#arrowS1)"
+        }));
+        const lblX = svgEl("text", { x: s1sx(S1_MAX) + 8, y: s1sy(0) + 5, fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 });
+        lblX.textContent = "x";
+        svg.appendChild(lblX);
+        const lblY = svgEl("text", { x: s1sx(0), y: s1sy(S1_MAX) - 10, "text-anchor": "middle", fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 });
+        lblY.textContent = "y";
+        svg.appendChild(lblY);
+
+        const gPlot = svgEl("g", { "clip-path": "url(#clipS1)" });
+        const box = [
+          { x: S1_MIN, y: S1_MIN },
+          { x: S1_MAX, y: S1_MIN },
+          { x: S1_MAX, y: S1_MAX },
+          { x: S1_MIN, y: S1_MAX }
+        ];
+        if (m === 0 && n === 0) {
+          const allOk = (op === "<=" && 0 <= c) || (op === ">=" && 0 >= c) || (op === "<" && 0 < c) || (op === ">" && 0 > c);
+          if (allOk) {
+            gPlot.appendChild(svgEl("rect", {
+              x: S1_PAD, y: S1_PAD, width: S1_W - 2 * S1_PAD, height: S1_H - 2 * S1_PAD,
+              fill: "rgba(37, 99, 235, 0.24)"
+            }));
+          }
+        } else {
+          const isLE = op === "<=" || op === "<";
+          const poly = isLE ? clipPolygon(box, m, n, c) : clipPolygon(box, -m, -n, -c);
+          if (poly.length >= 3) {
+            gPlot.appendChild(svgEl("polygon", {
+              points: poly.map((p) => `${s1sx(p.x).toFixed(1)},${s1sy(p.y).toFixed(1)}`).join(" "),
+              fill: "rgba(37, 99, 235, 0.24)",
+              stroke: "none"
+            }));
+          }
+          const seg = clipLineToBox(m, n, c, S1_MIN, S1_MAX, S1_MIN, S1_MAX);
+          if (seg) {
+            gPlot.appendChild(svgEl("line", {
+              x1: s1sx(seg[0].x), y1: s1sy(seg[0].y),
+              x2: s1sx(seg[1].x), y2: s1sy(seg[1].y),
+              stroke: "var(--primary)",
+              "stroke-width": 3,
+              "stroke-dasharray": isStrict ? "9 6" : "none"
+            }));
+          }
+        }
+        svg.appendChild(gPlot);
+
+        // Draggable test point M
+        const mx = s1sx(s1State.tx);
+        const my = s1sy(s1State.ty);
+        svg.appendChild(svgEl("circle", {
+          cx: mx, cy: my, r: 9,
+          fill: testOk ? "#16a34a" : "#dc2626",
+          stroke: "var(--bg-surface)", "stroke-width": 2.5,
+          style: "cursor: grab;"
+        }));
+        const tM = svgEl("text", {
+          x: mx + 12, y: my - 10,
+          fill: testOk ? "#15803d" : "#b91c1c",
+          "font-size": 13, "font-weight": 700, class: "svg-label"
+        });
+        tM.textContent = `M(${s1State.tx}; ${s1State.ty})`;
+        svg.appendChild(tM);
+      }
+
+      function moveTestPointFromPointer(evt) {
+        const rect = s1Els.svg.getBoundingClientRect();
+        const px = ((evt.clientX - rect.left) / rect.width) * S1_W;
+        const py = ((evt.clientY - rect.top) / rect.height) * S1_H;
+        let x = S1_MIN + ((px - S1_PAD) / (S1_W - 2 * S1_PAD)) * (S1_MAX - S1_MIN);
+        let y = S1_MAX - ((py - S1_PAD) / (S1_H - 2 * S1_PAD)) * (S1_MAX - S1_MIN);
+        x = Math.max(S1_MIN, Math.min(S1_MAX, Math.round(x)));
+        y = Math.max(S1_MIN, Math.min(S1_MAX, Math.round(y)));
+        if (x !== s1State.tx || y !== s1State.ty) {
+          s1State.tx = x;
+          s1State.ty = y;
+          updateSingle();
+        }
+      }
+
+      s1Els.svg.addEventListener("pointerdown", (e) => {
+        s1State.dragging = true;
+        s1Els.svg.setPointerCapture(e.pointerId);
+        moveTestPointFromPointer(e);
+      });
+      s1Els.svg.addEventListener("pointermove", (e) => {
+        if (!s1State.dragging) return;
+        moveTestPointFromPointer(e);
+      });
+      s1Els.svg.addEventListener("pointerup", () => { s1State.dragging = false; });
+      s1Els.svg.addEventListener("pointercancel", () => { s1State.dragging = false; });
+
+      [s1Els.m, s1Els.n, s1Els.c].forEach((sl) => sl.addEventListener("input", updateSingle));
+      s1Els.pills.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          s1Els.pills.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          s1State.op = btn.dataset.op;
+          updateSingle();
+        });
+      });
+      s1Els.quickBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const [tx, ty] = btn.dataset.pt.split(",").map(Number);
+          s1State.tx = tx;
+          s1State.ty = ty;
+          updateSingle();
+        });
+      });
+
+      // Init first render
+      applyPreset(0);
+      updateSingle();
+
+      // Core HLTT integration
+      window.addEventListener("load", () => {
+        if (window.HLTT) {
+          HLTT.initLessonHeader("Bất phương trình hai ẩn và tối ưu F = ax + by", "../../index.html");
+          HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+            "Gợi ý 1 (Xác định miền nghiệm): Với mỗi bất phương trình m·x + n·y ≤ c, hãy vẽ đường thẳng bờ m·x + n·y = c rồi thử điểm O(0; 0) để giữ lại nửa mặt phẳng thỏa mãn. Giao của các nửa mặt phẳng (kể cả x ≥ 0, y ≥ 0) là miền đa giác nghiệm.",
+            "Gợi ý 2 (Tìm tọa độ các đỉnh): Các đỉnh của miền đa giác gồm gốc O(0; 0), hai giao điểm nằm trên trục Ox, Oy (lấy giao điểm gần gốc O hơn) và giao điểm của hai đường thẳng biên (d₁), (d₂) tìm được bằng cách giải hệ hai phương trình bậc nhất hai ẩn.",
+            "Gợi ý 3 (Tìm GTLN của F): Theo kiến thức Toán 10 GDPT 2018, giá trị lớn nhất của biểu thức F(x; y) = ax + by trên miền đa giác luôn đạt tại ít nhất một trong các đỉnh của miền đó. Bạn có thể thay lần lượt tọa độ các đỉnh vào F để so sánh, hoặc kéo đường mức ax + by = k đến vị trí cuối cùng còn chạm miền nghiệm!"
+          ]);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

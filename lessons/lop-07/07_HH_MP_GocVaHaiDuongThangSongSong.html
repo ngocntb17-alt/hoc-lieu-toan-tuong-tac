@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Góc và hai đường thẳng song song | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Kéo góc nghiêng đường thẳng cắt hai đường thẳng song song để quan sát góc so le trong, đồng vị, trong cùng phía." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --col-pair-1: #2563eb;
+      --col-pair-1-soft: rgba(37, 99, 235, 0.22);
+      --col-pair-2: #ea580c;
+      --col-pair-2-soft: rgba(234, 88, 12, 0.22);
+      --col-ok: #15803d;
+      --col-ok-bg: rgba(21, 128, 61, 0.12);
+      --col-err: #b91c1c;
+      --col-err-bg: rgba(185, 28, 28, 0.12);
+      --col-guide: #9333ea;
+    }
+
+    * { box-sizing: border-box; }
+
+    .hltt-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .intro-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .concept-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 0.75rem 0.9rem;
+      border-left: 4px solid var(--primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+
+    .concept-chip:hover {
+      transform: translateY(-2px);
+    }
+
+    .concept-chip.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--bg-surface));
+    }
+
+    .concept-chip h3 {
+      margin: 0 0 0.2rem;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .concept-chip p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .section-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.08rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      background: var(--bg-body);
+    }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .tab-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .controls-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      margin-bottom: 0.9rem;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1 1 280px;
+      min-width: 240px;
+    }
+
+    .slider-group label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .angle-pill {
+      min-width: 56px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.9rem;
+    }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.84rem;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      padding: 0.28rem 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+    }
+
+    .toggle-label input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .svg-stage {
+      width: 100%;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .drag-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 0.35rem 0.6rem;
+      border-top: 1px dashed var(--border-color);
+      background: var(--bg-surface);
+    }
+
+    .readout-box {
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .readout-main {
+      font-size: 1rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .math-eq {
+      font-weight: 700;
+      font-size: 1.06rem;
+      color: var(--primary);
+    }
+
+    .ang-hat {
+      position: relative;
+      display: inline-block;
+      padding-top: 0.14em;
+      font-weight: 700;
+    }
+
+    .ang-hat::before {
+      content: "ˆ";
+      position: absolute;
+      top: -0.42em;
+      left: 50%;
+      transform: translateX(-50%) scaleX(1.3);
+      font-size: 0.9em;
+      line-height: 1;
+    }
+
+    .tag-blue { color: var(--col-pair-1); font-weight: 700; }
+    .tag-orange { color: var(--col-pair-2); font-weight: 700; }
+
+    .all-pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.65rem;
+      width: 100%;
+    }
+
+    .mini-summary {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .mini-summary strong {
+      display: block;
+      margin-bottom: 0.2rem;
+      color: var(--primary);
+    }
+
+    /* Practice Section */
+    .practice-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.05fr) minmax(260px, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .answer-row input[type="number"] {
+      width: 115px;
+      padding: 0.5rem 0.65rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .answer-row input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok {
+      background: var(--col-ok-bg);
+      border-color: var(--col-ok);
+      color: var(--text-main);
+    }
+    .feedback-box.err {
+      background: var(--col-err-bg);
+      border-color: var(--col-err);
+      color: var(--text-main);
+    }
+
+    .hint-wrap {
+      margin-top: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .hint-box {
+      width: 100%;
+    }
+
+    .score-pill {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 780px) {
+      .intro-bar,
+      .all-pairs-grid,
+      .practice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hltt-section {
+        padding: 0.85rem 0.9rem;
+      }
+
+      .slider-group {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Tóm tắt kiến thức GDPT 2018 -->
+    <section class="intro-bar" aria-label="Tóm tắt tính chất">
+      <button type="button" class="concept-chip active" data-quick-mode="soletrong">
+        <h3>1. Góc so le trong</h3>
+        <p>Khác phía đường thẳng <em>c</em>, nằm giữa <em>a</em> và <em>b</em>. Khi <strong>a ∥ b</strong> thì <strong>bằng nhau</strong> (dạng chữ Z).</p>
+      </button>
+      <button type="button" class="concept-chip" data-quick-mode="dongvi">
+        <h3>2. Góc đồng vị</h3>
+        <p>Cùng vị trí tại đỉnh <em>A</em> và đỉnh <em>B</em>. Khi <strong>a ∥ b</strong> thì <strong>bằng nhau</strong> (dạng chữ F).</p>
+      </button>
+      <button type="button" class="concept-chip" data-quick-mode="trongcungphia">
+        <h3>3. Góc trong cùng phía</h3>
+        <p>Cùng phía đường thẳng <em>c</em>, nằm giữa <em>a</em> và <em>b</em>. Khi <strong>a ∥ b</strong> thì <strong>bù nhau</strong> (tổng 180°, dạng chữ U).</p>
+      </button>
+    </section>
+
+    <!-- Khu vực mô phỏng SVG tương tác -->
+    <section class="hltt-section" aria-label="Mô phỏng tương tác">
+      <h2 class="section-title">
+        <span>Khám phá: Đường thẳng <em>c</em> cắt hai đường thẳng song song <em>a ∥ b</em></span>
+        <span class="badge">Toán 7 · Hình học trực quan</span>
+      </h2>
+
+      <div class="tab-row" role="tablist" aria-label="Chọn loại cặp góc">
+        <button type="button" class="tab-btn active" data-mode="soletrong">So le trong</button>
+        <button type="button" class="tab-btn" data-mode="dongvi">Đồng vị</button>
+        <button type="button" class="tab-btn" data-mode="trongcungphia">Trong cùng phía</button>
+        <button type="button" class="tab-btn" data-mode="all">Xem tất cả góc</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="slider-group">
+          <label for="angle-slider">Góc nghiêng đường <em>c</em>:</label>
+          <input type="range" id="angle-slider" min="30" max="150" step="1" value="62" />
+          <span class="angle-pill" id="angle-display">62°</span>
+        </div>
+
+        <div class="quick-btns">
+          <button type="button" class="btn btn-sm" id="btn-minus">-5°</button>
+          <button type="button" class="btn btn-sm" id="btn-90">90°</button>
+          <button type="button" class="btn btn-sm" id="btn-plus">+5°</button>
+          <button type="button" class="btn btn-sm" id="btn-next-pair">🔁 Đổi cặp góc</button>
+          <button type="button" class="btn btn-sm" id="btn-random-angle">🎲 Góc ngẫu nhiên</button>
+        </div>
+
+        <div class="quick-btns">
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-guide" checked />
+            <span>Nét gợi nhớ (Z / F / U)</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="chk-hide-result" />
+            <span>🙈 Ẩn kết quả để tự tính</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="svg-stage">
+        <svg id="sim-svg" viewBox="0 0 640 340" role="img" aria-label="Mô phỏng hai đường thẳng song song a và b bị cắt bởi đường thẳng c">
+          <g id="sim-guide-layer"></g>
+          <g id="sim-sector-layer"></g>
+          <g id="sim-lines-layer"></g>
+          <g id="sim-label-layer"></g>
+          <g id="sim-handle-layer"></g>
+        </svg>
+        <div class="drag-hint">Mẹo: Em có thể kéo trực tiếp hai chấm tròn tím trên đường thẳng <em>c</em> hoặc kéo thanh trượt để thay đổi góc nghiêng.</div>
+      </div>
+
+      <div class="readout-box" id="readout-box" aria-live="polite"></div>
+    </section>
+
+    <!-- Khu vực luyện tập & kiểm tra đáp số -->
+    <section class="hltt-section" aria-label="Luyện tập tự kiểm tra">
+      <h2 class="section-title">
+        <span>Thực hành tự tính số đo góc</span>
+        <span class="score-pill" id="score-pill">Đúng: 0 / 0 câu</span>
+      </h2>
+
+      <div class="practice-grid">
+        <div class="svg-stage">
+          <svg id="quiz-svg" viewBox="0 0 420 260" role="img" aria-label="Hình vẽ bài tập tính số đo góc">
+            <g id="quiz-sector-layer"></g>
+            <g id="quiz-lines-layer"></g>
+            <g id="quiz-label-layer"></g>
+          </svg>
+        </div>
+
+        <div>
+          <div class="question-text" id="quiz-question"></div>
+
+          <div class="answer-row">
+            <label for="quiz-input" style="font-weight:600;">Đáp số:</label>
+            <input type="number" id="quiz-input" min="1" max="179" placeholder="?" />
+            <span style="font-weight:700;">độ (°)</span>
+            <button type="button" class="btn btn-primary" id="btn-check">✅ Kiểm tra</button>
+            <button type="button" class="btn" id="btn-new-quiz">🔄 Đổi bài mới</button>
+          </div>
+
+          <div class="feedback-box" id="quiz-feedback" aria-live="polite"></div>
+
+          <button type="button" class="btn btn-sm" id="btn-sync-sim">📐 Đưa góc này lên hình mô phỏng</button>
+
+          <div class="hint-wrap">
+            <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+            <div id="hint-box" class="hint-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const PAIRS = {
+        soletrong: [
+          { a: "A3", b: "B1", label: "so le trong", guide: "Z" },
+          { a: "A4", b: "B2", label: "so le trong", guide: "Z-rev" }
+        ],
+        dongvi: [
+          { a: "A1", b: "B1", label: "đồng vị", guide: "F-tr" },
+          { a: "A2", b: "B2", label: "đồng vị", guide: "F-tl" },
+          { a: "A3", b: "B3", label: "đồng vị", guide: "F-bl" },
+          { a: "A4", b: "B4", label: "đồng vị", guide: "F-br" }
+        ],
+        trongcungphia: [
+          { a: "A3", b: "B2", label: "trong cùng phía", guide: "U-left" },
+          { a: "A4", b: "B1", label: "trong cùng phía", guide: "U-right" }
+        ]
+      };
+
+      const ANGLE_NAMES_HTML = {
+        A1: '<span class="ang-hat">A</span><sub>1</sub>',
+        A2: '<span class="ang-hat">A</span><sub>2</sub>',
+        A3: '<span class="ang-hat">A</span><sub>3</sub>',
+        A4: '<span class="ang-hat">A</span><sub>4</sub>',
+        B1: '<span class="ang-hat">B</span><sub>1</sub>',
+        B2: '<span class="ang-hat">B</span><sub>2</sub>',
+        B3: '<span class="ang-hat">B</span><sub>3</sub>',
+        B4: '<span class="ang-hat">B</span><sub>4</sub>'
+      };
+
+      const ANGLE_NAMES_TEXT = {
+        A1: "Â₁", A2: "Â₂", A3: "Â₃", A4: "Â₄",
+        B1: "B̂₁", B2: "B̂₂", B3: "B̂₃", B4: "B̂₄"
+      };
+
+      // Các góc cùng số đo với alpha (góc nghiêng hướng lên bên phải của c)
+      const ALPHA_SET = new Set(["A1", "A3", "B1", "B3"]);
+
+      const state = {
+        alpha: 62,
+        mode: "soletrong",
+        pairIndex: 0,
+        showGuide: true,
+        hideResult: false,
+        dragging: false,
+        quiz: null,
+        quizAnswered: false,
+        correctCount: 0,
+        totalCount: 0
+      };
+
+      const hints = [
+        "Bước 1: Quan sát vị trí hai góc so với đường thẳng cắt c và hai đường thẳng a, b để xác định đúng cặp góc.",
+        "Bước 2: Nhớ tính chất khi a ∥ b: hai góc so le trong bằng nhau; hai góc đồng vị bằng nhau; hai góc trong cùng phía bù nhau (tổng bằng 180°).",
+        "Bước 3: Áp dụng tính chất để tính số đo góc cần tìm từ góc đã cho (giữ nguyên số đo nếu bằng nhau, hoặc lấy 180° trừ đi số đo góc đã cho nếu bù nhau)."
+      ];
+
+      function el(tag, attrs, parent) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          node.setAttribute(k, v);
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function degToRad(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      function angleValue(code, alpha) {
+        return ALPHA_SET.has(code) ? alpha : 180 - alpha;
+      }
+
+      function sectorRange(pos, alpha) {
+        // pos: 1 (trên-phải), 2 (trên-trái), 3 (dưới-trái), 4 (dưới-phải)
+        if (pos === 1) return [0, alpha];
+        if (pos === 2) return [alpha, 180];
+        if (pos === 3) return [180, 180 + alpha];
+        return [180 + alpha, 360];
+      }
+
+      function makeSectorPath(vx, vy, r, startDeg, endDeg) {
+        const s = degToRad(startDeg);
+        const e = degToRad(endDeg);
+        const x1 = vx + r * Math.cos(s);
+        const y1 = vy - r * Math.sin(s);
+        const x2 = vx + r * Math.cos(e);
+        const y2 = vy - r * Math.sin(e);
+        // Đi ngược chiều kim đồng hồ trong hệ tọa độ toán => sweep-flag = 0 trong SVG
+        return `M ${vx.toFixed(2)} ${vy.toFixed(2)} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 0 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      }
+
+      function makeArcPath(vx, vy, r, startDeg, endDeg) {
+        const s = degToRad(startDeg);
+        const e = degToRad(endDeg);
+        const x1 = vx + r * Math.cos(s);
+        const y1 = vy - r * Math.sin(s);
+        const x2 = vx + r * Math.cos(e);
+        const y2 = vy - r * Math.sin(e);
+        return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 0 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+      }
+
+      function computeGeometry(cfg, alpha) {
+        const rad = degToRad(alpha);
+        const ux = Math.cos(rad);
+        const uy = -Math.sin(rad); // SVG +y hướng xuống dưới
+        const h = (cfg.yB - cfg.yA) / 2;
+        const yM = (cfg.yA + cfg.yB) / 2;
+        const cot = Math.cos(rad) / Math.sin(rad);
+        const A = { x: cfg.cx + h * cot, y: cfg.yA };
+        const B = { x: cfg.cx - h * cot, y: cfg.yB };
+        const CTop = { x: A.x + cfg.ext * ux, y: A.y + cfg.ext * uy };
+        const CBot = { x: B.x - cfg.ext * ux, y: B.y - cfg.ext * uy };
+        return { A, B, CTop, CBot, ux, uy, yM };
+      }
+
+      function drawParallelTicks(parent, x, y) {
+        const d = `M ${x - 6} ${y - 5} L ${x} ${y} L ${x - 6} ${y + 5} M ${x + 1} ${y - 5} L ${x + 7} ${y} L ${x + 1} ${y + 5}`;
+        el("path", {
+          d,
+          fill: "none",
+          stroke: "var(--text-muted)",
+          "stroke-width": 1.8,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        }, parent);
+      }
+
+      function drawGuideShape(parent, geom, cfg, guideCode) {
+        const { A, B, CTop, CBot } = geom;
+        const len = 95;
+        let d = "";
+
+        if (guideCode === "Z") {
+          d = `M ${A.x - len} ${A.y} L ${A.x} ${A.y} L ${B.x} ${B.y} L ${B.x + len} ${B.y}`;
+        } else if (guideCode === "Z-rev") {
+          d = `M ${A.x + len} ${A.y} L ${A.x} ${A.y} L ${B.x} ${B.y} L ${B.x - len} ${B.y}`;
+        } else if (guideCode === "F-tr") {
+          d = `M ${CTop.x} ${CTop.y} L ${B.x} ${B.y} M ${A.x} ${A.y} L ${A.x + len} ${A.y} M ${B.x} ${B.y} L ${B.x + len} ${B.y}`;
+        } else if (guideCode === "F-tl") {
+          d = `M ${CTop.x} ${CTop.y} L ${B.x} ${B.y} M ${A.x} ${A.y} L ${A.x - len} ${A.y} M ${B.x} ${B.y} L ${B.x - len} ${B.y}`;
+        } else if (guideCode === "F-bl") {
+          d = `M ${A.x} ${A.y} L ${CBot.x} ${CBot.y} M ${A.x} ${A.y} L ${A.x - len} ${A.y} M ${B.x} ${B.y} L ${B.x - len} ${B.y}`;
+        } else if (guideCode === "F-br") {
+          d = `M ${A.x} ${A.y} L ${CBot.x} ${CBot.y} M ${A.x} ${A.y} L ${A.x + len} ${A.y} M ${B.x} ${B.y} L ${B.x + len} ${B.y}`;
+        } else if (guideCode === "U-left") {
+          d = `M ${A.x - len} ${A.y} L ${A.x} ${A.y} L ${B.x} ${B.y} L ${B.x - len} ${B.y}`;
+        } else if (guideCode === "U-right") {
+          d = `M ${A.x + len} ${A.y} L ${A.x} ${A.y} L ${B.x} ${B.y} L ${B.x + len} ${B.y}`;
+        }
+
+        if (!d) return;
+        el("path", {
+          d,
+          fill: "none",
+          stroke: "var(--col-guide)",
+          "stroke-width": 8,
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: 0.24
+        }, parent);
+        el("path", {
+          d,
+          fill: "none",
+          stroke: "var(--col-guide)",
+          "stroke-width": 2.4,
+          "stroke-dasharray": "7 6",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: 0.78
+        }, parent);
+      }
+
+      const simCfg = {
+        cx: 320,
+        yA: 105,
+        yB: 235,
+        xLeft: 52,
+        xRight: 588,
+        ext: 72,
+        sectorR: 42
+      };
+
+      function getCurrentPair() {
+        const list = PAIRS[state.mode];
+        if (!list) return null;
+        return list[state.pairIndex % list.length];
+      }
+
+      function renderSim() {
+        const guideLayer = document.getElementById("sim-guide-layer");
+        const sectorLayer = document.getElementById("sim-sector-layer");
+        const linesLayer = document.getElementById("sim-lines-layer");
+        const labelLayer = document.getElementById("sim-label-layer");
+        const handleLayer = document.getElementById("sim-handle-layer");
+
+        guideLayer.innerHTML = "";
+        sectorLayer.innerHTML = "";
+        linesLayer.innerHTML = "";
+        labelLayer.innerHTML = "";
+        handleLayer.innerHTML = "";
+
+        const alpha = state.alpha;
+        const geom = computeGeometry(simCfg, alpha);
+        const { A, B, CTop, CBot } = geom;
+        const pair = getCurrentPair();
+
+        // Cập nhật giao diện điều khiển
+        document.getElementById("angle-slider").value = alpha;
+        document.getElementById("angle-display").textContent = state.hideResult ? "?°" : `${alpha}°`;
+        document.getElementById("btn-next-pair").disabled = state.mode === "all";
+
+        // Vẽ nét gợi nhớ Z / F / U
+        if (pair && state.showGuide) {
+          drawGuideShape(guideLayer, geom, simCfg, pair.guide);
+        }
+
+        // Vẽ 8 góc (hoặc làm nổi bật cặp góc đang chọn)
+        const vertices = [
+          { prefix: "A", p: A },
+          { prefix: "B", p: B }
+        ];
+
+        vertices.forEach(({ prefix, p }) => {
+          for (let pos = 1; pos <= 4; pos++) {
+            const code = prefix + pos;
+            const [sDeg, eDeg] = sectorRange(pos, alpha);
+            const span = eDeg - sDeg;
+            const midRad = degToRad((sDeg + eDeg) / 2);
+            const val = angleValue(code, alpha);
+
+            let role = "none";
+            if (state.mode === "all") {
+              role = ALPHA_SET.has(code) ? "all-1" : "all-2";
+            } else if (pair) {
+              if (code === pair.a) role = "pair-a";
+              else if (code === pair.b) role = "pair-b";
+            }
+
+            if (role !== "none") {
+              let fill = "var(--col-pair-1-soft)";
+              let stroke = "var(--col-pair-1)";
+              let r = simCfg.sectorR;
+
+              if (role === "pair-b") {
+                if (state.mode === "trongcungphia") {
+                  fill = "var(--col-pair-2-soft)";
+                  stroke = "var(--col-pair-2)";
+                } else {
+                  fill = "var(--col-pair-1-soft)";
+                  stroke = "var(--col-pair-1)";
+                }
+              } else if (role === "all-2") {
+                fill = "var(--col-pair-2-soft)";
+                stroke = "var(--col-pair-2)";
+              }
+
+              if (role === "pair-a" || role === "pair-b") r = 46;
+
+              // Nếu là 90 độ trên cặp đang chọn, vẽ cung kèm ký hiệu vuông góc nhỏ
+              el("path", {
+                d: makeSectorPath(p.x, p.y, r, sDeg, eDeg),
+                fill,
+                stroke: "none"
+              }, sectorLayer);
+
+              el("path", {
+                d: makeArcPath(p.x, p.y, r, sDeg, eDeg),
+                fill: "none",
+                stroke,
+                "stroke-width": role === "pair-a" || role === "pair-b" ? 2.6 : 1.8
+              }, sectorLayer);
+
+              if (val === 90 && (role === "pair-a" || role === "pair-b")) {
+                const sq = 13;
+                const d1 = degToRad(sDeg);
+                const d2 = degToRad(eDeg);
+                const p1x = p.x + sq * Math.cos(d1);
+                const p1y = p.y - sq * Math.sin(d1);
+                const p2x = p1x + sq * Math.cos(d2);
+                const p2y = p1y - sq * Math.sin(d2);
+                const p3x = p.x + sq * Math.cos(d2);
+                const p3y = p.y - sq * Math.sin(d2);
+                el("path", {
+                  d: `M ${p1x} ${p1y} L ${p2x} ${p2y} L ${p3x} ${p3y}`,
+                  fill: "none",
+                  stroke,
+                  "stroke-width": 1.8
+                }, sectorLayer);
+              }
+            }
+
+            // Nhãn tên góc và số đo
+            const labelDist = span < 55 ? 62 : 55;
+            const lx = p.x + labelDist * Math.cos(midRad);
+            const ly = p.y - labelDist * Math.sin(midRad);
+
+            const isActive = role === "pair-a" || role === "pair-b";
+            const isAll = state.mode === "all";
+            const fillColor =
+              role === "pair-b" && state.mode === "trongcungphia"
+                ? "var(--col-pair-2)"
+                : isActive
+                ? "var(--col-pair-1)"
+                : isAll
+                ? role === "all-1"
+                  ? "var(--col-pair-1)"
+                  : "var(--col-pair-2)"
+                : "var(--text-muted)";
+
+            const text = el("text", {
+              x: lx,
+              y: ly,
+              "text-anchor": "middle",
+              "dominant-baseline": "middle",
+              fill: fillColor,
+              "font-size": isActive ? 14 : 12.5,
+              "font-weight": isActive || isAll ? 700 : 500
+            }, labelLayer);
+            text.textContent = `${prefix}${pos}`;
+
+            // Hiện số đo bên dưới nhãn khi cần
+            let showVal = false;
+            if (isAll) showVal = !state.hideResult;
+            else if (role === "pair-a") showVal = true;
+            else if (role === "pair-b") showVal = !state.hideResult;
+
+            if (showVal || (role === "pair-b" && state.hideResult)) {
+              const valText = el("text", {
+                x: lx,
+                y: ly + 15,
+                "text-anchor": "middle",
+                "dominant-baseline": "middle",
+                fill: fillColor,
+                "font-size": 12.5,
+                "font-weight": 700
+              }, labelLayer);
+              valText.textContent = role === "pair-b" && state.hideResult ? "?°" : `${val}°`;
+            }
+          }
+        });
+
+        // Vẽ hai đường thẳng song song a, b và đường cắt c
+        el("line", {
+          x1: simCfg.xLeft, y1: simCfg.yA, x2: simCfg.xRight, y2: simCfg.yA,
+          stroke: "var(--text-main)", "stroke-width": 2.6, "stroke-linecap": "round"
+        }, linesLayer);
+        el("line", {
+          x1: simCfg.xLeft, y1: simCfg.yB, x2: simCfg.xRight, y2: simCfg.yB,
+          stroke: "var(--text-main)", "stroke-width": 2.6, "stroke-linecap": "round"
+        }, linesLayer);
+        el("line", {
+          x1: CBot.x, y1: CBot.y, x2: CTop.x, y2: CTop.y,
+          stroke: "var(--primary)", "stroke-width": 2.6, "stroke-linecap": "round"
+        }, linesLayer);
+
+        // Ký hiệu hai đường song song (mũi tên kép >>)
+        drawParallelTicks(linesLayer, 108, simCfg.yA);
+        drawParallelTicks(linesLayer, 108, simCfg.yB);
+
+        // Tên đường thẳng a, b, c
+        const tA = el("text", { x: simCfg.xRight + 14, y: simCfg.yA + 5, fill: "var(--text-main)", "font-size": 16, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tA.textContent = "a";
+        const tB = el("text", { x: simCfg.xRight + 14, y: simCfg.yB + 5, fill: "var(--text-main)", "font-size": 16, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tB.textContent = "b";
+        const tC = el("text", { x: CTop.x + 14, y: CTop.y - 6, fill: "var(--primary)", "font-size": 16, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tC.textContent = "c";
+
+        // Điểm giao A, B
+        [{ p: A, name: "A", dy: -16 }, { p: B, name: "B", dy: 24 }].forEach(({ p, name, dy }) => {
+          el("circle", { cx: p.x, cy: p.y, r: 4.5, fill: "var(--bg-surface)", stroke: "var(--text-main)", "stroke-width": 2.2 }, linesLayer);
+          const lbl = el("text", { x: p.x + 12, y: p.y + (name === "A" ? -12 : 20), fill: "var(--text-main)", "font-size": 14, "font-weight": 700 }, labelLayer);
+          lbl.textContent = name;
+        });
+
+        // Tay nắm kéo góc nghiêng trên hai đầu đường c
+        [CTop, CBot].forEach((pt) => {
+          const g = el("g", { class: "drag-handle" }, handleLayer);
+          el("circle", { cx: pt.x, cy: pt.y, r: 16, fill: "transparent" }, g);
+          el("circle", { cx: pt.x, cy: pt.y, r: 8, fill: "var(--col-guide)", stroke: "#fff", "stroke-width": 2.2 }, g);
+          g.addEventListener("pointerdown", startDrag);
+        });
+
+        renderReadout(pair, alpha);
+      }
+
+      function renderReadout(pair, alpha) {
+        const box = document.getElementById("readout-box");
+        const beta = 180 - alpha;
+
+        if (state.mode === "all") {
+          const v1 = state.hideResult ? "?°" : `${alpha}°`;
+          const v2 = state.hideResult ? "?°" : `${beta}°`;
+          box.innerHTML = `
+            <div class="all-pairs-grid">
+              <div class="mini-summary">
+                <strong>So le trong (bằng nhau)</strong>
+                ${ANGLE_NAMES_HTML.A3} = ${ANGLE_NAMES_HTML.B1} = <span class="tag-blue">${v1}</span><br/>
+                ${ANGLE_NAMES_HTML.A4} = ${ANGLE_NAMES_HTML.B2} = <span class="tag-orange">${v2}</span>
+              </div>
+              <div class="mini-summary">
+                <strong>Đồng vị (bằng nhau)</strong>
+                ${ANGLE_NAMES_HTML.A1} = ${ANGLE_NAMES_HTML.B1} = ${ANGLE_NAMES_HTML.A3} = ${ANGLE_NAMES_HTML.B3} = <span class="tag-blue">${v1}</span><br/>
+                ${ANGLE_NAMES_HTML.A2} = ${ANGLE_NAMES_HTML.B2} = ${ANGLE_NAMES_HTML.A4} = ${ANGLE_NAMES_HTML.B4} = <span class="tag-orange">${v2}</span>
+              </div>
+              <div class="mini-summary">
+                <strong>Trong cùng phía (bù nhau)</strong>
+                ${ANGLE_NAMES_HTML.A3} + ${ANGLE_NAMES_HTML.B2} = 180°<br/>
+                ${ANGLE_NAMES_HTML.A4} + ${ANGLE_NAMES_HTML.B1} = 180°
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const valA = angleValue(pair.a, alpha);
+        const valB = angleValue(pair.b, alpha);
+        const nameA = ANGLE_NAMES_HTML[pair.a];
+        const nameB = ANGLE_NAMES_HTML[pair.b];
+        const idxText = `${state.pairIndex + 1}/${PAIRS[state.mode].length}`;
+
+        if (state.mode === "trongcungphia") {
+          const eqHtml = state.hideResult
+            ? `${nameA} + ${nameB} = 180° ⇒ ${nameB} = 180° − ${valA}° = ?°`
+            : `${nameA} + ${nameB} = ${valA}° + ${valB}° = 180°`;
+          box.innerHTML = `
+            <div class="readout-main">
+              Cặp góc <strong>${pair.label}</strong> (${idxText}):
+              <span class="tag-blue">${nameA}</span> và <span class="tag-orange">${nameB}</span>.<br/>
+              Vì <strong>a ∥ b</strong> nên hai góc này <strong>bù nhau</strong>:
+              <span class="math-eq">${eqHtml}</span>
+            </div>
+            <span class="badge">${state.hideResult ? "Đang ẩn kết quả để tự tính" : "Tổng luôn bằng 180°"}</span>
+          `;
+        } else {
+          const eqHtml = state.hideResult
+            ? `${nameA} = ${nameB} ⇒ ${nameB} = ?°`
+            : `${nameA} = ${nameB} = ${valA}°`;
+          box.innerHTML = `
+            <div class="readout-main">
+              Cặp góc <strong>${pair.label}</strong> (${idxText}):
+              <span class="tag-blue">${nameA}</span> và <span class="tag-blue">${nameB}</span>.<br/>
+              Vì <strong>a ∥ b</strong> nên hai góc này <strong>bằng nhau</strong>:
+              <span class="math-eq">${eqHtml}</span>
+            </div>
+            <span class="badge">${state.hideResult ? "Đang ẩn kết quả để tự tính" : "Luôn có số đo bằng nhau"}</span>
+          `;
+        }
+      }
+
+      // Kéo trực tiếp đường thẳng c
+      function clientToSvgPoint(svg, clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      }
+
+      function startDrag(e) {
+        e.preventDefault();
+        state.dragging = true;
+        updateAngleFromPointer(e);
+        window.addEventListener("pointermove", onDragMove);
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+      }
+
+      function onDragMove(e) {
+        if (!state.dragging) return;
+        updateAngleFromPointer(e);
+      }
+
+      function endDrag() {
+        state.dragging = false;
+        window.removeEventListener("pointermove", onDragMove);
+        window.removeEventListener("pointerup", endDrag);
+        window.removeEventListener("pointercancel", endDrag);
+      }
+
+      function updateAngleFromPointer(e) {
+        const svg = document.getElementById("sim-svg");
+        const p = clientToSvgPoint(svg, e.clientX, e.clientY);
+        const yM = (simCfg.yA + simCfg.yB) / 2;
+        let dx = p.x - simCfg.cx;
+        let dy = p.y - yM;
+        if (dy > 0) {
+          dx = -dx;
+          dy = -dy;
+        }
+        let deg = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
+        if (deg < 30) deg = 30;
+        if (deg > 150) deg = 150;
+        if (deg !== state.alpha) {
+          state.alpha = deg;
+          renderSim();
+        }
+      }
+
+      // ---- Phần luyện tập & kiểm tra đáp số ----
+      const quizCfg = {
+        cx: 210,
+        yA: 82,
+        yB: 178,
+        xLeft: 32,
+        xRight: 386,
+        ext: 50,
+        sectorR: 30
+      };
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function generateQuiz() {
+        const mode = pickRandom(["soletrong", "dongvi", "trongcungphia"]);
+        const pair = pickRandom(PAIRS[mode]);
+        const flip = Math.random() < 0.5;
+        const givenCode = flip ? pair.b : pair.a;
+        const askCode = flip ? pair.a : pair.b;
+
+        let givenVal = 90;
+        while (givenVal >= 86 && givenVal <= 94) {
+          givenVal = 35 + Math.floor(Math.random() * 111); // 35..145
+        }
+
+        const alpha = ALPHA_SET.has(givenCode) ? givenVal : 180 - givenVal;
+        const answer = angleValue(askCode, alpha);
+
+        state.quiz = {
+          mode,
+          pairLabel: pair.label,
+          givenCode,
+          askCode,
+          givenVal,
+          alpha,
+          answer
+        };
+        state.quizAnswered = false;
+
+        // Cập nhật nội dung mảng hints tại chỗ để khớp bài mới
+        const relationRule =
+          mode === "trongcungphia"
+            ? "bù nhau (tổng số đo bằng 180°)"
+            : "bằng nhau";
+        hints.splice(
+          0,
+          3,
+          `Góc ${ANGLE_NAMES_TEXT[givenCode]} và góc ${ANGLE_NAMES_TEXT[askCode]} ở vị trí ${pair.label}.`,
+          `Vì hai đường thẳng a ∥ b nên cặp góc ${pair.label} ${relationRule}.`,
+          mode === "trongcungphia"
+            ? `Lấy 180° trừ đi số đo góc đã biết: 180° − ${givenVal}° = ?`
+            : `Vì hai góc bằng nhau nên số đo góc ${ANGLE_NAMES_TEXT[askCode]} đúng bằng số đo góc ${ANGLE_NAMES_TEXT[givenCode]}.`
+        );
+
+        document.getElementById("quiz-question").innerHTML = `
+          Cho hai đường thẳng song song <strong>a ∥ b</strong> bị cắt bởi đường thẳng <strong>c</strong> tại hai điểm <strong>A</strong> và <strong>B</strong> (hình bên).<br/>
+          Biết <span class="tag-blue">${ANGLE_NAMES_HTML[givenCode]} = ${givenVal}°</span>. Hãy tính số đo góc <span class="tag-orange">${ANGLE_NAMES_HTML[askCode]}</span>.
+        `;
+        document.getElementById("quiz-input").value = "";
+        const fb = document.getElementById("quiz-feedback");
+        fb.className = "feedback-box";
+        fb.innerHTML = "";
+
+        renderQuizSvg(false);
+      }
+
+      function renderQuizSvg(reveal) {
+        const q = state.quiz;
+        const sectorLayer = document.getElementById("quiz-sector-layer");
+        const linesLayer = document.getElementById("quiz-lines-layer");
+        const labelLayer = document.getElementById("quiz-label-layer");
+        sectorLayer.innerHTML = "";
+        linesLayer.innerHTML = "";
+        labelLayer.innerHTML = "";
+
+        const geom = computeGeometry(quizCfg, q.alpha);
+        const { A, B, CTop, CBot } = geom;
+
+        [
+          { code: q.givenCode, color: "var(--col-pair-1)", soft: "var(--col-pair-1-soft)", text: `${q.givenVal}°` },
+          { code: q.askCode, color: "var(--col-pair-2)", soft: "var(--col-pair-2-soft)", text: reveal ? `${q.answer}°` : "?" }
+        ].forEach((item) => {
+          const isA = item.code.startsWith("A");
+          const p = isA ? A : B;
+          const pos = Number(item.code.slice(1));
+          const [sDeg, eDeg] = sectorRange(pos, q.alpha);
+          const midRad = degToRad((sDeg + eDeg) / 2);
+
+          el("path", {
+            d: makeSectorPath(p.x, p.y, quizCfg.sectorR, sDeg, eDeg),
+            fill: item.soft
+          }, sectorLayer);
+          el("path", {
+            d: makeArcPath(p.x, p.y, quizCfg.sectorR, sDeg, eDeg),
+            fill: "none",
+            stroke: item.color,
+            "stroke-width": 2.4
+          }, sectorLayer);
+
+          const dist = eDeg - sDeg < 55 ? 50 : 44;
+          const lx = p.x + dist * Math.cos(midRad);
+          const ly = p.y - dist * Math.sin(midRad);
+          const t1 = el("text", {
+            x: lx, y: ly - 6, "text-anchor": "middle", "dominant-baseline": "middle",
+            fill: item.color, "font-size": 12.5, "font-weight": 700
+          }, labelLayer);
+          t1.textContent = item.code;
+          const t2 = el("text", {
+            x: lx, y: ly + 9, "text-anchor": "middle", "dominant-baseline": "middle",
+            fill: item.color, "font-size": 12.5, "font-weight": 700
+          }, labelLayer);
+          t2.textContent = item.text;
+        });
+
+        el("line", { x1: quizCfg.xLeft, y1: quizCfg.yA, x2: quizCfg.xRight, y2: quizCfg.yA, stroke: "var(--text-main)", "stroke-width": 2.2 }, linesLayer);
+        el("line", { x1: quizCfg.xLeft, y1: quizCfg.yB, x2: quizCfg.xRight, y2: quizCfg.yB, stroke: "var(--text-main)", "stroke-width": 2.2 }, linesLayer);
+        el("line", { x1: CBot.x, y1: CBot.y, x2: CTop.x, y2: CTop.y, stroke: "var(--primary)", "stroke-width": 2.2 }, linesLayer);
+
+        drawParallelTicks(linesLayer, 62, quizCfg.yA);
+        drawParallelTicks(linesLayer, 62, quizCfg.yB);
+
+        const tA = el("text", { x: quizCfg.xRight + 10, y: quizCfg.yA + 5, fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tA.textContent = "a";
+        const tB = el("text", { x: quizCfg.xRight + 10, y: quizCfg.yB + 5, fill: "var(--text-main)", "font-size": 14, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tB.textContent = "b";
+        const tC = el("text", { x: CTop.x + 10, y: CTop.y - 4, fill: "var(--primary)", "font-size": 14, "font-style": "italic", "font-weight": 700 }, labelLayer);
+        tC.textContent = "c";
+
+        [{ p: A, name: "A" }, { p: B, name: "B" }].forEach(({ p, name }) => {
+          el("circle", { cx: p.x, cy: p.y, r: 3.8, fill: "var(--bg-surface)", stroke: "var(--text-main)", "stroke-width": 2 }, linesLayer);
+          const lbl = el("text", { x: p.x + 9, y: p.y + (name === "A" ? -9 : 16), fill: "var(--text-main)", "font-size": 12.5, "font-weight": 700 }, labelLayer);
+          lbl.textContent = name;
+        });
+      }
+
+      function checkQuizAnswer() {
+        const inputEl = document.getElementById("quiz-input");
+        const fb = document.getElementById("quiz-feedback");
+        const raw = inputEl.value.trim();
+
+        if (raw === "" || Number.isNaN(Number(raw))) {
+          fb.className = "feedback-box show err";
+          fb.innerHTML = "Em hãy nhập một số đo góc (đơn vị độ) trước khi bấm kiểm tra nhé.";
+          inputEl.focus();
+          return;
+        }
+
+        const userVal = Number(raw);
+        const q = state.quiz;
+        const isCorrect = Math.abs(userVal - q.answer) < 0.01;
+
+        if (!state.quizAnswered) {
+          state.totalCount += 1;
+          if (isCorrect) state.correctCount += 1;
+          state.quizAnswered = true;
+          document.getElementById("score-pill").textContent = `Đúng: ${state.correctCount} / ${state.totalCount} câu`;
+        }
+
+        const explain =
+          q.mode === "trongcungphia"
+            ? `Vì <strong>a ∥ b</strong> nên hai góc <strong>${q.pairLabel}</strong> ${ANGLE_NAMES_HTML[q.givenCode]} và ${ANGLE_NAMES_HTML[q.askCode]} bù nhau: ${ANGLE_NAMES_HTML[q.givenCode]} + ${ANGLE_NAMES_HTML[q.askCode]} = 180° ⇒ ${ANGLE_NAMES_HTML[q.askCode]} = 180° − ${q.givenVal}° = <strong>${q.answer}°</strong>.`
+            : `Vì <strong>a ∥ b</strong> nên hai góc <strong>${q.pairLabel}</strong> ${ANGLE_NAMES_HTML[q.givenCode]} và ${ANGLE_NAMES_HTML[q.askCode]} bằng nhau: ${ANGLE_NAMES_HTML[q.askCode]} = ${ANGLE_NAMES_HTML[q.givenCode]} = <strong>${q.answer}°</strong>.`;
+
+        if (isCorrect) {
+          fb.className = "feedback-box show ok";
+          fb.innerHTML = `🎉 <strong>Chính xác!</strong> ${explain}`;
+        } else {
+          fb.className = "feedback-box show err";
+          fb.innerHTML = `❌ <strong>Chưa đúng</strong> (em nhập ${userVal}°). ${explain}`;
+        }
+        renderQuizSvg(true);
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        state.pairIndex = 0;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
+        document.querySelectorAll(".concept-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.quickMode === mode);
+        });
+        renderSim();
+      }
+
+      // Gắn sự kiện điều khiển
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+      document.querySelectorAll(".concept-chip").forEach((chip) => {
+        chip.addEventListener("click", () => setMode(chip.dataset.quickMode));
+      });
+
+      document.getElementById("angle-slider").addEventListener("input", (e) => {
+        state.alpha = Number(e.target.value);
+        renderSim();
+      });
+
+      document.getElementById("btn-minus").addEventListener("click", () => {
+        state.alpha = Math.max(30, state.alpha - 5);
+        renderSim();
+      });
+      document.getElementById("btn-90").addEventListener("click", () => {
+        state.alpha = 90;
+        renderSim();
+      });
+      document.getElementById("btn-plus").addEventListener("click", () => {
+        state.alpha = Math.min(150, state.alpha + 5);
+        renderSim();
+      });
+      document.getElementById("btn-next-pair").addEventListener("click", () => {
+        const list = PAIRS[state.mode];
+        if (!list) return;
+        state.pairIndex = (state.pairIndex + 1) % list.length;
+        renderSim();
+      });
+      document.getElementById("btn-random-angle").addEventListener("click", () => {
+        let next = 30 + Math.floor(Math.random() * 121);
+        if (next === state.alpha) next = state.alpha < 90 ? state.alpha + 25 : state.alpha - 25;
+        state.alpha = next;
+        renderSim();
+      });
+      document.getElementById("chk-guide").addEventListener("change", (e) => {
+        state.showGuide = e.target.checked;
+        renderSim();
+      });
+      document.getElementById("chk-hide-result").addEventListener("change", (e) => {
+        state.hideResult = e.target.checked;
+        renderSim();
+      });
+
+      document.getElementById("btn-check").addEventListener("click", checkQuizAnswer);
+      document.getElementById("quiz-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkQuizAnswer();
+      });
+      document.getElementById("btn-new-quiz").addEventListener("click", generateQuiz);
+      document.getElementById("btn-sync-sim").addEventListener("click", () => {
+        const q = state.quiz;
+        if (!q) return;
+        state.alpha = q.alpha;
+        setMode(q.mode);
+        const list = PAIRS[q.mode];
+        const idx = list.findIndex(
+          (item) =>
+            (item.a === q.givenCode && item.b === q.askCode) ||
+            (item.b === q.givenCode && item.a === q.askCode)
+        );
+        if (idx >= 0) state.pairIndex = idx;
+        renderSim();
+        document.getElementById("sim-svg").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      // Khởi tạo ban đầu
+      renderSim();
+      generateQuiz();
+
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Góc tạo bởi một đường thẳng cắt hai đường thẳng song song", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", hints);
+      });
+    })();
+  </script>
+</body>
+</html>

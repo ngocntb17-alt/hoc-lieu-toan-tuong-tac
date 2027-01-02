@@ -106,6 +106,16 @@
       "level": "Cơ bản"
     },
     {
+      "id": "06_SH_LT_DuAnKhuVuonXanh",
+      "title": "Dự án Khu vườn xanh lớp 6A — Phân số (8 Tab)",
+      "grade": 6,
+      "topic": "SH",
+      "type": "LT",
+      "description": "Học liệu tự luận 8 Tab (1 Đề gốc + 7 ý liên kết) Toán 6 GDPT 2018 về Phân số & Hai bài toán về phân số, có SVG động và đổi số nhanh.",
+      "path": "lessons/lop-06/06_SH_LT_DuAnKhuVuonXanh.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
       "id": "06_SH_MP_MoPhongUclnVaBcnnBangSoDoThanh",
       "title": "Mô phỏng ƯCLN và BCNN bằng sơ đồ thanh",
       "grade": 6,
@@ -114,6 +124,16 @@
       "description": "Khám phá trực quan ƯCLN và BCNN của hai số tự nhiên qua sơ đồ chia thanh chữ nhật và xếp lưới ô vuông.",
       "path": "lessons/lop-06/06_SH_MP_MoPhongUclnVaBcnnBangSoDoThanh.html",
       "level": "Cơ bản"
+    },
+    {
+      "id": "06_SH_LT_DuAnKhuVuonXanh",
+      "title": "Phân số & Hai bài toán phân số: Dự án Khu vườn xanh 6A",
+      "grade": 6,
+      "topic": "SH",
+      "type": "LT",
+      "description": "Tự học Toán 6 (8 tab chung 1 đề gốc): rút gọn, so sánh, phép tính và 2 bài toán phân số qua sơ đồ khu vườn SVG động.",
+      "path": "lessons/lop-06/06_SH_LT_DuAnKhuVuonXanh.html",
+      "level": "Cơ bản - Vận dụng"
     },
     {
       "id": "06_SH_LT_DuAnKhuVuonXanh",
@@ -239,6 +259,16 @@
       "level": "Cơ bản - Vận dụng"
     },
     {
+      "id": "09_DS_MP_PhuongTrinhBacHaiVaDinhLiViete",
+      "title": "Phương trình bậc hai và định lí Viète",
+      "grade": 9,
+      "topic": "DS",
+      "type": "MP",
+      "description": "Khám phá đồ thị y = ax² + bx + c cắt trục hoành, kiểm tra biệt thức Δ và tự tính tổng, tích nghiệm theo định lí Viète.",
+      "path": "lessons/lop-09/09_DS_MP_PhuongTrinhBacHaiVaDinhLiViete.html",
+      "level": "Vận dụng"
+    },
+    {
       "id": "10_HH_MP_C3_TH_01",
       "title": "10_C3_TH_01 PRO v3 — Đo chiều cao ngọn tháp bằng giác kế | cô Ngọc Toán trường Nguyễn Du",
       "grade": 10,
@@ -291,6 +321,15 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-10/10_HH_MP_C7_VD_06.html"
+    },
+    {
+      "id": "10_HH_MP_TT_VD_07",
+      "title": "10_TT_VD_07 PRO v3.6 · TAB — Trạm phát sóng & Đường thẳng trong Oxy (Toán 10 GDPT 2018) | cô Ngọc Toán trường Nguyễn Du",
+      "grade": 10,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-10/10_HH_MP_TT_VD_07.html"
     },
     {
       "id": "10_DS_MP_MoPhongHamSoBacHaiVaToiUuRaoVuon",

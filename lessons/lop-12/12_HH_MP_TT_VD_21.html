@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Toán 12 · Trạm Radar quét tàu biển 3D — cô Ngọc Toán trường Nguyễn Du</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+
+:root {
+  --bg: #f4f7fb; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --accent-soft: #dbeafe; --gold: #d97706; --gold-soft: #fef3c7;
+  --green: #059669; --green-soft: #d1fae5; --red: #dc2626; --red-soft: #fee2e2;
+  --border: #cbd5e1; --shadow: 0 8px 24px rgba(15,23,42,.08);
+}
+body.dark {
+  --bg: #0b1120; --card: #111827; --ink: #f1f5f9; --muted: #94a3b8;
+  --accent: #3b82f6; --accent-soft: #1e3a8a; --gold: #f59e0b; --gold-soft: #451a03;
+  --green: #10b981; --green-soft: #064e3b; --red: #f87171; --red-soft: #450a0a;
+  --border: #1f2937; --shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+body.projector { font-size: 18px; }
+body.projector .left-col { width: 470px; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--ink);
+}
+.topbar {
+  height: 52px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: var(--card); border-bottom: 1px solid var(--border);
+  gap: 10px; z-index: 20; position: relative;
+}
+.brand-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; }
+.brand-pill {
+  background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+  font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(37,99,235,.28);
+}
+.pro-pill {
+  background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(217,119,6,.35);
+  font-weight: 700; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.title-main { font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); color: #fff; }
+.btn.gold { background: #f59e0b; color: #fff; border-color: #d97706; }
+.btn.gold:hover { filter: brightness(1.06); color: #fff; }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.sm { padding: 4px 8px; font-size: 12px; border-radius: 7px; }
+.workspace { display: flex; height: calc(100vh - 52px); width: 100%; overflow: hidden; }
+.left-col {
+  width: 420px; min-width: 340px; max-width: 500px; height: 100%;
+  overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  border-right: 1px solid var(--border); background: var(--bg);
+}
+.right-col { flex: 1; height: 100%; display: flex; flex-direction: column; position: relative; min-width: 0; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; box-shadow: var(--shadow);
+}
+.card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
+.card-title { font-weight: 800; font-size: 13.5px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.badge.gold { background: var(--gold-soft); color: var(--gold); }
+.badge.green { background: var(--green-soft); color: var(--green); }
+.prob-text { font-size: 13.5px; line-height: 1.58; color: var(--ink); }
+.q-focus {
+  margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  font-size: 13.5px; line-height: 1.5; font-weight: 600;
+}
+.live-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.m-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  padding: 7px 6px; text-align: center;
+}
+.m-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.m-val { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+.m-val.gold { color: var(--gold); }
+.m-val.green { color: var(--green); }
+.m-val.red { color: var(--red); }
+.graph-wrap {
+  margin-top: 8px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px;
+}
+#chart-2d { width: 100%; height: 132px; display: block; border-radius: 6px; }
+.param-row { margin-bottom: 8px; }
+.param-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.ans-row { display: flex; gap: 6px; margin-top: 6px; }
+.ans-input {
+  flex: 1; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--ink); font-size: 13.5px; font-weight: 600;
+}
+.ans-input:focus { outline: none; border-color: var(--accent); }
+.ans-fb { margin-top: 7px; font-size: 12.5px; font-weight: 700; min-height: 18px; }
+.ans-fb.ok { color: var(--green); }
+.ans-fb.err { color: var(--red); }
+.step-item {
+  padding: 8px 10px; border-radius: 9px; background: var(--bg);
+  border-left: 3px solid var(--accent); margin-bottom: 6px; font-size: 13px; line-height: 1.52;
+}
+.step-item.final { border-left-color: var(--green); background: var(--green-soft); }
+.lock-box {
+  padding: 9px 10px; border-radius: 9px; border: 1px dashed var(--accent);
+  background: rgba(59,130,246,.07); font-size: 12.5px; display: flex; flex-direction: column; gap: 6px;
+}
+.tabbar {
+  display: flex; align-items: center; gap: 5px; padding: 8px 10px;
+  background: var(--card); border-bottom: 1px solid var(--border);
+  overflow-x: auto; flex-shrink: 0;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: .15s; display: inline-flex; align-items: center; gap: 4px;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tab-btn .chk { color: #10b981; font-weight: 900; display: none; }
+.tab-btn.done .chk { display: inline; }
+.tab-btn.active.done .chk { color: #a7f3d0; }
+.toolbar-3d {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 6px; padding: 7px 10px; background: var(--card); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tb-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.x-bar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: linear-gradient(90deg, rgba(217,119,6,.12), rgba(37,99,235,.08));
+  border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap;
+}
+.x-bar label { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.x-bar input[type=range] { flex: 1; min-width: 150px; accent-color: #d97706; }
+.viewport { flex: 1; position: relative; overflow: hidden; background: #e8eef6; touch-action: none; }
+#three-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#three-canvas.dragging-obj { cursor: ew-resize !important; }
+.hud-overlay {
+  position: absolute; top: 12px; left: 12px; pointer-events: none;
+  background: rgba(15,23,42,.80); color: #fff; backdrop-filter: blur(6px);
+  padding: 9px 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,.15);
+  min-width: 215px; box-shadow: 0 6px 20px rgba(0,0,0,.28);
+}
+.hud-big { font-size: 20px; font-weight: 900; color: #fbbf24; line-height: 1.18; }
+.hud-sub { font-size: 12px; color: #e2e8f0; margin-top: 3px; }
+.hud-badge {
+  display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,.22); color: #6ee7b7;
+  border: 1px solid rgba(16,185,129,.5);
+}
+.hud-badge.warn { background: rgba(239,68,68,.24); color: #fca5a5; border-color: rgba(239,68,68,.55); }
+.hud-badge.opt { background: rgba(251,191,36,.24); color: #fde68a; border-color: rgba(251,191,36,.55); }
+.drag-hint {
+  position: absolute; bottom: 12px; left: 12px; pointer-events: none;
+  background: rgba(15,23,42,.74); color: #f8fafc; font-size: 12px; font-weight: 600;
+  padding: 6px 11px; border-radius: 999px; backdrop-filter: blur(4px);
+}
+.kbd-hint {
+  position: absolute; bottom: 12px; right: 12px; pointer-events: none;
+  background: rgba(15,23,42,.68); color: #cbd5e1; font-size: 11px;
+  padding: 5px 9px; border-radius: 8px;
+}
+.tweak-pop {
+  position: absolute; top: 10px; right: 10px; width: 225px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px; box-shadow: var(--shadow); z-index: 15; display: none;
+}
+.tweak-pop.open { display: block; }
+@media (max-width: 960px) {
+  html, body { overflow: auto; height: auto; }
+  .workspace { flex-direction: column-reverse; height: auto; }
+  .left-col { width: 100%; max-width: none; min-width: 0; height: auto; border-right: none; border-top: 1px solid var(--border); }
+  .right-col { height: 68vh; min-height: 440px; }
+  .title-main { display: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-wrap">
+    <span class="brand-pill">cô Ngọc Toán trường Nguyễn Du</span>
+    <span class="pro-pill">PRO v3.6 · TAB</span>
+    <span class="title-main">Toán 12 · Trạm Radar quét tàu biển (Mặt cầu & Khoảng cách Oxyz)</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn sm" id="btn-toggle-sol" title="Ẩn/Hiện lời giải (G)">🔓 Lời giải</button>
+    <button class="btn sm" id="btn-dark" title="Chế độ Sáng/Tối">🌙 Tối</button>
+    <button class="btn sm" id="btn-proj" title="Chế độ Máy chiếu (P)">📽 Máy chiếu</button>
+    <button class="btn sm primary" id="btn-fs" title="Toàn màn hình (F)">⛶ Trình chiếu</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="left-col" id="left-col">
+    <section class="card">
+      <div class="badge-row">
+        <span class="badge">Toán 12 · Chương V (Oxyz)</span>
+        <span class="badge gold">Thực tế Radar · Mặt cầu</span>
+        <span class="badge green">Kéo tàu trực tiếp 3D</span>
+      </div>
+      <div class="prob-text" id="prob-text"></div>
+      <div class="q-focus" id="q-focus"></div>
+      <div class="live-metrics">
+        <div class="m-box"><div class="m-lbl">Hoành độ tàu x</div><div class="m-val" id="m-val-1">—</div></div>
+        <div class="m-box"><div class="m-lbl">Khoảng cách IM</div><div class="m-val gold" id="m-val-2">—</div></div>
+        <div class="m-box"><div class="m-lbl">Đoạn phủ M₁M₂</div><div class="m-val green" id="m-val-3">—</div></div>
+      </div>
+      <div class="graph-wrap">
+        <canvas id="chart-2d" width="380" height="132"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div class="card-title">🎛 Tham số động &amp; Đổi số luyện tập</div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn sm primary" id="btn-preset">🎲 Đổi số nhanh</button>
+          <button class="btn sm" id="btn-reset">↺ Gốc</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="preset-lbl"></div>
+      
+          <div class="param-row"><div class="param-top"><span>Bán kính radar <i>R</i></span><span id="lbl-R">5,0 km</span></div><input type="range" id="sl-R" min="3.5" max="10" step="0.5" value="5"></div>
+          <div class="param-row"><div class="param-top"><span>Độ cao đài radar <i>h</i></span><span id="lbl-hR">1,0 km</span></div><input type="range" id="sl-hR" min="0" max="2.5" step="0.5" value="1"></div>
+          <div class="param-row" style="margin-bottom:0;"><div class="param-top"><span>Khoảng cách luồng tàu <i>d</i></span><span id="lbl-d">3,0 km</span></div><input type="range" id="sl-d" min="1" max="6" step="0.5" value="3"></div>
+        
+    </section>
+
+    <section class="card" id="ans-card">
+      <div class="card-hd">
+        <div class="card-title">✅ Ô tự kiểm tra đáp số</div>
+        <span style="font-size:11px;color:var(--muted);">Hỗ trợ dấu phẩy (,) &amp; chấm (.)</span>
+      </div>
+      <div class="ans-row">
+        <input type="text" class="ans-input" id="ans-input" placeholder="Nhập đáp số của ý đang chọn...">
+        <button class="btn primary" id="btn-check">Kiểm tra</button>
+      </div>
+      <div class="ans-fb" id="ans-fb"></div>
+    </section>
+
+    <section class="card" id="sol-card">
+      <div class="card-hd">
+        <div class="card-title">🪜 Lời giải mở hé từng bước</div>
+        <span class="badge" id="step-badge">0/0 bước</span>
+      </div>
+      <div id="lock-box" class="lock-box">
+        <div>🔒 <b>Chống học vẹt:</b> Kéo thử mô hình 3D hoặc nhập đáp số trước khi xem lời giải.</div>
+        <div><button class="btn sm gold" id="btn-unlock">🔓 Mở khóa GV (G)</button></div>
+      </div>
+      <div id="steps-box" style="margin-top:8px;"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn sm primary" id="btn-next-step">+ Mở bước tiếp (→)</button>
+        <button class="btn sm" id="btn-prev-step">← Lùi</button>
+        <button class="btn sm" id="btn-all-step">Mở hết</button>
+        <button class="btn sm" id="btn-zero-step">Thu gọn</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="right-col">
+    <nav class="tabbar" id="tabbar">
+      
+          <button class="tab-btn active" data-tab="0">0 📡 Khám phá 3D</button>
+          <button class="tab-btn" data-tab="1">1 a) Khoảng cách IM <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="2">2 b) Gần nhất IH <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="3">3 c) Vùng biển r₀ <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="4">4 d) Đoạn phủ M₁M₂ <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="5">5 e) Thời gian t <span class="chk">✓</span></button>
+        
+    </nav>
+
+    <div class="toolbar-3d">
+      <div class="tb-group">
+        <button class="btn sm active" id="cam-3d">🌊 3D Vùng biển</button>
+        <button class="btn sm" id="cam-2d">🗺 2D Từ trên (Oxy)</button>
+        <button class="btn sm" id="cam-pov">📡 Đài Radar (POV)</button>
+      </div>
+      <div class="tb-group">
+        <button class="btn sm gold" id="btn-play">▶ Chạy mô phỏng</button>
+        <button class="btn sm" id="btn-hide-val">👁 Ẩn số đo</button>
+        <button class="btn sm" id="btn-rotate">↻ Tự xoay</button>
+        <button class="btn sm" id="btn-tweak">⚙ Tinh chỉnh</button>
+      </div>
+    </div>
+
+    <div class="x-bar">
+      <label for="sl-ctrl">🚢 Vị trí tàu <i>x</i>:</label>
+      <input type="range" id="sl-ctrl" min="-10" max="10" step="0.05" value="-5">
+      <span style="font-weight:800;font-size:13px;min-width:68px;text-align:right;color:var(--gold);" id="val-ctrl"></span>
+      <button class="btn sm" id="btn-q1">x = -5</button>
+      <button class="btn sm gold" id="btn-q2">Điểm gần nhất H</button>
+      <button class="btn sm" id="btn-q3">Mép vùng phủ</button>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <canvas id="three-canvas"></canvas>
+      <div class="hud-overlay">
+        <div class="hud-big" id="hud-big">—</div>
+        <div class="hud-sub" id="hud-sub-1">—</div>
+        <div class="hud-sub" id="hud-sub-2">—</div>
+        <div class="hud-badge" id="hud-badge">—</div>
+      </div>
+      <div class="drag-hint">💡 Mẹo: Giữ chuột kéo trực tiếp con tàu trên mặt biển để xem tín hiệu radar đổi màu!</div>
+      <div class="kbd-hint">Phím: 0–5 Đổi Tab · Space Chạy/Dừng · → Bước · G Khóa · P Máy chiếu</div>
+
+      <div class="tweak-pop" id="tweak-pop">
+        <div class="param-row">
+          <div class="param-top"><span>Độ mờ hiệu ứng 3D</span><span id="tw-op-v">32%</span></div>
+          <input type="range" id="tw-op" min="0.08" max="0.7" step="0.02" value="0.32">
+        </div>
+        <div class="param-row">
+          <div class="param-top"><span>Ánh sáng khung cảnh</span><span id="tw-lt-v">100%</span></div>
+          <input type="range" id="tw-lt" min="0.5" max="1.6" step="0.05" value="1.0">
+        </div>
+        <div class="param-row">
+          <div class="param-top"><span>Góc nhìn (FOV)</span><span id="tw-fov-v">45°</span></div>
+          <input type="range" id="tw-fov" min="30" max="65" step="1" value="45">
+        </div>
+        <div class="param-row" style="margin-bottom:0;">
+          <div class="param-top"><span>Tốc độ tự xoay</span><span id="tw-rot-v">0.8</span></div>
+          <input type="range" id="tw-rot" min="0.2" max="2.5" step="0.1" value="0.8">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+
+const PRESETS = [{"name": "Đề gốc: R = 5 km, h = 1 km, d = 3 km", "R": 5, "hR": 1, "d": 3, "v": 30}, {"name": "Đẹp nguyên: R = 5 km, h = 0 km, d = 3 km (M₁M₂ = 8 km)", "R": 5, "hR": 0, "d": 3, "v": 24}, {"name": "Radar tầm xa: R = 10 km, h = 2 km, d = 6 km", "R": 10, "hR": 2, "d": 6, "v": 36}, {"name": "Gần bờ: R = 6 km, h = 1 km, d = 2 km", "R": 6, "hR": 1, "d": 2, "v": 30}, {"name": "Đài cao: R = 8 km, h = 2 km, d = 4 km", "R": 8, "hR": 2, "d": 4, "v": 40}, {"name": "Tàu sát rìa: R = 5 km, h = 1 km, d = 4 km", "R": 5, "hR": 1, "d": 4, "v": 20}];
+const state = {
+  R: 5, hR: 1, d: 3, v: 30, x: -5,
+  tab: 0, step: 0, unlocked: false, hideVal: false,
+  camMode: '3d', autoRotate: false, playing: false, playDir: 1,
+  presetIdx: 0, doneTabs: new Set()
+};
+const fmt = (n, dec=2) => Number(n).toFixed(dec).replace('.', ',');
+function renderMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el || document.getElementById('left-col'), {
+      delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+      throwOnError: false
+    });
+  }
+}
+function calc() {
+  const {R, hR, d, v, x} = state;
+  const im = Math.sqrt(x*x + d*d + hR*hR);
+  const ih = Math.sqrt(d*d + hR*hR);
+  const r0 = Math.sqrt(Math.max(0, R*R - hR*hR));
+  const halfChord = Math.sqrt(Math.max(0, R*R - d*d - hR*hR));
+  const chord = 2 * halfChord;
+  const timeMin = chord / v * 60;
+  const im5 = Math.sqrt(25 + d*d + hR*hR);
+  const inside = im <= R + 1e-6;
+  return {im, ih, r0, halfChord, chord, timeMin, im5, inside};
+}
+function getTabsData() {
+  const {R, hR, d, v} = state;
+  const c = calc();
+  return [
+    {
+      q: "Chế độ khám phá: Giữ chuột kéo trực tiếp con tàu trên mặt biển (hoặc bấm <b>Chạy mô phỏng</b>) để quan sát tàu đi vào/ra vùng phủ sóng hình cầu của trạm radar $I$.",
+      ans: null, steps: [
+        `Trạm radar đặt tại $I(0; 0; ${fmt(hR,1)})$ phủ sóng hình cầu $(S): x^2 + y^2 + (z - ${fmt(hR,1)})^2 = ${fmt(R*R,1)}$.`,
+        `Con tàu đi thẳng trên mặt biển $(Oxy)$ theo đường $y = ${fmt(d,1)}, z = 0$ nên tọa độ là $M(x; ${fmt(d,1)}; 0)$.`,
+        `Tàu nằm trong vùng phủ sóng khi $IM \\le R \\Leftrightarrow x \\in [-${fmt(c.halfChord,2)};\\, ${fmt(c.halfChord,2)}]$ (dài $${fmt(c.chord,2)}\\text{ km}$).`
+      ]
+    },
+    {
+      q: `<b>Ý a)</b> Tính khoảng cách $IM$ từ trạm radar $I(0;0;${fmt(hR,1)})$ đến con tàu khi tàu ở vị trí $M(-5; ${fmt(d,1)}; 0)$ (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.im5.toFixed(2)), tol: 0.03,
+      steps: [
+        `Tọa độ trạm radar $I(0; 0; ${fmt(hR,1)})$ và vị trí tàu $M(-5; ${fmt(d,1)}; 0)$.`,
+        `Áp dụng công thức khoảng cách Oxyz: $IM = \\sqrt{(-5)^2 + ${fmt(d,1)}^2 + (0 - ${fmt(hR,1)})^2} = \\sqrt{${fmt(25+d*d+hR*hR,2)}}$.`,
+        `Kết luận: $IM \\approx ${fmt(c.im5,2)}\\text{ km}$ (${c.im5 > R ? 'ngoài' : 'trong'} vùng phủ sóng $R=${fmt(R,1)}\\text{ km}$).`
+      ]
+    },
+    {
+      q: `<b>Ý b)</b> Tính khoảng cách ngắn nhất $IH$ từ trạm radar $I$ đến tuyến đường thẳng tàu đi (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.ih.toFixed(2)), tol: 0.03,
+      steps: [
+        `Tàu đi trên đường thẳng $y = ${fmt(d,1)}, z = 0$ nên hình chiếu vuông góc của $I(0;0;${fmt(hR,1)})$ xuống đường đi là $H(0; ${fmt(d,1)}; 0)$.`,
+        `Khi đó $IH = \\sqrt{0^2 + ${fmt(d,1)}^2 + ${fmt(hR,1)}^2} = \\sqrt{${fmt(d*d+hR*hR,2)}}$.`,
+        `Kết luận: Khoảng cách ngắn nhất $IH \\approx ${fmt(c.ih,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý c)</b> Giao tuyến của mặt cầu phủ sóng $(S)$ với mặt biển $(Oxy)$ là một đường tròn. Tính bán kính $r_0$ của vùng phủ sóng trên mặt biển (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.r0.toFixed(2)), tol: 0.03,
+      steps: [
+        `Khoảng cách từ tâm $I(0;0;${fmt(hR,1)})$ đến mặt phẳng $(Oxy)$ là $d(I,(Oxy)) = ${fmt(hR,1)}\\text{ km}$.`,
+        `Bán kính đường tròn giao tuyến: $r_0 = \\sqrt{R^2 - h^2} = \\sqrt{${fmt(R,1)}^2 - ${fmt(hR,1)}^2} = \\sqrt{${fmt(R*R-hR*hR,2)}}$.`,
+        `Kết luận: $r_0 \\approx ${fmt(c.r0,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý d)</b> Tính quãng đường $M_1M_2$ mà con tàu nằm trong vùng phủ sóng của radar (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.chord.toFixed(2)), tol: 0.04,
+      steps: [
+        `Tàu ở biên vùng phủ sóng khi $IM = R \\Leftrightarrow x^2 + ${fmt(d,1)}^2 + ${fmt(hR,1)}^2 = ${fmt(R,1)}^2$.`,
+        `Suy ra $x^2 = ${fmt(R*R - d*d - hR*hR, 2)} \\Rightarrow x = \\pm ${fmt(c.halfChord,2)}\\text{ km}$.`,
+        `Kết luận: Quãng đường trong vùng radar là $M_1M_2 = 2|x| \\approx ${fmt(c.chord,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý e)</b> Biết tàu chạy đều với vận tốc $v = ${v}\\text{ km/h}$. Hỏi tàu nằm trong vùng phủ sóng radar bao nhiêu phút (làm tròn hàng phần mười)?`,
+      ans: Number(c.timeMin.toFixed(1)), tol: 0.15,
+      steps: [
+        `Quãng đường tàu nằm trong vùng phủ sóng là $M_1M_2 \\approx ${fmt(c.chord,2)}\\text{ km}$.`,
+        `Thời gian di chuyển: $t = \\dfrac{M_1M_2}{v} = \\dfrac{${fmt(c.chord,2)}}{${v}}\\text{ (giờ)} = \\dfrac{${fmt(c.chord,2)} \\times 60}{${v}}\\text{ (phút)}$.`,
+        `Kết luận: $t \\approx ${fmt(c.timeMin,1)}\\text{ phút}$.`
+      ]
+    }
+  ];
+}
+
+// --- THREE.JS COASTAL RADAR SCENE ---
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdbeafe);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+camera.position.set(11, 8.5, 11);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.target.set(0, 1.2, 2);
+
+const ambLight = new THREE.AmbientLight(0xffffff, 0.72); scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+dirLight.position.set(12, 18, 10); dirLight.castShadow = true; scene.add(dirLight);
+
+// Ocean plane (Oxy in math -> Three.js X=mathX, Y=mathZ, Z=mathY)
+const ocean = new THREE.Mesh(
+  new THREE.PlaneGeometry(46, 46),
+  new THREE.MeshStandardMaterial({color: 0x0ea5e9, roughness: 0.35, metalness: 0.15})
+);
+ocean.rotation.x = -Math.PI/2; ocean.receiveShadow = true; scene.add(ocean);
+const grid = new THREE.GridHelper(24, 24, 0x38bdf8, 0x7dd3fc);
+grid.position.y = 0.015; grid.material.opacity = 0.35; grid.material.transparent = true; scene.add(grid);
+
+// Small rocky island at origin
+const island = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.0, 1.55, 0.35, 16),
+  new THREE.MeshStandardMaterial({color: 0x64748b, roughness: 0.85})
+);
+island.position.y = 0.17; scene.add(island);
+
+// Radar Tower & spinning dish
+const towerGroup = new THREE.Group(); scene.add(towerGroup);
+const towerMast = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.14, 0.28, 1, 12),
+  new THREE.MeshStandardMaterial({color: 0xe2e8f0, metalness: 0.3, roughness: 0.4})
+);
+towerGroup.add(towerMast);
+const dishPivot = new THREE.Group(); towerGroup.add(dishPivot);
+const dish = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45, 0.12, 0.18, 16, 1, false, 0, Math.PI),
+  new THREE.MeshStandardMaterial({color: 0x2563eb, side: THREE.DoubleSide})
+);
+dish.rotation.z = Math.PI/2; dishPivot.add(dish);
+const radarCore = new THREE.Mesh(
+  new THREE.SphereGeometry(0.18, 16, 16),
+  new THREE.MeshStandardMaterial({color: 0xef4444, emissive: 0x991b1b})
+);
+dishPivot.add(radarCore);
+
+// Radar Dome (hemisphere/sphere) & sea-level footprint ring
+const domeMat = new THREE.MeshPhongMaterial({
+  color: 0x10b981, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+});
+const domeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), domeMat);
+scene.add(domeMesh);
+const domeWire = new THREE.LineSegments(
+  new THREE.WireframeGeometry(new THREE.SphereGeometry(1, 18, 12)),
+  new THREE.LineBasicMaterial({color: 0x059669, transparent: true, opacity: 0.22})
+);
+scene.add(domeWire);
+const seaRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.97, 1.0, 64),
+  new THREE.MeshBasicMaterial({color: 0x059669, side: THREE.DoubleSide})
+);
+seaRing.rotation.x = -Math.PI/2; seaRing.position.y = 0.03; scene.add(seaRing);
+
+// Shipping lane line & chord highlight M1M2
+const laneLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-12, 0.04, 0), new THREE.Vector3(12, 0.04, 0)]),
+  new THREE.LineDashedMaterial({color: 0xffffff, dashSize: 0.35, gapSize: 0.25})
+);
+laneLine.computeLineDistances(); scene.add(laneLine);
+
+const chordLine = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.06, 0.06, 1, 10),
+  new THREE.MeshBasicMaterial({color: 0xfbbf24})
+);
+chordLine.rotation.z = Math.PI/2; chordLine.position.y = 0.06; scene.add(chordLine);
+
+const m1Dot = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshBasicMaterial({color: 0xf59e0b}));
+const m2Dot = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshBasicMaterial({color: 0xf59e0b}));
+const hDot  = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), new THREE.MeshBasicMaterial({color: 0x2563eb}));
+scene.add(m1Dot, m2Dot, hDot);
+
+// Radar beam from I to ship M & perpendicular IH
+const beamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const beamMat = new THREE.LineBasicMaterial({color: 0x10b981});
+const beamLine = new THREE.Line(beamGeo, beamMat); scene.add(beamLine);
+
+const ihGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const ihLine = new THREE.Line(ihGeo, new THREE.LineDashedMaterial({color: 0x1d4ed8, dashSize: 0.25, gapSize: 0.15}));
+scene.add(ihLine);
+
+// Draggable 3D Ship
+const shipGroup = new THREE.Group(); scene.add(shipGroup);
+const hull = new THREE.Mesh(
+  new THREE.BoxGeometry(1.4, 0.34, 0.56),
+  new THREE.MeshStandardMaterial({color: 0x1e293b, roughness: 0.4})
+);
+hull.position.y = 0.18; hull.castShadow = true; shipGroup.add(hull);
+const bow = new THREE.Mesh(
+  new THREE.ConeGeometry(0.32, 0.55, 4),
+  new THREE.MeshStandardMaterial({color: 0xdc2626})
+);
+bow.rotation.z = -Math.PI/2; bow.rotation.x = Math.PI/4; bow.position.set(0.95, 0.2, 0); shipGroup.add(bow);
+const cabin = new THREE.Mesh(
+  new THREE.BoxGeometry(0.65, 0.42, 0.42),
+  new THREE.MeshStandardMaterial({color: 0xf8fafc})
+);
+cabin.position.set(-0.15, 0.54, 0); shipGroup.add(cabin);
+const funnel = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.08, 0.1, 0.32, 10),
+  new THREE.MeshStandardMaterial({color: 0xf59e0b})
+);
+funnel.position.set(-0.35, 0.85, 0); shipGroup.add(funnel);
+const hitBox = new THREE.Mesh(
+  new THREE.BoxGeometry(2.4, 1.8, 1.8),
+  new THREE.MeshBasicMaterial({visible: false})
+);
+hitBox.position.y = 0.6; shipGroup.add(hitBox);
+
+// Dragging ship along sea lane
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+let isDragging = false;
+function setPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  pointer.x = ((cx - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((cy - rect.top) / rect.height) * 2 + 1;
+}
+function onDown(e) {
+  if (state.camMode === 'pov') return;
+  setPointer(e);
+  raycaster.setFromCamera(pointer, camera);
+  if (raycaster.intersectObject(shipGroup, true).length > 0) {
+    isDragging = true; state.playing = false; updatePlayBtn();
+    controls.enabled = false; canvas.classList.add('dragging-obj');
+  }
+}
+function onMove(e) {
+  if (!isDragging) return;
+  setPointer(e);
+  raycaster.setFromCamera(pointer, camera);
+  const pt = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(dragPlane, pt)) {
+    state.x = Math.max(-10, Math.min(10, Math.round(pt.x * 20) / 20));
+    document.getElementById('sl-ctrl').value = state.x;
+    updateAll(false);
+  }
+}
+function onUp() {
+  if (!isDragging) return;
+  isDragging = false; controls.enabled = true; canvas.classList.remove('dragging-obj');
+}
+canvas.addEventListener('pointerdown', onDown);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+
+function update3D() {
+  const {R, hR, d, x} = state;
+  const c = calc();
+  const hVis = Math.max(0.25, hR);
+  towerMast.scale.set(1, hVis, 1); towerMast.position.y = hVis / 2;
+  dishPivot.position.y = hVis;
+  domeMesh.position.set(0, hR, 0); domeMesh.scale.set(R, R, R);
+  domeWire.position.set(0, hR, 0); domeWire.scale.set(R, R, R);
+  seaRing.scale.set(Math.max(0.1, c.r0), Math.max(0.1, c.r0), 1);
+
+  laneLine.position.z = d;
+  if (c.chord > 0.01) {
+    chordLine.visible = m1Dot.visible = m2Dot.visible = true;
+    chordLine.scale.set(1, c.chord, 1); chordLine.position.set(0, 0.06, d);
+    m1Dot.position.set(-c.halfChord, 0.14, d);
+    m2Dot.position.set(c.halfChord, 0.14, d);
+  } else {
+    chordLine.visible = m1Dot.visible = m2Dot.visible = false;
+  }
+  hDot.position.set(0, 0.14, d);
+  shipGroup.position.set(x, 0, d);
+
+  beamGeo.setFromPoints([new THREE.Vector3(0, hR, 0), new THREE.Vector3(x, 0.45, d)]);
+  beamMat.color.setHex(c.inside ? 0x10b981 : 0xf59e0b);
+  domeMat.color.setHex(c.inside ? 0x10b981 : 0x3b82f6);
+  ihGeo.setFromPoints([new THREE.Vector3(0, hR, 0), new THREE.Vector3(0, 0.1, d)]);
+  ihLine.computeLineDistances();
+
+  if (state.camMode === 'pov') {
+    camera.position.set(0, hR + 0.55, 0);
+    camera.lookAt(x, 0.35, d);
+  }
+}
+
+function drawChart() {
+  const cv = document.getElementById('chart-2d');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const dark = document.body.classList.contains('dark');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = dark ? '#0f172a' : '#f8fafc'; ctx.fillRect(0, 0, W, H);
+  const pad = {l: 34, r: 12, t: 14, b: 22};
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const maxY = Math.max(state.R * 1.65, 11);
+  const mx = xv => pad.l + ((xv + 10) / 20) * pw;
+  const my = yv => pad.t + ph - (yv / maxY) * ph;
+
+  // Threshold line y = R
+  const yR = my(state.R);
+  ctx.fillStyle = 'rgba(16,185,129,0.12)';
+  ctx.fillRect(pad.l, yR, pw, pad.t + ph - yR);
+  ctx.strokeStyle = '#10b981'; ctx.setLineDash([4,3]); ctx.beginPath();
+  ctx.moveTo(pad.l, yR); ctx.lineTo(W - pad.r, yR); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#059669'; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('R=' + fmt(state.R,1), pad.l + 4, yR - 3);
+
+  // Curve IM(x)
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i <= 100; i++) {
+    const xv = -10 + (i / 100) * 20;
+    const yv = Math.sqrt(xv*xv + state.d*state.d + state.hR*state.hR);
+    const px = mx(xv), py = Math.max(pad.t, my(yv));
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Current dot
+  const c = calc();
+  const px = mx(state.x), py = Math.max(pad.t, my(c.im));
+  ctx.fillStyle = c.inside ? '#10b981' : '#ef4444';
+  ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark ? '#cbd5e1' : '#334155'; ctx.font = '10px sans-serif';
+  ctx.fillText('Đồ thị khoảng cách IM(x) so với bán kính R', pad.l + 4, 11);
+  ctx.fillText('-10', pad.l, H - 6); ctx.fillText('0', mx(0)-3, H - 6); ctx.fillText('+10 km', W - 40, H - 6);
+}
+
+function updateUI(rerenderMath=true) {
+  const {R, hR, d, x} = state;
+  const c = calc();
+  document.getElementById('val-ctrl').textContent = `x = ${fmt(x,2)} km`;
+  document.getElementById('m-val-1').textContent = `${fmt(x,2)} km`;
+  document.getElementById('m-val-2').textContent = state.hideVal ? 'Đã ẩn' : `${fmt(c.im,2)} km`;
+  document.getElementById('m-val-3').textContent = state.hideVal ? 'Đã ẩn' : `${fmt(c.chord,2)} km`;
+  document.getElementById('hud-big').textContent = state.hideVal ? 'IM = ???' : `IM = ${fmt(c.im,2)} km`;
+  document.getElementById('hud-sub-1').textContent = `Vị trí tàu M(${fmt(x,2)}; ${fmt(d,1)}; 0)`;
+  document.getElementById('hud-sub-2').textContent = `Vùng phủ R = ${fmt(R,1)} km · Gần nhất IH = ${fmt(c.ih,2)} km`;
+  const hb = document.getElementById('hud-badge');
+  if (Math.abs(x) < 0.15) { hb.textContent = '★ Đang ở điểm gần radar nhất H'; hb.className = 'hud-badge opt'; }
+  else if (c.inside) { hb.textContent = '● TRONG VÙNG PHỦ SÓNG RADAR'; hb.className = 'hud-badge'; }
+  else { hb.textContent = '○ NGOÀI VÙNG PHỦ SÓNG'; hb.className = 'hud-badge warn'; }
+
+  if (rerenderMath) {
+    document.getElementById('preset-lbl').textContent = 'Đang chọn: ' + PRESETS[state.presetIdx].name;
+    document.getElementById('prob-text').innerHTML = `Trong không gian $Oxyz$ (đơn vị km, mặt biển là $(Oxy)$), trạm radar đặt tại $I(0; 0; ${fmt(hR,1)})$ có vùng phủ sóng hình cầu bán kính $R = ${fmt(R,1)}\\text{ km}$. Một con tàu chạy thẳng trên mặt biển dọc theo đường $y = ${fmt(d,1)},\\, z = 0$ với vận tốc $v = ${state.v}\\text{ km/h}$.`;
+    const td = getTabsData()[state.tab];
+    document.getElementById('q-focus').innerHTML = td.q;
+    document.getElementById('ans-card').style.display = state.tab === 0 ? 'none' : 'block';
+    document.getElementById('step-badge').textContent = `${state.step}/${td.steps.length} bước`;
+    const lockBox = document.getElementById('lock-box');
+    const showSteps = state.unlocked || state.tab === 0 || state.doneTabs.has(state.tab);
+    lockBox.style.display = showSteps ? 'none' : 'flex';
+    const sb = document.getElementById('steps-box');
+    sb.innerHTML = '';
+    if (showSteps) {
+      for (let i = 0; i < state.step && i < td.steps.length; i++) {
+        const div = document.createElement('div');
+        div.className = 'step-item' + (i === td.steps.length - 1 ? ' final' : '');
+        div.innerHTML = `<b>Bước ${i+1}:</b> ${td.steps[i]}`;
+        sb.appendChild(div);
+      }
+    }
+    renderMath();
+  }
+}
+
+function updateAll(rerenderMath=true) { update3D(); drawChart(); updateUI(rerenderMath); }
+function setCam(mode) {
+  state.camMode = mode;
+  ['cam-3d','cam-2d','cam-pov'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('cam-' + mode).classList.add('active');
+  if (mode === '3d') {
+    controls.enabled = true; camera.position.set(11, 8.5, 11); controls.target.set(0, 1.2, state.d/2);
+  } else if (mode === '2d') {
+    controls.enabled = true; camera.position.set(0, 19, state.d + 0.01); controls.target.set(0, 0, state.d);
+  } else {
+    controls.enabled = false;
+  }
+  update3D();
+}
+function updatePlayBtn() {
+  document.getElementById('btn-play').textContent = state.playing ? '⏸ Tạm dừng' : '▶ Chạy mô phỏng';
+}
+document.getElementById('cam-3d').onclick = () => setCam('3d');
+document.getElementById('cam-2d').onclick = () => setCam('2d');
+document.getElementById('cam-pov').onclick = () => setCam('pov');
+document.getElementById('btn-play').onclick = () => { state.playing = !state.playing; updatePlayBtn(); };
+document.getElementById('btn-hide-val').onclick = e => { state.hideVal = !state.hideVal; e.target.classList.toggle('active', state.hideVal); updateUI(false); };
+document.getElementById('btn-rotate').onclick = e => { state.autoRotate = !state.autoRotate; controls.autoRotate = state.autoRotate; e.target.classList.toggle('active', state.autoRotate); };
+document.getElementById('btn-tweak').onclick = () => document.getElementById('tweak-pop').classList.toggle('open');
+document.getElementById('sl-ctrl').oninput = e => { state.x = parseFloat(e.target.value); updateAll(false); };
+document.getElementById('btn-q1').onclick = () => { state.x = -5; document.getElementById('sl-ctrl').value = state.x; updateAll(false); };
+document.getElementById('btn-q2').onclick = () => { state.x = 0; document.getElementById('sl-ctrl').value = state.x; updateAll(false); };
+document.getElementById('btn-q3').onclick = () => { state.x = Number(calc().halfChord.toFixed(2)); document.getElementById('sl-ctrl').value = state.x; updateAll(false); };
+
+function syncSliders() {
+  document.getElementById('sl-R').value = state.R; document.getElementById('lbl-R').textContent = fmt(state.R,1) + ' km';
+  document.getElementById('sl-hR').value = state.hR; document.getElementById('lbl-hR').textContent = fmt(state.hR,1) + ' km';
+  document.getElementById('sl-d').value = state.d; document.getElementById('lbl-d').textContent = fmt(state.d,1) + ' km';
+}
+document.getElementById('sl-R').oninput = e => { state.R = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('sl-hR').oninput = e => { state.hR = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('sl-d').oninput = e => { state.d = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('btn-preset').onclick = () => {
+  state.presetIdx = (state.presetIdx + 1) % PRESETS.length;
+  const p = PRESETS[state.presetIdx];
+  state.R = p.R; state.hR = p.hR; state.d = p.d; state.v = p.v;
+  syncSliders(); updateAll(true);
+};
+document.getElementById('btn-reset').onclick = () => {
+  state.presetIdx = 0; const p = PRESETS[0];
+  state.R = p.R; state.hR = p.hR; state.d = p.d; state.v = p.v; state.x = -5;
+  document.getElementById('sl-ctrl').value = -5; syncSliders(); updateAll(true);
+};
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.tab = Number(btn.dataset.tab); state.step = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ans-input').value = ''; document.getElementById('ans-fb').textContent = '';
+    if (state.tab === 1) { state.x = -5; document.getElementById('sl-ctrl').value = -5; }
+    else if (state.tab === 2) { state.x = 0; document.getElementById('sl-ctrl').value = 0; }
+    updateAll(true);
+  };
+});
+document.getElementById('btn-check').onclick = () => {
+  const td = getTabsData()[state.tab];
+  const raw = document.getElementById('ans-input').value.trim().replace(',', '.');
+  const val = parseFloat(raw);
+  const fb = document.getElementById('ans-fb');
+  if (isNaN(val)) { fb.textContent = '⚠ Hãy nhập một số hợp lệ.'; fb.className = 'ans-fb err'; return; }
+  if (Math.abs(val - td.ans) <= td.tol) {
+    fb.textContent = `✓ Chính xác! Đáp số là ${fmt(td.ans, td.tol >= 0.1 ? 1 : 2)}.`; fb.className = 'ans-fb ok';
+    state.doneTabs.add(state.tab);
+    document.querySelector(`.tab-btn[data-tab="${state.tab}"]`).classList.add('done');
+    state.step = td.steps.length; updateUI(true);
+  } else {
+    fb.textContent = '✗ Chưa đúng, hãy kéo tàu trên 3D hoặc mở gợi ý từng bước nhé!'; fb.className = 'ans-fb err';
+  }
+};
+function toggleUnlock() { state.unlocked = !state.unlocked; updateUI(true); }
+document.getElementById('btn-unlock').onclick = toggleUnlock;
+document.getElementById('btn-toggle-sol').onclick = toggleUnlock;
+document.getElementById('btn-next-step').onclick = () => { const n = getTabsData()[state.tab].steps.length; state.unlocked = true; state.step = Math.min(n, state.step + 1); updateUI(true); };
+document.getElementById('btn-prev-step').onclick = () => { state.step = Math.max(0, state.step - 1); updateUI(true); };
+document.getElementById('btn-all-step').onclick = () => { state.unlocked = true; state.step = getTabsData()[state.tab].steps.length; updateUI(true); };
+document.getElementById('btn-zero-step').onclick = () => { state.step = 0; updateUI(true); };
+document.getElementById('btn-dark').onclick = () => {
+  document.body.classList.toggle('dark');
+  scene.background = new THREE.Color(document.body.classList.contains('dark') ? 0x0f172a : 0xdbeafe);
+  drawChart();
+};
+document.getElementById('btn-proj').onclick = () => document.body.classList.toggle('projector');
+document.getElementById('btn-fs').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); };
+document.getElementById('tw-op').oninput = e => { domeMat.opacity = parseFloat(e.target.value); document.getElementById('tw-op-v').textContent = Math.round(domeMat.opacity*100) + '%'; };
+document.getElementById('tw-lt').oninput = e => { const v = parseFloat(e.target.value); ambLight.intensity = 0.72*v; dirLight.intensity = 0.95*v; document.getElementById('tw-lt-v').textContent = Math.round(v*100) + '%'; };
+document.getElementById('tw-fov').oninput = e => { camera.fov = parseFloat(e.target.value); camera.updateProjectionMatrix(); document.getElementById('tw-fov-v').textContent = camera.fov + '°'; };
+document.getElementById('tw-rot').oninput = e => { controls.autoRotateSpeed = parseFloat(e.target.value); document.getElementById('tw-rot-v').textContent = e.target.value; };
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key >= '0' && e.key <= '5') document.querySelector(`.tab-btn[data-tab="${e.key}"]`)?.click();
+  else if (e.key === ' ') { e.preventDefault(); document.getElementById('btn-play').click(); }
+  else if (e.key === 'ArrowRight') document.getElementById('btn-next-step').click();
+  else if (e.key === 'ArrowLeft') document.getElementById('btn-prev-step').click();
+  else if (e.key.toLowerCase() === 'g') toggleUnlock();
+  else if (e.key.toLowerCase() === 'p') document.getElementById('btn-proj').click();
+  else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
+});
+
+function resize() {
+  const vp = document.getElementById('viewport');
+  const w = vp.clientWidth || 600, h = vp.clientHeight || 400;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+function animate() {
+  requestAnimationFrame(animate);
+  dishPivot.rotation.y += 0.03;
+  if (state.playing) {
+    state.x += 0.045 * state.playDir;
+    if (state.x > 9.5) state.playDir = -1;
+    if (state.x < -9.5) state.playDir = 1;
+    document.getElementById('sl-ctrl').value = state.x;
+    updateAll(false);
+  }
+  if (state.camMode !== 'pov') controls.update();
+  renderer.render(scene, camera);
+}
+resize(); syncSliders(); updateAll(true); animate();
+
+</script>
+</body>
+</html>

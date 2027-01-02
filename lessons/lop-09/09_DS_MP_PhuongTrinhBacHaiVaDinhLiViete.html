@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phương trình bậc hai và định lí Viète | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Khám phá đồ thị y = ax² + bx + c cắt trục hoành, kiểm tra biệt thức Δ và tự tính tổng, tích nghiệm theo định lí Viète." />
+  <meta name="hltt-level" content="Vận dụng" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+    @media (max-width: 860px) {
+      .lesson-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem;
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 0.75rem 0;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .eq-banner {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .eq-main {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.01em;
+    }
+    .eq-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .svg-wrap {
+      width: 100%;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .slider-group {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 48px;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .slider-row label {
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .coeff-badge {
+      text-align: center;
+      font-weight: 700;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .toggle-hide {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.65rem 0.85rem;
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.9rem;
+      user-select: none;
+    }
+    .toggle-hide input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .results-box {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .results-hidden {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 0.5rem 0;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px dashed var(--border-color);
+      padding: 0.25rem 0;
+    }
+    .stat-row:last-child {
+      border-bottom: none;
+    }
+    .practice-form {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .field-row {
+      display: grid;
+      gap: 0.3rem;
+    }
+    .field-row label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .field-input, .field-select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    .field-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 480px) {
+      .two-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+    .feedback-box {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      font-size: 0.94rem;
+      line-height: 1.55;
+      display: none;
+    }
+    .feedback-ok {
+      border-color: #16a34a;
+      background: rgba(22, 163, 74, 0.1);
+    }
+    .feedback-err {
+      border-color: #dc2626;
+      background: rgba(220, 38, 38, 0.1);
+    }
+    .hint-section {
+      margin-top: 1.25rem;
+    }
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+    }
+    .dot-legend {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .note-small {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="eq-banner">
+      <div class="eq-main" id="eq-display">x² - 5x + 6 = 0</div>
+      <div class="eq-sub" id="func-display">Đồ thị hàm số y = x² - 5x + 6 cắt trục hoành Ox (y = 0) tại các điểm có hoành độ là nghiệm của phương trình.</div>
+    </div>
+
+    <div class="lesson-grid">
+      <!-- Cột trái: Đồ thị SVG & Khám phá hệ số -->
+      <section class="card">
+        <div class="card-title">
+          <span>📈 Đồ thị y = ax² + bx + c và giao điểm với trục Ox</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="graph-svg" viewBox="0 0 600 420" role="img" aria-label="Đồ thị parabol y = ax² + bx + c trên mặt phẳng tọa độ Oxy"></svg>
+        </div>
+
+        <div class="legend-bar">
+          <span><span class="dot-legend" style="background:#ef4444;"></span>Giao điểm với Ox (nghiệm x₁, x₂)</span>
+          <span><span class="dot-legend" style="background:#f59e0b;"></span>Đỉnh parabol I</span>
+          <span>--- Trục đối xứng x = -b/(2a)</span>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border-color); margin:1rem 0;" />
+
+        <div class="slider-group">
+          <div class="slider-row">
+            <label for="slider-a">Hệ số a</label>
+            <input type="range" id="slider-a" min="-3" max="3" step="1" value="1" />
+            <span class="coeff-badge" id="val-a">1</span>
+          </div>
+          <div class="slider-row">
+            <label for="slider-b">Hệ số b</label>
+            <input type="range" id="slider-b" min="-8" max="8" step="1" value="-5" />
+            <span class="coeff-badge" id="val-b">-5</span>
+          </div>
+          <div class="slider-row">
+            <label for="slider-c">Hệ số c</label>
+            <input type="range" id="slider-c" min="-8" max="8" step="1" value="6" />
+            <span class="coeff-badge" id="val-c">6</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button type="button" class="btn" id="btn-random">🎲 Đổi đề ngẫu nhiên</button>
+          <button type="button" class="btn" id="btn-preset-2">2 nghiệm phân biệt</button>
+          <button type="button" class="btn" id="btn-preset-1">Nghiệm kép (Δ = 0)</button>
+          <button type="button" class="btn" id="btn-preset-0">Vô nghiệm (Δ &lt; 0)</button>
+        </div>
+        <div class="note-small">Lưu ý: Trong phương trình bậc hai ax² + bx + c = 0, hệ số a luôn khác 0.</div>
+      </section>
+
+      <!-- Cột phải: Ẩn kết quả & Tự tính tổng - tích nghiệm -->
+      <section class="card">
+        <div class="card-title">
+          <span>🧮 Phân tích nghiệm &amp; Định lí Viète</span>
+        </div>
+
+        <label class="toggle-hide" for="chk-hide">
+          <input type="checkbox" id="chk-hide" checked />
+          <span>🙈 Ẩn kết quả để tự tính (chế độ Luyện tập)</span>
+        </label>
+
+        <div class="results-box" id="results-box"></div>
+
+        <div class="card-title" style="margin-top:0.5rem;">
+          <span>✍️ Tự kiểm tra kết quả của em</span>
+        </div>
+
+        <form class="practice-form" id="practice-form" onsubmit="return false;">
+          <div class="field-row">
+            <label for="ans-count">1. Số nghiệm thực của phương trình (theo Δ = b² - 4ac):</label>
+            <select id="ans-count" class="field-select">
+              <option value="">-- Chọn số nghiệm --</option>
+              <option value="2">Có 2 nghiệm phân biệt (Δ &gt; 0)</option>
+              <option value="1">Có nghiệm kép (Δ = 0)</option>
+              <option value="0">Vô nghiệm (Δ &lt; 0)</option>
+            </select>
+          </div>
+
+          <div class="two-cols">
+            <div class="field-row">
+              <label for="ans-sum">2. Tổng S = x₁ + x₂</label>
+              <input type="text" id="ans-sum" class="field-input" placeholder="VD: 5 hoặc -3/2" />
+            </div>
+            <div class="field-row">
+              <label for="ans-prod">3. Tích P = x₁x₂</label>
+              <input type="text" id="ans-prod" class="field-input" placeholder="VD: 6 hoặc 1/2" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="ans-sym">4. Vận dụng: Tính M = x₁² + x₂²</label>
+            <input type="text" id="ans-sym" class="field-input" placeholder="Gợi ý: S² - 2P (nhập phân số hoặc số thập phân)" />
+          </div>
+
+          <div class="toolbar" style="margin-bottom:0; margin-top:0.25rem;">
+            <button type="submit" class="btn btn-primary" id="btn-check">✅ Kiểm tra đáp án</button>
+            <button type="button" class="btn" id="btn-clear">↺ Xóa ô nhập</button>
+          </div>
+        </form>
+
+        <div class="feedback-box" id="feedback-box"></div>
+      </section>
+    </div>
+
+    <section class="card hint-section">
+      <div class="card-title">
+        <span>💡 Hướng dẫn tư duy 3 tầng</span>
+      </div>
+      <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+      <div id="hint-box" class="hint-box"></div>
+    </section>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const W = 600, H = 420;
+      const OX = 300, OY = 210;
+      const SX = 44, SY = 34;
+
+      const sliderA = document.getElementById("slider-a");
+      const sliderB = document.getElementById("slider-b");
+      const sliderC = document.getElementById("slider-c");
+      const valA = document.getElementById("val-a");
+      const valB = document.getElementById("val-b");
+      const valC = document.getElementById("val-c");
+
+      const eqDisplay = document.getElementById("eq-display");
+      const funcDisplay = document.getElementById("func-display");
+      const svg = document.getElementById("graph-svg");
+      const chkHide = document.getElementById("chk-hide");
+      const resultsBox = document.getElementById("results-box");
+
+      const ansCount = document.getElementById("ans-count");
+      const ansSum = document.getElementById("ans-sum");
+      const ansProd = document.getElementById("ans-prod");
+      const ansSym = document.getElementById("ans-sym");
+      const feedbackBox = document.getElementById("feedback-box");
+
+      let prevA = 1;
+
+      function gcd(x, y) {
+        x = Math.abs(x);
+        y = Math.abs(y);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function fmtFrac(num, den) {
+        if (num === 0) return "0";
+        if (den < 0) {
+          num = -num;
+          den = -den;
+        }
+        const g = gcd(num, den);
+        num /= g;
+        den /= g;
+        return den === 1 ? String(num) : `${num}/${den}`;
+      }
+
+      function fmtDec(val) {
+        if (Math.abs(val) < 1e-9) return "0";
+        const r = Math.round(val * 100) / 100;
+        return Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/\.?0+$/, "");
+      }
+
+      function formatPoly(a, b, c) {
+        let s = "";
+        if (a === 1) s += "x²";
+        else if (a === -1) s += "-x²";
+        else s += `${a}x²`;
+
+        if (b !== 0) {
+          if (b === 1) s += " + x";
+          else if (b === -1) s += " - x";
+          else if (b > 0) s += ` + ${b}x`;
+          else s += ` - ${Math.abs(b)}x`;
+        }
+
+        if (c !== 0) {
+          if (c > 0) s += ` + ${c}`;
+          else s += ` - ${Math.abs(c)}`;
+        }
+        return s;
+      }
+
+      function getState() {
+        let a = parseInt(sliderA.value, 10);
+        if (a === 0) {
+          a = prevA > 0 ? -1 : 1;
+          sliderA.value = String(a);
+        }
+        prevA = a;
+        const b = parseInt(sliderB.value, 10);
+        const c = parseInt(sliderC.value, 10);
+        const delta = b * b - 4 * a * c;
+        return { a, b, c, delta };
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const k in attrs) {
+          node.setAttribute(k, attrs[k]);
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function toPxX(x) { return OX + x * SX; }
+      function toPxY(y) { return OY - y * SY; }
+
+      function renderGraph(a, b, c, delta, hidden) {
+        svg.innerHTML = "";
+
+        const defs = el("defs", {});
+        const clip = el("clipPath", { id: "plot-clip" });
+        clip.appendChild(el("rect", { x: 12, y: 12, width: W - 24, height: H - 24, rx: 6 }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        const gGrid = el("g", { stroke: "var(--border-color)", "stroke-width": "1", opacity: "0.7" });
+        for (let x = -6; x <= 6; x++) {
+          const px = toPxX(x);
+          gGrid.appendChild(el("line", { x1: px, y1: 12, x2: px, y2: H - 12 }));
+        }
+        for (let y = -5; y <= 5; y++) {
+          const py = toPxY(y);
+          gGrid.appendChild(el("line", { x1: 12, y1: py, x2: W - 12, y2: py }));
+        }
+        svg.appendChild(gGrid);
+
+        const gAxes = el("g", { stroke: "var(--text-muted)", "stroke-width": "1.6" });
+        gAxes.appendChild(el("line", { x1: 14, y1: OY, x2: W - 14, y2: OY }));
+        gAxes.appendChild(el("line", { x1: OX, y1: H - 14, x2: OX, y2: 14 }));
+        gAxes.appendChild(el("polygon", { points: `${W - 12},${OY} ${W - 21},${OY - 4} ${W - 21},${OY + 4}`, fill: "var(--text-muted)", stroke: "none" }));
+        gAxes.appendChild(el("polygon", { points: `${OX},12 ${OX - 4},21 ${OX + 4},21`, fill: "var(--text-muted)", stroke: "none" }));
+        svg.appendChild(gAxes);
+
+        const gLabels = el("g", { fill: "var(--text-muted)", "font-size": "11", "font-family": "sans-serif" });
+        gLabels.appendChild(el("text", { x: W - 22, y: OY - 8, "font-weight": "bold" }, "x"));
+        gLabels.appendChild(el("text", { x: OX + 8, y: 24, "font-weight": "bold" }, "y"));
+        gLabels.appendChild(el("text", { x: OX - 12, y: OY + 14 }, "O"));
+
+        for (let x = -6; x <= 6; x++) {
+          if (x === 0) continue;
+          const px = toPxX(x);
+          gLabels.appendChild(el("text", { x: px, y: OY + 14, "text-anchor": "middle" }, String(x)));
+        }
+        for (let y = -5; y <= 5; y++) {
+          if (y === 0) continue;
+          const py = toPxY(y);
+          gLabels.appendChild(el("text", { x: OX - 8, y: py + 4, "text-anchor": "end" }, String(y)));
+        }
+        svg.appendChild(gLabels);
+
+        const gPlot = el("g", { "clip-path": "url(#plot-clip)" });
+
+        const xv = -b / (2 * a);
+        const yv = -delta / (4 * a);
+        const pxv = toPxX(xv);
+        const pyv = toPxY(yv);
+
+        if (pxv >= 12 && pxv <= W - 12) {
+          gPlot.appendChild(el("line", {
+            x1: pxv, y1: 12, x2: pxv, y2: H - 12,
+            stroke: "#f59e0b", "stroke-width": "1.3", "stroke-dasharray": "5 4", opacity: "0.8"
+          }));
+        }
+
+        let d = "";
+        for (let i = 0; i <= 260; i++) {
+          const x = -6.5 + (13 * i) / 260;
+          const y = a * x * x + b * x + c;
+          const px = toPxX(x);
+          const py = toPxY(y);
+          d += (i === 0 ? "M" : "L") + `${px.toFixed(2)},${py.toFixed(2)} `;
+        }
+        gPlot.appendChild(el("path", {
+          d: d.trim(),
+          fill: "none",
+          stroke: "var(--primary)",
+          "stroke-width": "2.8",
+          "stroke-linecap": "round"
+        }));
+
+        if (pxv >= 12 && pxv <= W - 12 && pyv >= 12 && pyv <= H - 12) {
+          gPlot.appendChild(el("circle", { cx: pxv, cy: pyv, r: 4.5, fill: "#f59e0b", stroke: "#ffffff", "stroke-width": "1.5" }));
+          if (!hidden) {
+            const labelY = a > 0 ? pyv + 16 : pyv - 10;
+            gPlot.appendChild(el("text", {
+              x: pxv, y: Math.max(24, Math.min(H - 18, labelY)),
+              "text-anchor": "middle", "font-size": "11.5", "font-weight": "bold", fill: "#d97706"
+            }, `I(${fmtDec(xv)}; ${fmtDec(yv)})`));
+          }
+        }
+
+        if (delta >= 0) {
+          const roots = [];
+          if (delta === 0) {
+            roots.push({ x: -b / (2 * a), tag: "x₁=x₂" });
+          } else {
+            const sq = Math.sqrt(delta);
+            const r1 = (-b - sq) / (2 * a);
+            const r2 = (-b + sq) / (2 * a);
+            const sorted = r1 < r2 ? [r1, r2] : [r2, r1];
+            roots.push({ x: sorted[0], tag: "x₁" });
+            roots.push({ x: sorted[1], tag: "x₂" });
+          }
+
+          roots.forEach((rt, idx) => {
+            const rx = toPxX(rt.x);
+            if (rx >= 12 && rx <= W - 12) {
+              gPlot.appendChild(el("circle", {
+                cx: rx, cy: OY, r: 6,
+                fill: "#ef4444", stroke: "#ffffff", "stroke-width": "2"
+              }));
+              const yOff = idx === 0 ? -12 : 24;
+              const txt = hidden ? `${rt.tag} = ?` : `${rt.tag} ≈ ${fmtDec(rt.x)}`;
+              gPlot.appendChild(el("text", {
+                x: rx, y: OY + yOff,
+                "text-anchor": "middle",
+                "font-size": "12",
+                "font-weight": "bold",
+                fill: "#ef4444"
+              }, txt));
+            }
+          });
+        }
+
+        svg.appendChild(gPlot);
+
+        const statusText = delta > 0
+          ? "Đồ thị cắt Ox tại 2 điểm phân biệt"
+          : delta === 0
+            ? "Đồ thị tiếp xúc Ox tại 1 điểm"
+            : "Đồ thị không cắt trục Ox";
+        const badge = el("text", {
+          x: 20, y: 28, "font-size": "12", "font-weight": "bold",
+          fill: delta > 0 ? "#16a34a" : delta === 0 ? "#d97706" : "#ef4444"
+        }, statusText);
+        svg.appendChild(badge);
+      }
+
+      function renderResults(a, b, c, delta, hidden) {
+        if (hidden) {
+          resultsBox.innerHTML = `<div class="results-hidden">🙈 Kết quả Δ, nghiệm x₁, x₂ và tổng - tích đang được ẩn.<br/>Hãy quan sát đồ thị và tự tính ở bên dưới!</div>`;
+          return;
+        }
+
+        const sumFrac = fmtFrac(-b, a);
+        const prodFrac = fmtFrac(c, a);
+        const sNum = -b / a;
+        const pNum = c / a;
+
+        // M = S^2 - 2P = (b^2 - 2ac) / a^2
+        const mFrac = fmtFrac(b * b - 2 * a * c, a * a);
+
+        let html = `<div class="stat-row"><span>Biệt thức Δ = b² - 4ac:</span><strong>${delta}</strong></div>`;
+
+        if (delta < 0) {
+          html += `<div class="stat-row"><span>Kết luận:</span><strong style="color:#ef4444;">Phương trình vô nghiệm (Δ &lt; 0)</strong></div>`;
+          html += `<div class="note-small" style="margin-top:0.4rem;">⚠️ Vì phương trình vô nghiệm thực nên <strong>không áp dụng</strong> định lí Viète để tính x₁ + x₂ và x₁x₂.</div>`;
+        } else {
+          if (delta === 0) {
+            const x0 = fmtFrac(-b, 2 * a);
+            html += `<div class="stat-row"><span>Nghiệm kép:</span><strong>x₁ = x₂ = ${x0}</strong></div>`;
+          } else {
+            const sq = Math.sqrt(delta);
+            const r1 = (-b - sq) / (2 * a);
+            const r2 = (-b + sq) / (2 * a);
+            const [x1, x2] = r1 < r2 ? [r1, r2] : [r2, r1];
+            html += `<div class="stat-row"><span>Hai nghiệm phân biệt:</span><strong>x₁ ≈ ${fmtDec(x1)}; x₂ ≈ ${fmtDec(x2)}</strong></div>`;
+          }
+          html += `<div class="stat-row"><span>Tổng S = x₁ + x₂ = -b/a:</span><strong>${sumFrac} (${fmtDec(sNum)})</strong></div>`;
+          html += `<div class="stat-row"><span>Tích P = x₁x₂ = c/a:</span><strong>${prodFrac} (${fmtDec(pNum)})</strong></div>`;
+          html += `<div class="stat-row"><span>Vận dụng M = x₁² + x₂² = S² - 2P:</span><strong>${mFrac} (${fmtDec(sNum * sNum - 2 * pNum)})</strong></div>`;
+        }
+        resultsBox.innerHTML = html;
+      }
+
+      function updateInputsState() {
+        const noRootSelected = ansCount.value === "0";
+        ansSum.disabled = noRootSelected;
+        ansProd.disabled = noRootSelected;
+        ansSym.disabled = noRootSelected;
+        if (noRootSelected) {
+          ansSum.value = "";
+          ansProd.value = "";
+          ansSym.value = "";
+        }
+      }
+
+      function updateAll() {
+        const { a, b, c, delta } = getState();
+        valA.textContent = String(a);
+        valB.textContent = String(b);
+        valC.textContent = String(c);
+
+        const poly = formatPoly(a, b, c);
+        eqDisplay.textContent = `${poly} = 0`;
+        funcDisplay.textContent = `Đồ thị parabol y = ${poly} cắt trục hoành Ox (y = 0) tại các điểm có hoành độ là nghiệm của phương trình.`;
+
+        const hidden = chkHide.checked;
+        renderGraph(a, b, c, delta, hidden);
+        renderResults(a, b, c, delta, hidden);
+      }
+
+      function resetPracticeInputs() {
+        ansCount.value = "";
+        ansSum.value = "";
+        ansProd.value = "";
+        ansSym.value = "";
+        updateInputsState();
+        feedbackBox.style.display = "none";
+        feedbackBox.className = "feedback-box";
+      }
+
+      function setCoeffs(a, b, c) {
+        prevA = a;
+        sliderA.value = String(a);
+        sliderB.value = String(b);
+        sliderC.value = String(c);
+        resetPracticeInputs();
+        updateAll();
+      }
+
+      function parseNum(str) {
+        if (!str) return NaN;
+        const clean = str.trim().replace(/,/g, ".").replace(/\s+/g, "");
+        if (!clean) return NaN;
+        if (clean.includes("/")) {
+          const parts = clean.split("/");
+          if (parts.length !== 2) return NaN;
+          const num = Number(parts[0]);
+          const den = Number(parts[1]);
+          if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+          return num / den;
+        }
+        const v = Number(clean);
+        return Number.isFinite(v) ? v : NaN;
+      }
+
+      function checkPractice() {
+        const { a, b, c, delta } = getState();
+        const chosenCount = ansCount.value;
+        feedbackBox.style.display = "block";
+
+        if (!chosenCount) {
+          feedbackBox.className = "feedback-box feedback-err";
+          feedbackBox.innerHTML = "⚠️ Em hãy chọn số nghiệm của phương trình trước khi kiểm tra nhé!";
+          return;
+        }
+
+        const expectedCount = delta > 0 ? "2" : delta === 0 ? "1" : "0";
+
+        if (delta < 0) {
+          if (chosenCount === "0") {
+            feedbackBox.className = "feedback-box feedback-ok";
+            feedbackBox.innerHTML = `🎉 <strong>Chính xác!</strong><br/>Δ = ${b}² - 4·(${a})·(${c}) = <strong>${delta} &lt; 0</strong>. Phương trình vô nghiệm (đồ thị không cắt trục hoành), nên em đã nhận diện đúng là <strong>không áp dụng</strong> định lí Viète!`;
+          } else {
+            feedbackBox.className = "feedback-box feedback-err";
+            feedbackBox.innerHTML = `❌ <strong>Chưa đúng!</strong> Hãy tính lại Δ = b² - 4ac = ${b}² - 4·(${a})·(${c}) = <strong>${delta} &lt; 0</strong>.<br/>Vì Δ &lt; 0 nên phương trình <strong>vô nghiệm</strong>, không tồn tại hai nghiệm thực để tính tổng và tích!`;
+          }
+          return;
+        }
+
+        const sumVal = parseNum(ansSum.value);
+        const prodVal = parseNum(ansProd.value);
+        const symVal = parseNum(ansSym.value);
+
+        const expS = -b / a;
+        const expP = c / a;
+        const expM = expS * expS - 2 * expP;
+
+        const errs = [];
+        if (chosenCount !== expectedCount) {
+          errs.push(`• Số nghiệm chưa đúng: vì Δ = ${delta} ${delta > 0 ? "&gt; 0 nên có 2 nghiệm phân biệt" : "= 0 nên có nghiệm kép"}.`);
+        }
+        if (Number.isNaN(sumVal) || Math.abs(sumVal - expS) > 1e-3) {
+          errs.push(`• Tổng S = x₁ + x₂ chưa đúng (lưu ý dấu trừ trong công thức S = -b/a).`);
+        }
+        if (Number.isNaN(prodVal) || Math.abs(prodVal - expP) > 1e-3) {
+          errs.push(`• Tích P = x₁x₂ chưa đúng (công thức P = c/a).`);
+        }
+        if (Number.isNaN(symVal) || Math.abs(symVal - expM) > 1e-3) {
+          errs.push(`• Biểu thức M = x₁² + x₂² chưa đúng (áp dụng M = S² - 2P).`);
+        }
+
+        if (errs.length === 0) {
+          feedbackBox.className = "feedback-box feedback-ok";
+          feedbackBox.innerHTML = `🎉 <strong>Xuất sắc! Tất cả đều chính xác:</strong><br/>
+            • Δ = ${delta} (${delta > 0 ? "2 nghiệm phân biệt" : "nghiệm kép"})<br/>
+            • S = x₁ + x₂ = -b/a = <strong>${fmtFrac(-b, a)}</strong><br/>
+            • P = x₁x₂ = c/a = <strong>${fmtFrac(c, a)}</strong><br/>
+            • M = x₁² + x₂² = S² - 2P = <strong>${fmtFrac(b * b - 2 * a * c, a * a)}</strong>`;
+        } else {
+          feedbackBox.className = "feedback-box feedback-err";
+          feedbackBox.innerHTML = `<strong>Chưa chính xác ở các mục sau:</strong><br/>${errs.join("<br/>")}`;
+        }
+      }
+
+      function generateRandomCase() {
+        const choicesA = [-2, -1, 1, 2, 3];
+        const a = choicesA[Math.floor(Math.random() * choicesA.length)];
+        const type = Math.random();
+
+        let b, c;
+        if (type < 0.65) {
+          // 2 nghiệm phân biệt (nhiều trường hợp nghiệm nguyên/hữu tỉ đẹp hoặc vô tỉ)
+          if (Math.random() < 0.65) {
+            const x1 = Math.floor(Math.random() * 9) - 4;
+            let x2 = Math.floor(Math.random() * 9) - 4;
+            if (x2 === x1) x2 = x1 + 1;
+            b = -a * (x1 + x2);
+            c = a * x1 * x2;
+            if (Math.abs(b) > 8 || Math.abs(c) > 8) {
+              return setCoeffs(1, -(x1 + x2), x1 * x2);
+            }
+          } else {
+            b = Math.floor(Math.random() * 13) - 6;
+            c = Math.floor(Math.random() * 13) - 6;
+          }
+        } else if (type < 0.85) {
+          // Nghiệm kép
+          const x0 = Math.floor(Math.random() * 7) - 3;
+          b = -2 * a * x0;
+          c = a * x0 * x0;
+          if (Math.abs(b) > 8 || Math.abs(c) > 8) {
+            return setCoeffs(1, -2 * x0, x0 * x0);
+          }
+        } else {
+          // Vô nghiệm
+          b = Math.floor(Math.random() * 7) - 3;
+          const minC = Math.floor((b * b) / (4 * Math.abs(a))) + 1;
+          c = a > 0 ? Math.min(8, minC) : -Math.min(8, minC);
+        }
+        setCoeffs(a, b, c);
+      }
+
+      sliderA.addEventListener("input", () => { resetPracticeInputs(); updateAll(); });
+      sliderB.addEventListener("input", () => { resetPracticeInputs(); updateAll(); });
+      sliderC.addEventListener("input", () => { resetPracticeInputs(); updateAll(); });
+      chkHide.addEventListener("change", updateAll);
+      ansCount.addEventListener("change", updateInputsState);
+
+      document.getElementById("btn-check").addEventListener("click", checkPractice);
+      document.getElementById("btn-clear").addEventListener("click", resetPracticeInputs);
+      document.getElementById("btn-random").addEventListener("click", generateRandomCase);
+      document.getElementById("btn-preset-2").addEventListener("click", () => setCoeffs(2, -5, 2));
+      document.getElementById("btn-preset-1").addEventListener("click", () => setCoeffs(1, -4, 4));
+      document.getElementById("btn-preset-0").addEventListener("click", () => setCoeffs(1, 2, 3));
+
+      window.addEventListener("load", () => {
+        HLTT.initLessonHeader("Phương trình bậc hai và định lí Viète", "../../index.html");
+        HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+          "Tầng 1 (Kiểm tra điều kiện): Tính biệt thức Δ = b² - 4ac. Quan sát số giao điểm của parabol với trục hoành Ox: cắt tại 2 điểm (Δ > 0), tiếp xúc tại 1 điểm (Δ = 0), không cắt (Δ < 0, vô nghiệm — không áp dụng Viète).",
+          "Tầng 2 (Định lí Viète): Khi Δ ≥ 0, phương trình có hai nghiệm x₁, x₂ thỏa mãn: S = x₁ + x₂ = -b/a và P = x₁x₂ = c/a. Chú ý dấu trừ ở -b/a!",
+          "Tầng 3 (Vận dụng biểu thức đối xứng): Biến đổi x₁² + x₂² = (x₁ + x₂)² - 2x₁x₂ = S² - 2P, sau đó thay giá trị S và P vừa tìm được để tính chính xác."
+        ]);
+        updateInputsState();
+        updateAll();
+      });
+    })();
+  </script>
+</body>
+</html>

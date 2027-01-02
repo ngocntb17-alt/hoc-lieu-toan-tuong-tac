@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Toán 12 · Máy bay tiếp cận hạ cánh Oxyz 3D — cô Ngọc Toán trường Nguyễn Du</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+
+:root {
+  --bg: #f4f7fb; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+  --accent: #1d4ed8; --accent-soft: #dbeafe; --gold: #d97706; --gold-soft: #fef3c7;
+  --green: #059669; --green-soft: #d1fae5; --red: #dc2626; --red-soft: #fee2e2;
+  --border: #cbd5e1; --shadow: 0 8px 24px rgba(15,23,42,.08);
+}
+body.dark {
+  --bg: #0b1120; --card: #111827; --ink: #f1f5f9; --muted: #94a3b8;
+  --accent: #3b82f6; --accent-soft: #1e3a8a; --gold: #f59e0b; --gold-soft: #451a03;
+  --green: #10b981; --green-soft: #064e3b; --red: #f87171; --red-soft: #450a0a;
+  --border: #1f2937; --shadow: 0 8px 24px rgba(0,0,0,.45);
+}
+body.projector { font-size: 18px; }
+body.projector .left-col { width: 470px; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--ink);
+}
+.topbar {
+  height: 52px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; background: var(--card); border-bottom: 1px solid var(--border);
+  gap: 10px; z-index: 20; position: relative;
+}
+.brand-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; }
+.brand-pill {
+  background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+  font-weight: 700; font-size: 12.5px; padding: 5px 11px; border-radius: 999px;
+  white-space: nowrap; box-shadow: 0 2px 8px rgba(37,99,235,.28);
+}
+.pro-pill {
+  background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(217,119,6,.35);
+  font-weight: 700; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+}
+.title-main { font-weight: 800; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--ink);
+  padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); color: #fff; }
+.btn.gold { background: #f59e0b; color: #fff; border-color: #d97706; }
+.btn.gold:hover { filter: brightness(1.06); color: #fff; }
+.btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.sm { padding: 4px 8px; font-size: 12px; border-radius: 7px; }
+.workspace { display: flex; height: calc(100vh - 52px); width: 100%; overflow: hidden; }
+.left-col {
+  width: 420px; min-width: 340px; max-width: 500px; height: 100%;
+  overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  border-right: 1px solid var(--border); background: var(--bg);
+}
+.right-col { flex: 1; height: 100%; display: flex; flex-direction: column; position: relative; min-width: 0; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px; box-shadow: var(--shadow);
+}
+.card-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 6px; }
+.card-title { font-weight: 800; font-size: 13.5px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.badge.gold { background: var(--gold-soft); color: var(--gold); }
+.badge.green { background: var(--green-soft); color: var(--green); }
+.prob-text { font-size: 13.5px; line-height: 1.58; color: var(--ink); }
+.q-focus {
+  margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+  background: var(--accent-soft); border-left: 4px solid var(--accent);
+  font-size: 13.5px; line-height: 1.5; font-weight: 600;
+}
+.live-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+.m-box {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+  padding: 7px 6px; text-align: center;
+}
+.m-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.m-val { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: 2px; }
+.m-val.gold { color: var(--gold); }
+.m-val.green { color: var(--green); }
+.m-val.red { color: var(--red); }
+.graph-wrap {
+  margin-top: 8px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px;
+}
+#chart-2d { width: 100%; height: 132px; display: block; border-radius: 6px; }
+.param-row { margin-bottom: 8px; }
+.param-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.ans-row { display: flex; gap: 6px; margin-top: 6px; }
+.ans-input {
+  flex: 1; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--ink); font-size: 13.5px; font-weight: 600;
+}
+.ans-input:focus { outline: none; border-color: var(--accent); }
+.ans-fb { margin-top: 7px; font-size: 12.5px; font-weight: 700; min-height: 18px; }
+.ans-fb.ok { color: var(--green); }
+.ans-fb.err { color: var(--red); }
+.step-item {
+  padding: 8px 10px; border-radius: 9px; background: var(--bg);
+  border-left: 3px solid var(--accent); margin-bottom: 6px; font-size: 13px; line-height: 1.52;
+}
+.step-item.final { border-left-color: var(--green); background: var(--green-soft); }
+.lock-box {
+  padding: 9px 10px; border-radius: 9px; border: 1px dashed var(--accent);
+  background: rgba(59,130,246,.07); font-size: 12.5px; display: flex; flex-direction: column; gap: 6px;
+}
+.tabbar {
+  display: flex; align-items: center; gap: 5px; padding: 8px 10px;
+  background: var(--card); border-bottom: 1px solid var(--border);
+  overflow-x: auto; flex-shrink: 0;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+  padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: .15s; display: inline-flex; align-items: center; gap: 4px;
+}
+.tab-btn:hover { border-color: var(--accent); }
+.tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tab-btn .chk { color: #10b981; font-weight: 900; display: none; }
+.tab-btn.done .chk { display: inline; }
+.tab-btn.active.done .chk { color: #a7f3d0; }
+.toolbar-3d {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 6px; padding: 7px 10px; background: var(--card); border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tb-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.x-bar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  background: linear-gradient(90deg, rgba(217,119,6,.12), rgba(37,99,235,.08));
+  border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap;
+}
+.x-bar label { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.x-bar input[type=range] { flex: 1; min-width: 150px; accent-color: #d97706; }
+.viewport { flex: 1; position: relative; overflow: hidden; background: #e8eef6; touch-action: none; }
+#three-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#three-canvas.dragging-obj { cursor: ew-resize !important; }
+.hud-overlay {
+  position: absolute; top: 12px; left: 12px; pointer-events: none;
+  background: rgba(15,23,42,.80); color: #fff; backdrop-filter: blur(6px);
+  padding: 9px 13px; border-radius: 11px; border: 1px solid rgba(255,255,255,.15);
+  min-width: 215px; box-shadow: 0 6px 20px rgba(0,0,0,.28);
+}
+.hud-big { font-size: 20px; font-weight: 900; color: #fbbf24; line-height: 1.18; }
+.hud-sub { font-size: 12px; color: #e2e8f0; margin-top: 3px; }
+.hud-badge {
+  display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800;
+  padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,.22); color: #6ee7b7;
+  border: 1px solid rgba(16,185,129,.5);
+}
+.hud-badge.warn { background: rgba(239,68,68,.24); color: #fca5a5; border-color: rgba(239,68,68,.55); }
+.hud-badge.opt { background: rgba(251,191,36,.24); color: #fde68a; border-color: rgba(251,191,36,.55); }
+.drag-hint {
+  position: absolute; bottom: 12px; left: 12px; pointer-events: none;
+  background: rgba(15,23,42,.74); color: #f8fafc; font-size: 12px; font-weight: 600;
+  padding: 6px 11px; border-radius: 999px; backdrop-filter: blur(4px);
+}
+.kbd-hint {
+  position: absolute; bottom: 12px; right: 12px; pointer-events: none;
+  background: rgba(15,23,42,.68); color: #cbd5e1; font-size: 11px;
+  padding: 5px 9px; border-radius: 8px;
+}
+.tweak-pop {
+  position: absolute; top: 10px; right: 10px; width: 225px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+  padding: 10px; box-shadow: var(--shadow); z-index: 15; display: none;
+}
+.tweak-pop.open { display: block; }
+@media (max-width: 960px) {
+  html, body { overflow: auto; height: auto; }
+  .workspace { flex-direction: column-reverse; height: auto; }
+  .left-col { width: 100%; max-width: none; min-width: 0; height: auto; border-right: none; border-top: 1px solid var(--border); }
+  .right-col { height: 68vh; min-height: 440px; }
+  .title-main { display: none; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand-wrap">
+    <span class="brand-pill">cô Ngọc Toán trường Nguyễn Du</span>
+    <span class="pro-pill">PRO v3.6 · TAB</span>
+    <span class="title-main">Toán 12 · Máy bay hạ cánh theo quỹ đạo Oxyz (Đường thẳng, Góc & Khoảng cách)</span>
+  </div>
+  <div class="top-actions">
+    <button class="btn sm" id="btn-toggle-sol" title="Ẩn/Hiện lời giải (G)">🔓 Lời giải</button>
+    <button class="btn sm" id="btn-dark" title="Chế độ Sáng/Tối">🌙 Tối</button>
+    <button class="btn sm" id="btn-proj" title="Chế độ Máy chiếu (P)">📽 Máy chiếu</button>
+    <button class="btn sm primary" id="btn-fs" title="Toàn màn hình (F)">⛶ Trình chiếu</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="left-col" id="left-col">
+    <section class="card">
+      <div class="badge-row">
+        <span class="badge">Toán 12 · Chương V (Oxyz)</span>
+        <span class="badge gold">Thực tế Hàng không</span>
+        <span class="badge green">Kéo máy bay 3D + Buồng lái POV</span>
+      </div>
+      <div class="prob-text" id="prob-text"></div>
+      <div class="q-focus" id="q-focus"></div>
+      <div class="live-metrics">
+        <div class="m-box"><div class="m-lbl">Độ cao z(t)</div><div class="m-val" id="m-val-1">—</div></div>
+        <div class="m-box"><div class="m-lbl">Góc hạ cánh φ</div><div class="m-val gold" id="m-val-2">—</div></div>
+        <div class="m-box"><div class="m-lbl">Cách đài K</div><div class="m-val green" id="m-val-3">—</div></div>
+      </div>
+      <div class="graph-wrap">
+        <canvas id="chart-2d" width="380" height="132"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div class="card-title">🎛 Tham số động &amp; Đổi số luyện tập</div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn sm primary" id="btn-preset">🎲 Đổi số nhanh</button>
+          <button class="btn sm" id="btn-reset">↺ Gốc</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="preset-lbl"></div>
+      
+          <div class="param-row"><div class="param-top"><span>Hoành độ <i>x</i><sub>A</sub></span><span id="lbl-xA">8,0 km</span></div><input type="range" id="sl-xA" min="4" max="14" step="1" value="8"></div>
+          <div class="param-row"><div class="param-top"><span>Tung độ <i>y</i><sub>A</sub></span><span id="lbl-yA">6,0 km</span></div><input type="range" id="sl-yA" min="0" max="10" step="1" value="6"></div>
+          <div class="param-row" style="margin-bottom:0;"><div class="param-top"><span>Độ cao ban đầu <i>z</i><sub>A</sub></span><span id="lbl-zA">2,0 km</span></div><input type="range" id="sl-zA" min="1" max="4" step="0.5" value="2"></div>
+        
+    </section>
+
+    <section class="card" id="ans-card">
+      <div class="card-hd">
+        <div class="card-title">✅ Ô tự kiểm tra đáp số</div>
+        <span style="font-size:11px;color:var(--muted);">Hỗ trợ dấu phẩy (,) &amp; chấm (.)</span>
+      </div>
+      <div class="ans-row">
+        <input type="text" class="ans-input" id="ans-input" placeholder="Nhập đáp số của ý đang chọn...">
+        <button class="btn primary" id="btn-check">Kiểm tra</button>
+      </div>
+      <div class="ans-fb" id="ans-fb"></div>
+    </section>
+
+    <section class="card" id="sol-card">
+      <div class="card-hd">
+        <div class="card-title">🪜 Lời giải mở hé từng bước</div>
+        <span class="badge" id="step-badge">0/0 bước</span>
+      </div>
+      <div id="lock-box" class="lock-box">
+        <div>🔒 <b>Chống học vẹt:</b> Kéo thử mô hình 3D hoặc nhập đáp số trước khi xem lời giải.</div>
+        <div><button class="btn sm gold" id="btn-unlock">🔓 Mở khóa GV (G)</button></div>
+      </div>
+      <div id="steps-box" style="margin-top:8px;"></div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn sm primary" id="btn-next-step">+ Mở bước tiếp (→)</button>
+        <button class="btn sm" id="btn-prev-step">← Lùi</button>
+        <button class="btn sm" id="btn-all-step">Mở hết</button>
+        <button class="btn sm" id="btn-zero-step">Thu gọn</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="right-col">
+    <nav class="tabbar" id="tabbar">
+      
+          <button class="tab-btn active" data-tab="0">0 ✈ Khám phá 3D</button>
+          <button class="tab-btn" data-tab="1">1 a) Quãng đường AB <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="2">2 b) Góc hạ cánh φ <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="3">3 c) Độ cao 40% <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="4">4 d) Cách đài tại M <span class="chk">✓</span></button>
+          <button class="tab-btn" data-tab="5">5 e) Gần đài K nhất <span class="chk">✓</span></button>
+        
+    </nav>
+
+    <div class="toolbar-3d">
+      <div class="tb-group">
+        <button class="btn sm active" id="cam-3d">🛫 3D Sân bay</button>
+        <button class="btn sm" id="cam-2d">📐 2D Mặt cắt hạ cánh</button>
+        <button class="btn sm" id="cam-pov">👨‍✈️ Buồng lái (POV)</button>
+      </div>
+      <div class="tb-group">
+        <button class="btn sm gold" id="btn-play">▶ Chạy mô phỏng</button>
+        <button class="btn sm" id="btn-hide-val">👁 Ẩn số đo</button>
+        <button class="btn sm" id="btn-rotate">↻ Tự xoay</button>
+        <button class="btn sm" id="btn-tweak">⚙ Tinh chỉnh</button>
+      </div>
+    </div>
+
+    <div class="x-bar">
+      <label for="sl-ctrl">✈ Tiến độ hạ cánh:</label>
+      <input type="range" id="sl-ctrl" min="0" max="1" step="0.005" value="0.25">
+      <span style="font-weight:800;font-size:13px;min-width:68px;text-align:right;color:var(--gold);" id="val-ctrl"></span>
+      <button class="btn sm" id="btn-q1">40% hành trình</button>
+      <button class="btn sm gold" id="btn-q2">Trung điểm M</button>
+      <button class="btn sm" id="btn-q3">Gần đài K nhất</button>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <canvas id="three-canvas"></canvas>
+      <div class="hud-overlay">
+        <div class="hud-big" id="hud-big">—</div>
+        <div class="hud-sub" id="hud-sub-1">—</div>
+        <div class="hud-sub" id="hud-sub-2">—</div>
+        <div class="hud-badge" id="hud-badge">—</div>
+      </div>
+      <div class="drag-hint">💡 Mẹo: Giữ chuột kéo trực tiếp máy bay dọc quỹ đạo AB hoặc bật góc nhìn Buồng lái (POV)!</div>
+      <div class="kbd-hint">Phím: 0–5 Đổi Tab · Space Chạy/Dừng · → Bước · G Khóa · P Máy chiếu</div>
+
+      <div class="tweak-pop" id="tweak-pop">
+        <div class="param-row">
+          <div class="param-top"><span>Độ mờ hiệu ứng 3D</span><span id="tw-op-v">32%</span></div>
+          <input type="range" id="tw-op" min="0.08" max="0.7" step="0.02" value="0.32">
+        </div>
+        <div class="param-row">
+          <div class="param-top"><span>Ánh sáng khung cảnh</span><span id="tw-lt-v">100%</span></div>
+          <input type="range" id="tw-lt" min="0.5" max="1.6" step="0.05" value="1.0">
+        </div>
+        <div class="param-row">
+          <div class="param-top"><span>Góc nhìn (FOV)</span><span id="tw-fov-v">45°</span></div>
+          <input type="range" id="tw-fov" min="30" max="65" step="1" value="45">
+        </div>
+        <div class="param-row" style="margin-bottom:0;">
+          <div class="param-top"><span>Tốc độ tự xoay</span><span id="tw-rot-v">0.8</span></div>
+          <input type="range" id="tw-rot" min="0.2" max="2.5" step="0.1" value="0.8">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+
+const PRESETS = [{"name": "Đề gốc: A(8; 6; 2) km, Đài K(0; 2; 0)", "xA": 8, "yA": 6, "zA": 2, "yK": 2, "T": 3}, {"name": "Góc hạ chuẩn 3°–6°: A(12; 5; 1,5) km", "xA": 12, "yA": 5, "zA": 1.5, "yK": 2, "T": 4}, {"name": "Đáp số đẹp: A(6; 8; 2,5) km, K(0; 2; 0)", "xA": 6, "yA": 8, "zA": 2.5, "yK": 2, "T": 3}, {"name": "Tiếp cận gần: A(4; 3; 1) km, K(0; 1; 0)", "xA": 4, "yA": 3, "zA": 1, "yK": 1, "T": 2}, {"name": "Hạ cánh dốc: A(6; 0; 2) km, K(0; 3; 0)", "xA": 6, "yA": 0, "zA": 2, "yK": 3, "T": 2}, {"name": "Đường dài: A(12; 9; 3) km, K(0; 3; 0)", "xA": 12, "yA": 9, "zA": 3, "yK": 3, "T": 5}];
+const state = {
+  xA: 8, yA: 6, zA: 2, yK: 2, T: 3, prog: 0.25,
+  tab: 0, step: 0, unlocked: false, hideVal: false,
+  camMode: '3d', autoRotate: false, playing: false,
+  presetIdx: 0, doneTabs: new Set()
+};
+const fmt = (n, dec=2) => Number(n).toFixed(dec).replace('.', ',');
+function renderMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el || document.getElementById('left-col'), {
+      delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+      throwOnError: false
+    });
+  }
+}
+function calc() {
+  const {xA, yA, zA, yK, T, prog} = state;
+  const ab = Math.sqrt(xA*xA + yA*yA + zA*zA);
+  const horiz = Math.sqrt(xA*xA + yA*yA);
+  const phiDeg = Math.atan(zA / Math.max(1e-6, horiz)) * 180 / Math.PI;
+  const px = xA * (1 - prog), py = yA * (1 - prog), pz = zA * (1 - prog);
+  const distRunway = ab * (1 - prog);
+  const distK = Math.sqrt(px*px + (py - yK)*(py - yK) + pz*pz);
+  const z40 = zA * 0.6;
+  const kmMid = Math.sqrt((xA/2)**2 + (yA/2 - yK)**2 + (zA/2)**2);
+  // |BK x BA| / |BA|, BK = (0, yK, 0), BA = (xA, yA, zA) => cross = (yK*zA, 0, -yK*xA)
+  const dKMin = Math.sqrt((yK*zA)**2 + (yK*xA)**2) / ab;
+  // parameter of closest point H on line AB: tH = (BK . BA)/|BA|^2 = (yK*yA)/ab^2 from B -> progH = 1 - tH
+  const tH = (yK * yA) / (ab * ab);
+  const progH = Math.max(0, Math.min(1, 1 - tH));
+  const Hpt = {x: xA*tH, y: yA*tH, z: zA*tH};
+  return {ab, horiz, phiDeg, px, py, pz, distRunway, distK, z40, kmMid, dKMin, progH, Hpt};
+}
+function getTabsData() {
+  const {xA, yA, zA, yK, T} = state;
+  const c = calc();
+  const t40 = T * 0.4, t50 = T * 0.5;
+  return [
+    {
+      q: "Chế độ khám phá: Giữ chuột kéo trực tiếp máy bay dọc theo đường hạ cánh $AB$ (hoặc bấm <b>Chạy mô phỏng</b> và thử góc nhìn <b>Buồng lái POV</b>) để quan sát độ cao và khoảng cách tới đài không lưu $K$.",
+      ans: null, steps: [
+        `Đường bay hạ cánh đi từ $A(${fmt(xA,1)}; ${fmt(yA,1)}; ${fmt(zA,1)})$ về điểm chạm đất $B(0;0;0)$ trên đường băng.`,
+        `Tại thời điểm tỷ lệ $p \\in [0;1]$, vị trí máy bay là $P(t) = (1-p)\\cdot A$.`,
+        `Đài kiểm soát không lưu đặt tại $K(0; ${fmt(yK,1)}; 0)$ luôn theo dõi khoảng cách $KP$ theo thời gian thực.`
+      ]
+    },
+    {
+      q: `<b>Ý a)</b> Tính tổng chiều dài quãng đường tiếp cận hạ cánh $AB$ từ $A(${fmt(xA,1)}; ${fmt(yA,1)}; ${fmt(zA,1)})$ đến điểm chạm đất $B(0;0;0)$ (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.ab.toFixed(2)), tol: 0.03,
+      steps: [
+        `Vectơ $\\overrightarrow{BA} = (${fmt(xA,1)}; ${fmt(yA,1)}; ${fmt(zA,1)})$.`,
+        `Độ dài quãng đường: $AB = \\sqrt{${fmt(xA,1)}^2 + ${fmt(yA,1)}^2 + ${fmt(zA,1)}^2} = \\sqrt{${fmt(xA*xA+yA*yA+zA*zA,2)}}$.`,
+        `Kết luận: $AB \\approx ${fmt(c.ab,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý b)</b> Tính góc hạ cánh $\\varphi$ hợp bởi đường bay $AB$ và mặt phẳng sân bay $(Oxy)$ (đơn vị độ, làm tròn hàng phần mười).`,
+      ans: Number(c.phiDeg.toFixed(1)), tol: 0.15,
+      steps: [
+        `Hình chiếu của $A$ lên mặt đất $(Oxy)$ là $A'(${fmt(xA,1)}; ${fmt(yA,1)}; 0)$, suy ra $BA' = \\sqrt{${fmt(xA,1)}^2 + ${fmt(yA,1)}^2} = ${fmt(c.horiz,2)}\\text{ km}$.`,
+        `Trong tam giác vuông $BAA'$, ta có $\\tan\\varphi = \\dfrac{AA'}{BA'} = \\dfrac{${fmt(zA,1)}}{${fmt(c.horiz,2)}} \\approx ${fmt(zA/c.horiz,3)}$.`,
+        `Kết luận: Góc hạ cánh $\\varphi \\approx ${fmt(c.phiDeg,1)}^\\circ$.`
+      ]
+    },
+    {
+      q: `<b>Ý c)</b> Máy bay bay thẳng đều từ $A$ đến $B$ hết ${fmt(T,1)} phút. Hỏi sau ${fmt(t40,2)} phút ($40\\%$ hành trình), độ cao của máy bay so với mặt đất là bao nhiêu km (làm tròn hàng phần trăm)?`,
+      ans: Number(c.z40.toFixed(2)), tol: 0.02,
+      steps: [
+        `Sau $40\\%$ thời gian, máy bay đi được $40\\%$ đoạn $AB$ nên còn lại $60\\%$ độ cao ban đầu.`,
+        `Công thức độ cao: $z = (1 - 0{,}4)\\cdot z_A = 0{,}6 \\times ${fmt(zA,1)}$.`,
+        `Kết luận: Độ cao máy bay là $z = ${fmt(c.z40,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý d)</b> Đài kiểm soát không lưu đặt tại $K(0; ${fmt(yK,1)}; 0)$. Tính khoảng cách từ máy bay đến đài $K$ sau ${fmt(t50,2)} phút (tại trung điểm $M$ của $AB$, đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.kmMid.toFixed(2)), tol: 0.03,
+      steps: [
+        `Trung điểm $M$ của $AB$ có tọa độ $M(${fmt(xA/2,2)}; ${fmt(yA/2,2)}; ${fmt(zA/2,2)})$.`,
+        `Khoảng cách $KM = \\sqrt{(${fmt(xA/2,2)})^2 + (${fmt(yA/2,2)} - ${fmt(yK,1)})^2 + (${fmt(zA/2,2)})^2}$.`,
+        `Kết luận: $KM \\approx ${fmt(c.kmMid,2)}\\text{ km}$.`
+      ]
+    },
+    {
+      q: `<b>Ý e)</b> Tính khoảng cách ngắn nhất từ đài không lưu $K(0; ${fmt(yK,1)}; 0)$ đến đường bay hạ cánh $AB$ (đơn vị km, làm tròn hàng phần trăm).`,
+      ans: Number(c.dKMin.toFixed(2)), tol: 0.03,
+      steps: [
+        `Ta có $\\overrightarrow{BK} = (0; ${fmt(yK,1)}; 0)$ và $\\overrightarrow{BA} = (${fmt(xA,1)}; ${fmt(yA,1)}; ${fmt(zA,1)})$.`,
+        `Tích có hướng $[\\overrightarrow{BK}, \\overrightarrow{BA}] = (${fmt(yK*zA,2)};\\, 0;\\, ${fmt(-yK*xA,2)})$.`,
+        `Khoảng cách: $d(K, AB) = \\dfrac{|[\\overrightarrow{BK}, \\overrightarrow{BA}]|}{|\\overrightarrow{BA}|} = \\dfrac{\\sqrt{${fmt((yK*zA)**2 + (yK*xA)**2, 2)}}}{${fmt(c.ab,2)}} \\approx ${fmt(c.dKMin,2)}\\text{ km}$.`
+      ]
+    }
+  ];
+}
+
+// --- THREE.JS AIRPORT & LANDING SCENE ---
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe0f2fe);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 220);
+camera.position.set(13, 6.5, 12);
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+controls.target.set(3, 1, 2.5);
+
+const ambLight = new THREE.AmbientLight(0xffffff, 0.78); scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.92);
+dirLight.position.set(14, 20, 10); scene.add(dirLight);
+
+// Ground + Runway (Math X -> Three X, Math Y -> Three Z, Math Z -> Three Y)
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(50, 50),
+  new THREE.MeshStandardMaterial({color: 0x86efac, roughness: 0.9})
+);
+ground.rotation.x = -Math.PI/2; scene.add(ground);
+const grid = new THREE.GridHelper(28, 28, 0x22c55e, 0x4ade80);
+grid.position.y = 0.015; grid.material.opacity = 0.25; grid.material.transparent = true; scene.add(grid);
+
+const runway = new THREE.Mesh(
+  new THREE.BoxGeometry(7.5, 0.04, 1.4),
+  new THREE.MeshStandardMaterial({color: 0x334155, roughness: 0.7})
+);
+runway.position.set(-2.5, 0.02, 0); scene.add(runway);
+for (let i = -5; i <= 0; i++) {
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.05, 0.1), new THREE.MeshBasicMaterial({color: 0xffffff}));
+  dash.position.set(i * 1.15, 0.025, 0); scene.add(dash);
+}
+const touchDot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 20), new THREE.MeshBasicMaterial({color: 0x10b981}));
+touchDot.position.set(0, 0.03, 0); scene.add(touchDot);
+
+// Control Tower at K(0, yK, 0)
+const towerK = new THREE.Group(); scene.add(towerK);
+const tBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.2, 12), new THREE.MeshStandardMaterial({color: 0xf1f5f9}));
+tBase.position.y = 0.6; towerK.add(tBase);
+const tCab = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 0.42, 12), new THREE.MeshStandardMaterial({color: 0x0284c7, roughness: 0.2}));
+tCab.position.y = 1.38; towerK.add(tCab);
+const tRoof = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.22, 12), new THREE.MeshStandardMaterial({color: 0xef4444}));
+tRoof.position.y = 1.68; towerK.add(tRoof);
+
+// Glide path, projection on ground, vertical altitude drop, distance to K, min dist KH
+const pathLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0x2563eb}));
+const projLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color: 0x64748b, dashSize: 0.3, gapSize: 0.2}));
+const altLine  = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color: 0xf59e0b, dashSize: 0.2, gapSize: 0.15}));
+const distKLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: 0xef4444}));
+const minKLine  = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({color: 0x10b981, dashSize: 0.2, gapSize: 0.15}));
+scene.add(pathLine, projLine, altLine, distKLine, minKLine);
+
+// Glide slope translucent triangle BAA'
+const slopeMat = new THREE.MeshBasicMaterial({color: 0x3b82f6, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false});
+const slopeTri = new THREE.Mesh(new THREE.BufferGeometry(), slopeMat); scene.add(slopeTri);
+
+const aDot = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshBasicMaterial({color: 0x1d4ed8}));
+const hMinDot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 14), new THREE.MeshBasicMaterial({color: 0x10b981}));
+scene.add(aDot, hMinDot);
+
+// Draggable 3D Airplane (nose points along +Z local so lookAt aligns cleanly)
+const planeGroup = new THREE.Group(); scene.add(planeGroup);
+const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 1.5, 14), new THREE.MeshStandardMaterial({color: 0xffffff, metalness: 0.25, roughness: 0.3}));
+fuselage.rotation.x = Math.PI/2; planeGroup.add(fuselage);
+const nose = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.36, 14), new THREE.MeshStandardMaterial({color: 0x2563eb}));
+nose.rotation.x = Math.PI/2; nose.position.z = 0.92; planeGroup.add(nose);
+const wings = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.05, 0.36), new THREE.MeshStandardMaterial({color: 0xe2e8f0}));
+wings.position.set(0, 0, 0.1); planeGroup.add(wings);
+const tailFin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.28), new THREE.MeshStandardMaterial({color: 0xef4444}));
+tailFin.position.set(0, 0.24, -0.62); planeGroup.add(tailFin);
+const tailWing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.18), new THREE.MeshStandardMaterial({color: 0xcbd5e1}));
+tailWing.position.set(0, 0.05, -0.66); planeGroup.add(tailWing);
+const planeHit = new THREE.Mesh(new THREE.SphereGeometry(1.2, 10, 10), new THREE.MeshBasicMaterial({visible: false}));
+planeGroup.add(planeHit);
+
+// Direct drag along glide path line AB
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let isDragging = false;
+function setPointer(e) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = e.touches ? e.touches[0].clientX : e.clientX;
+  const cy = e.touches ? e.touches[0].clientY : e.clientY;
+  pointer.x = ((cx - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((cy - rect.top) / rect.height) * 2 + 1;
+}
+function onDown(e) {
+  if (state.camMode === 'pov') return;
+  setPointer(e); raycaster.setFromCamera(pointer, camera);
+  if (raycaster.intersectObject(planeGroup, true).length > 0) {
+    isDragging = true; state.playing = false; updatePlayBtn();
+    controls.enabled = false; canvas.classList.add('dragging-obj');
+  }
+}
+function onMove(e) {
+  if (!isDragging) return;
+  setPointer(e); raycaster.setFromCamera(pointer, camera);
+  // Closest point on line segment A -> B to camera ray
+  const A = new THREE.Vector3(state.xA, state.zA, state.yA);
+  const B = new THREE.Vector3(0, 0, 0);
+  const dirAB = B.clone().sub(A);
+  const r0 = raycaster.ray.origin, rd = raycaster.ray.direction;
+  const w0 = A.clone().sub(r0);
+  const a = dirAB.dot(dirAB), b = dirAB.dot(rd), c = rd.dot(rd), d = dirAB.dot(w0), f = rd.dot(w0);
+  const denom = a*c - b*b;
+  if (Math.abs(denom) > 1e-5) {
+    const s = (b*f - c*d) / denom;
+    state.prog = Math.max(0, Math.min(1, Math.round(s * 200) / 200));
+    document.getElementById('sl-ctrl').value = state.prog;
+    updateAll(false);
+  }
+}
+function onUp() {
+  if (!isDragging) return;
+  isDragging = false; controls.enabled = true; canvas.classList.remove('dragging-obj');
+}
+canvas.addEventListener('pointerdown', onDown);
+window.addEventListener('pointermove', onMove);
+window.addEventListener('pointerup', onUp);
+
+function update3D() {
+  const {xA, yA, zA, yK} = state;
+  const c = calc();
+  const vA = new THREE.Vector3(xA, zA, yA);
+  const vA0 = new THREE.Vector3(xA, 0.04, yA);
+  const vB = new THREE.Vector3(0, 0.04, 0);
+  const vP = new THREE.Vector3(c.px, Math.max(0.18, c.pz), c.py);
+  const vP0 = new THREE.Vector3(c.px, 0.04, c.py);
+  const vK = new THREE.Vector3(0, 0.25, yK);
+  const vH = new THREE.Vector3(c.Hpt.x, c.Hpt.z, c.Hpt.y);
+
+  towerK.position.set(0, 0, yK);
+  aDot.position.copy(vA); hMinDot.position.copy(vH);
+  planeGroup.position.copy(vP);
+  planeGroup.lookAt(vB);
+
+  pathLine.geometry.setFromPoints([vA, vB]);
+  projLine.geometry.setFromPoints([vA0, vB]); projLine.computeLineDistances();
+  altLine.geometry.setFromPoints([vP, vP0]); altLine.computeLineDistances();
+  distKLine.geometry.setFromPoints([vK, vP]);
+  minKLine.geometry.setFromPoints([vK, vH]); minKLine.computeLineDistances();
+
+  const triPos = new Float32Array([vB.x,vB.y,vB.z, vA.x,vA.y,vA.z, vA0.x,vA0.y,vA0.z]);
+  slopeTri.geometry.setAttribute('position', new THREE.BufferAttribute(triPos, 3));
+  slopeTri.geometry.computeVertexNormals();
+
+  if (state.camMode === 'pov') {
+    const camPos = vP.clone().add(new THREE.Vector3(0, 0.35, 0));
+    camera.position.copy(camPos);
+    camera.lookAt(-1.5, 0.05, 0);
+  }
+}
+
+function drawChart() {
+  const cv = document.getElementById('chart-2d');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  const dark = document.body.classList.contains('dark');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = dark ? '#0f172a' : '#f8fafc'; ctx.fillRect(0, 0, W, H);
+  const pad = {l: 34, r: 12, t: 16, b: 22};
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const c = calc();
+  const maxY = Math.max(c.ab * 1.05, 6);
+  const mx = p => pad.l + p * pw;
+  const my = yv => pad.t + ph - (yv / maxY) * ph;
+
+  // Curve KP(p)
+  ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i <= 80; i++) {
+    const p = i / 80;
+    const qx = state.xA*(1-p), qy = state.yA*(1-p), qz = state.zA*(1-p);
+    const dk = Math.sqrt(qx*qx + (qy-state.yK)**2 + qz*qz);
+    if (i===0) ctx.moveTo(mx(p), my(dk)); else ctx.lineTo(mx(p), my(dk));
+  }
+  ctx.stroke();
+  // Altitude z(p)
+  ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(mx(0), my(state.zA)); ctx.lineTo(mx(1), my(0)); ctx.stroke();
+
+  // Dots
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(mx(state.prog), my(c.distK), 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(mx(state.prog), my(c.pz), 4.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = dark ? '#cbd5e1' : '#334155'; ctx.font = '10px sans-serif';
+  ctx.fillText('Đỏ: Khoảng cách đài K · Xanh: Độ cao z(t)', pad.l + 4, 11);
+  ctx.fillText('0% (A)', pad.l, H - 6); ctx.fillText('50%', mx(0.5)-10, H - 6); ctx.fillText('100% (B)', W - 46, H - 6);
+}
+
+function updateUI(rerenderMath=true) {
+  const {xA, yA, zA, yK, T, prog} = state;
+  const c = calc();
+  const tCur = T * prog;
+  document.getElementById('val-ctrl').textContent = `${Math.round(prog*100)}% (${fmt(tCur,2)} ph)`;
+  document.getElementById('m-val-1').textContent = `${fmt(c.pz,2)} km`;
+  document.getElementById('m-val-2').textContent = state.hideVal ? 'Đã ẩn' : `${fmt(c.phiDeg,1)}°`;
+  document.getElementById('m-val-3').textContent = state.hideVal ? 'Đã ẩn' : `${fmt(c.distK,2)} km`;
+  document.getElementById('hud-big').textContent = state.hideVal ? 'Độ cao = ???' : `Độ cao z = ${fmt(c.pz,2)} km`;
+  document.getElementById('hud-sub-1').textContent = `Tọa độ P(${fmt(c.px,2)}; ${fmt(c.py,2)}; ${fmt(c.pz,2)})`;
+  document.getElementById('hud-sub-2').textContent = `Cách đài K: ${fmt(c.distK,2)} km · Góc hạ: ${fmt(c.phiDeg,1)}°`;
+  const hb = document.getElementById('hud-badge');
+  if (prog >= 0.98) { hb.textContent = '✓ ĐÃ CHẠM ĐƯỜNG BĂNG B(0;0;0)'; hb.className = 'hud-badge'; }
+  else if (Math.abs(prog - c.progH) < 0.04) { hb.textContent = `★ Gần đài không lưu nhất (${fmt(c.dKMin,2)} km)`; hb.className = 'hud-badge opt'; }
+  else { hb.textContent = `✈ Còn cách đường băng ${fmt(c.distRunway,2)} km`; hb.className = 'hud-badge'; }
+
+  if (rerenderMath) {
+    document.getElementById('preset-lbl').textContent = 'Đang chọn: ' + PRESETS[state.presetIdx].name;
+    document.getElementById('prob-text').innerHTML = `Trong không gian $Oxyz$ (đơn vị km, mặt sân bay là $(Oxy)$), một máy bay bắt đầu hạ cánh thẳng đều từ $A(${fmt(xA,1)}; ${fmt(yA,1)}; ${fmt(zA,1)})$ về điểm chạm đất $B(0;0;0)$ trong thời gian $${fmt(T,1)}$ phút. Đài kiểm soát không lưu đặt tại $K(0; ${fmt(yK,1)}; 0)$.`;
+    const td = getTabsData()[state.tab];
+    document.getElementById('q-focus').innerHTML = td.q;
+    document.getElementById('ans-card').style.display = state.tab === 0 ? 'none' : 'block';
+    document.getElementById('step-badge').textContent = `${state.step}/${td.steps.length} bước`;
+    const showSteps = state.unlocked || state.tab === 0 || state.doneTabs.has(state.tab);
+    document.getElementById('lock-box').style.display = showSteps ? 'none' : 'flex';
+    const sb = document.getElementById('steps-box'); sb.innerHTML = '';
+    if (showSteps) {
+      for (let i = 0; i < state.step && i < td.steps.length; i++) {
+        const div = document.createElement('div');
+        div.className = 'step-item' + (i === td.steps.length - 1 ? ' final' : '');
+        div.innerHTML = `<b>Bước ${i+1}:</b> ${td.steps[i]}`; sb.appendChild(div);
+      }
+    }
+    renderMath();
+  }
+}
+function updateAll(rerenderMath=true) { update3D(); drawChart(); updateUI(rerenderMath); }
+function setCam(mode) {
+  state.camMode = mode;
+  ['cam-3d','cam-2d','cam-pov'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('cam-' + mode).classList.add('active');
+  if (mode === '3d') {
+    controls.enabled = true; camera.position.set(13, 6.5, 12); controls.target.set(state.xA*0.35, 1, state.yA*0.35);
+  } else if (mode === '2d') {
+    controls.enabled = true;
+    const nx = -state.yA, nz = state.xA, nl = Math.hypot(nx, nz) || 1;
+    camera.position.set(state.xA*0.4 + nx/nl*14, state.zA*0.7 + 1, state.yA*0.4 + nz/nl*14);
+    controls.target.set(state.xA*0.4, state.zA*0.4, state.yA*0.4);
+  } else {
+    controls.enabled = false;
+  }
+  update3D();
+}
+function updatePlayBtn() { document.getElementById('btn-play').textContent = state.playing ? '⏸ Tạm dừng' : '▶ Bay hạ cánh'; }
+document.getElementById('cam-3d').onclick = () => setCam('3d');
+document.getElementById('cam-2d').onclick = () => setCam('2d');
+document.getElementById('cam-pov').onclick = () => setCam('pov');
+document.getElementById('btn-play').onclick = () => { if (state.prog >= 0.99) state.prog = 0; state.playing = !state.playing; updatePlayBtn(); };
+document.getElementById('btn-hide-val').onclick = e => { state.hideVal = !state.hideVal; e.target.classList.toggle('active', state.hideVal); updateUI(false); };
+document.getElementById('btn-rotate').onclick = e => { state.autoRotate = !state.autoRotate; controls.autoRotate = state.autoRotate; e.target.classList.toggle('active', state.autoRotate); };
+document.getElementById('btn-tweak').onclick = () => document.getElementById('tweak-pop').classList.toggle('open');
+document.getElementById('sl-ctrl').oninput = e => { state.prog = parseFloat(e.target.value); updateAll(false); };
+document.getElementById('btn-q1').onclick = () => { state.prog = 0.4; document.getElementById('sl-ctrl').value = 0.4; updateAll(false); };
+document.getElementById('btn-q2').onclick = () => { state.prog = 0.5; document.getElementById('sl-ctrl').value = 0.5; updateAll(false); };
+document.getElementById('btn-q3').onclick = () => { state.prog = Number(calc().progH.toFixed(2)); document.getElementById('sl-ctrl').value = state.prog; updateAll(false); };
+
+function syncSliders() {
+  document.getElementById('sl-xA').value = state.xA; document.getElementById('lbl-xA').textContent = fmt(state.xA,1) + ' km';
+  document.getElementById('sl-yA').value = state.yA; document.getElementById('lbl-yA').textContent = fmt(state.yA,1) + ' km';
+  document.getElementById('sl-zA').value = state.zA; document.getElementById('lbl-zA').textContent = fmt(state.zA,1) + ' km';
+}
+document.getElementById('sl-xA').oninput = e => { state.xA = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('sl-yA').oninput = e => { state.yA = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('sl-zA').oninput = e => { state.zA = parseFloat(e.target.value); syncSliders(); updateAll(true); };
+document.getElementById('btn-preset').onclick = () => {
+  state.presetIdx = (state.presetIdx + 1) % PRESETS.length;
+  const p = PRESETS[state.presetIdx];
+  state.xA = p.xA; state.yA = p.yA; state.zA = p.zA; state.yK = p.yK; state.T = p.T;
+  syncSliders(); updateAll(true);
+};
+document.getElementById('btn-reset').onclick = () => {
+  state.presetIdx = 0; const p = PRESETS[0];
+  state.xA = p.xA; state.yA = p.yA; state.zA = p.zA; state.yK = p.yK; state.T = p.T; state.prog = 0.25;
+  document.getElementById('sl-ctrl').value = 0.25; syncSliders(); updateAll(true);
+};
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.tab = Number(btn.dataset.tab); state.step = 0;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ans-input').value = ''; document.getElementById('ans-fb').textContent = '';
+    if (state.tab === 3) { state.prog = 0.4; document.getElementById('sl-ctrl').value = 0.4; }
+    else if (state.tab === 4) { state.prog = 0.5; document.getElementById('sl-ctrl').value = 0.5; }
+    else if (state.tab === 5) { state.prog = Number(calc().progH.toFixed(2)); document.getElementById('sl-ctrl').value = state.prog; }
+    updateAll(true);
+  };
+});
+document.getElementById('btn-check').onclick = () => {
+  const td = getTabsData()[state.tab];
+  const val = parseFloat(document.getElementById('ans-input').value.trim().replace(',', '.'));
+  const fb = document.getElementById('ans-fb');
+  if (isNaN(val)) { fb.textContent = '⚠ Hãy nhập một số hợp lệ.'; fb.className = 'ans-fb err'; return; }
+  if (Math.abs(val - td.ans) <= td.tol) {
+    fb.textContent = `✓ Chính xác! Đáp số là ${fmt(td.ans, td.tol >= 0.1 ? 1 : 2)}.`; fb.className = 'ans-fb ok';
+    state.doneTabs.add(state.tab);
+    document.querySelector(`.tab-btn[data-tab="${state.tab}"]`).classList.add('done');
+    state.step = td.steps.length; updateUI(true);
+  } else {
+    fb.textContent = '✗ Chưa đúng, hãy kéo máy bay hoặc mở gợi ý từng bước nhé!'; fb.className = 'ans-fb err';
+  }
+};
+function toggleUnlock() { state.unlocked = !state.unlocked; updateUI(true); }
+document.getElementById('btn-unlock').onclick = toggleUnlock;
+document.getElementById('btn-toggle-sol').onclick = toggleUnlock;
+document.getElementById('btn-next-step').onclick = () => { const n = getTabsData()[state.tab].steps.length; state.unlocked = true; state.step = Math.min(n, state.step + 1); updateUI(true); };
+document.getElementById('btn-prev-step').onclick = () => { state.step = Math.max(0, state.step - 1); updateUI(true); };
+document.getElementById('btn-all-step').onclick = () => { state.unlocked = true; state.step = getTabsData()[state.tab].steps.length; updateUI(true); };
+document.getElementById('btn-zero-step').onclick = () => { state.step = 0; updateUI(true); };
+document.getElementById('btn-dark').onclick = () => {
+  document.body.classList.toggle('dark');
+  scene.background = new THREE.Color(document.body.classList.contains('dark') ? 0x0f172a : 0xe0f2fe);
+  drawChart();
+};
+document.getElementById('btn-proj').onclick = () => document.body.classList.toggle('projector');
+document.getElementById('btn-fs').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen().catch(()=>{}); };
+document.getElementById('tw-op').oninput = e => { slopeMat.opacity = parseFloat(e.target.value); document.getElementById('tw-op-v').textContent = Math.round(slopeMat.opacity*100) + '%'; };
+document.getElementById('tw-lt').oninput = e => { const v = parseFloat(e.target.value); ambLight.intensity = 0.78*v; dirLight.intensity = 0.92*v; document.getElementById('tw-lt-v').textContent = Math.round(v*100) + '%'; };
+document.getElementById('tw-fov').oninput = e => { camera.fov = parseFloat(e.target.value); camera.updateProjectionMatrix(); document.getElementById('tw-fov-v').textContent = camera.fov + '°'; };
+document.getElementById('tw-rot').oninput = e => { controls.autoRotateSpeed = parseFloat(e.target.value); document.getElementById('tw-rot-v').textContent = e.target.value; };
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key >= '0' && e.key <= '5') document.querySelector(`.tab-btn[data-tab="${e.key}"]`)?.click();
+  else if (e.key === ' ') { e.preventDefault(); document.getElementById('btn-play').click(); }
+  else if (e.key === 'ArrowRight') document.getElementById('btn-next-step').click();
+  else if (e.key === 'ArrowLeft') document.getElementById('btn-prev-step').click();
+  else if (e.key.toLowerCase() === 'g') toggleUnlock();
+  else if (e.key.toLowerCase() === 'p') document.getElementById('btn-proj').click();
+  else if (e.key.toLowerCase() === 'f') document.getElementById('btn-fs').click();
+});
+function resize() {
+  const vp = document.getElementById('viewport');
+  const w = vp.clientWidth || 600, h = vp.clientHeight || 400;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+function animate() {
+  requestAnimationFrame(animate);
+  if (state.playing) {
+    state.prog += 0.004;
+    if (state.prog >= 1) { state.prog = 1; state.playing = false; updatePlayBtn(); }
+    document.getElementById('sl-ctrl').value = state.prog;
+    updateAll(false);
+  }
+  if (state.camMode !== 'pov') controls.update();
+  renderer.render(scene, camera);
+}
+resize(); syncSliders(); updateAll(true); animate();
+
+</script>
+</body>
+</html>

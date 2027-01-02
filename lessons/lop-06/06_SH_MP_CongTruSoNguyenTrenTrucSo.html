@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cộng trừ số nguyên trên trục số | Học liệu Toán Tương tác</title>
+  <meta name="description" content="Mô phỏng phép cộng, trừ số nguyên trên trục số nằm ngang bằng thanh trượt giúp hiểu bản chất bước di chuyển trái, phải." />
+  <meta name="hltt-level" content="Cơ bản" />
+  <link rel="stylesheet" href="../../shared/core.css" />
+  <style>
+    :root {
+      --nl-pos: #0f766e;
+      --nl-pos-soft: rgba(15, 118, 110, 0.14);
+      --nl-neg: #c2410c;
+      --nl-neg-soft: rgba(194, 65, 12, 0.14);
+      --nl-start: #2563eb;
+      --nl-zero: #64748b;
+      --nl-ok: #15803d;
+      --nl-ok-soft: rgba(21, 128, 61, 0.14);
+      --nl-err: #b91c1c;
+      --nl-err-soft: rgba(185, 28, 28, 0.14);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --nl-pos: #2dd4bf;
+        --nl-pos-soft: rgba(45, 212, 191, 0.18);
+        --nl-neg: #fb923c;
+        --nl-neg-soft: rgba(251, 146, 60, 0.18);
+        --nl-start: #60a5fa;
+        --nl-zero: #94a3b8;
+        --nl-ok: #4ade80;
+        --nl-ok-soft: rgba(74, 222, 128, 0.18);
+        --nl-err: #f87171;
+        --nl-err-soft: rgba(248, 113, 113, 0.18);
+      }
+    }
+
+    [data-theme="dark"] {
+      --nl-pos: #2dd4bf;
+      --nl-pos-soft: rgba(45, 212, 191, 0.18);
+      --nl-neg: #fb923c;
+      --nl-neg-soft: rgba(251, 146, 60, 0.18);
+      --nl-start: #60a5fa;
+      --nl-zero: #94a3b8;
+      --nl-ok: #4ade80;
+      --nl-ok-soft: rgba(74, 222, 128, 0.18);
+      --nl-err: #f87171;
+      --nl-err-soft: rgba(248, 113, 113, 0.18);
+    }
+
+    .nl-intro {
+      color: var(--text-muted);
+      margin: 0 0 1rem;
+      line-height: 1.55;
+    }
+
+    .nl-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .nl-expr-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      margin-bottom: 1rem;
+    }
+
+    .nl-expr-main {
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nl-expr-main .nl-a {
+      color: var(--nl-start);
+    }
+
+    .nl-expr-main .nl-move-pos {
+      color: var(--nl-pos);
+    }
+
+    .nl-expr-main .nl-move-neg {
+      color: var(--nl-neg);
+    }
+
+    .nl-expr-main .nl-res {
+      color: var(--primary);
+    }
+
+    .nl-expr-sub {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .nl-expr-sub strong {
+      color: var(--text-main);
+    }
+
+    .nl-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .nl-badge.is-right {
+      background: var(--nl-pos-soft);
+      border-color: var(--nl-pos);
+      color: var(--nl-pos);
+    }
+
+    .nl-badge.is-left {
+      background: var(--nl-neg-soft);
+      border-color: var(--nl-neg);
+      color: var(--nl-neg);
+    }
+
+    .nl-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      padding: 0.5rem 0.35rem;
+    }
+
+    .nl-svg {
+      display: block;
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      user-select: none;
+    }
+
+    .nl-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem 1.4rem;
+      margin-top: 0.7rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .nl-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nl-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .nl-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .nl-control-box {
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-body);
+    }
+
+    .nl-control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .nl-control-head label {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.96rem;
+    }
+
+    .nl-val-pill {
+      font-weight: 800;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--primary);
+    }
+
+    .nl-range {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .nl-range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nl-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .nl-op-group {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-body);
+    }
+
+    .nl-op-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-main);
+      padding: 0.55rem 0.95rem;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nl-op-btn + .nl-op-btn {
+      border-left: 1px solid var(--border-color);
+    }
+
+    .nl-op-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .nl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nl-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      padding: 0.45rem 0.7rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-body);
+    }
+
+    .nl-toggle-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .nl-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .nl-preset-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 0.28rem 0.72rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nl-preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nl-two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1rem;
+    }
+
+    .nl-section-title {
+      margin: 0 0 0.65rem;
+      font-size: 1.08rem;
+      color: var(--text-main);
+    }
+
+    .nl-check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin: 0.75rem 0;
+    }
+
+    .nl-num-input {
+      width: 120px;
+      padding: 0.55rem 0.75rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nl-num-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .nl-feedback {
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      border: 1px solid var(--border-color);
+      background: var(--bg-body);
+      color: var(--text-main);
+      display: none;
+    }
+
+    .nl-feedback.show {
+      display: block;
+    }
+
+    .nl-feedback.ok {
+      background: var(--nl-ok-soft);
+      border-color: var(--nl-ok);
+      color: var(--text-main);
+    }
+
+    .nl-feedback.err {
+      background: var(--nl-err-soft);
+      border-color: var(--nl-err);
+      color: var(--text-main);
+    }
+
+    .nl-feedback.info {
+      border-color: var(--primary);
+    }
+
+    .nl-score {
+      margin-top: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nl-steps {
+      margin: 0;
+      padding-left: 1.2rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .nl-steps li + li {
+      margin-top: 0.35rem;
+    }
+
+    .nl-context-box {
+      margin-top: 0.85rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius);
+      border-left: 4px solid var(--primary);
+      background: var(--bg-body);
+      font-size: 0.92rem;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .nl-hint-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .nl-rule-note {
+      margin-top: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border-color);
+      background: var(--bg-body);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .nl-rule-note strong {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 780px) {
+      .nl-controls-grid,
+      .nl-two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .nl-card {
+        padding: 0.95rem;
+      }
+
+      .nl-svg {
+        min-width: 520px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <p class="nl-intro">
+      Kéo thanh trượt để chọn <strong>điểm bắt đầu</strong> và <strong>số bước di chuyển</strong> sang phải (chiều dương) hoặc sang trái (chiều âm) trên trục số nằm ngang, qua đó hiểu bản chất phép cộng và phép trừ số nguyên.
+    </p>
+
+    <section class="nl-card" aria-label="Mô phỏng trục số tương tác">
+      <div class="nl-expr-banner">
+        <div>
+          <div class="nl-expr-main" id="expr-display">(-3) + 5 = 2</div>
+          <div class="nl-expr-sub" id="expr-sub"></div>
+        </div>
+        <div class="nl-badge-row" id="direction-badges"></div>
+      </div>
+
+      <div class="nl-svg-wrap" id="svg-wrap">
+        <svg id="number-line-svg" class="nl-svg" viewBox="0 0 820 270" role="img" aria-label="Trục số minh họa phép cộng trừ số nguyên"></svg>
+      </div>
+
+      <div class="nl-legend">
+        <span class="nl-legend-item"><span class="nl-dot" style="background: var(--nl-start);"></span>Điểm bắt đầu (a)</span>
+        <span class="nl-legend-item"><span class="nl-dot" style="background: var(--nl-pos);"></span>Di chuyển sang phải (chiều dương)</span>
+        <span class="nl-legend-item"><span class="nl-dot" style="background: var(--nl-neg);"></span>Di chuyển sang trái (chiều âm)</span>
+        <span class="nl-legend-item"><span class="nl-dot" style="background: var(--primary);"></span>Điểm kết thúc (kết quả)</span>
+      </div>
+    </section>
+
+    <section class="nl-card" aria-label="Bảng điều khiển mô phỏng">
+      <div class="nl-toolbar">
+        <div class="nl-op-group" role="group" aria-label="Chọn phép tính">
+          <button type="button" class="nl-op-btn active" id="btn-op-add" aria-pressed="true">Phép cộng (+)</button>
+          <button type="button" class="nl-op-btn" id="btn-op-sub" aria-pressed="false">Phép trừ (−)</button>
+        </div>
+
+        <div class="nl-actions">
+          <button type="button" class="btn btn-primary" id="btn-animate">▶ Phát bước nhảy</button>
+          <button type="button" class="btn" id="btn-random">🎲 Đổi ngẫu nhiên</button>
+          <label class="nl-toggle-label" for="chk-hide">
+            <input type="checkbox" id="chk-hide" />
+            <span>Ẩn kết quả để tự tính</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="nl-controls-grid">
+        <div class="nl-control-box">
+          <div class="nl-control-head">
+            <label for="slider-a">Số bắt đầu (a)</label>
+            <span class="nl-val-pill" id="val-a">−3</span>
+          </div>
+          <input type="range" id="slider-a" class="nl-range" min="-10" max="10" step="1" value="-3" />
+          <div class="nl-range-bounds"><span>−10</span><span>0</span><span>+10</span></div>
+        </div>
+
+        <div class="nl-control-box">
+          <div class="nl-control-head">
+            <label for="slider-b" id="label-b">Số cộng thêm (b)</label>
+            <span class="nl-val-pill" id="val-b">5</span>
+          </div>
+          <input type="range" id="slider-b" class="nl-range" min="-10" max="10" step="1" value="5" />
+          <div class="nl-range-bounds"><span>−10</span><span>0</span><span>+10</span></div>
+        </div>
+      </div>
+
+      <div class="nl-presets">
+        <span>Ví dụ nhanh:</span>
+        <button type="button" class="nl-preset-btn" data-a="-3" data-b="5" data-op="add">(−3) + 5</button>
+        <button type="button" class="nl-preset-btn" data-a="2" data-b="-6" data-op="add">2 + (−6)</button>
+        <button type="button" class="nl-preset-btn" data-a="-4" data-b="-3" data-op="add">(−4) + (−3)</button>
+        <button type="button" class="nl-preset-btn" data-a="3" data-b="-5" data-op="sub">3 − (−5)</button>
+        <button type="button" class="nl-preset-btn" data-a="-2" data-b="4" data-op="sub">(−2) − 4</button>
+        <button type="button" class="nl-preset-btn" data-a="-5" data-b="5" data-op="add">(−5) + 5</button>
+      </div>
+    </section>
+
+    <div class="nl-two-col">
+      <section class="nl-card" aria-label="Phân tích bản chất phép tính">
+        <h2 class="nl-section-title">Diễn giải trên trục số</h2>
+        <ol class="nl-steps" id="steps-list"></ol>
+        <div class="nl-context-box" id="context-box"></div>
+        <div class="nl-rule-note">
+          <strong>Ghi nhớ (GDPT 2018):</strong>
+          Với hai số nguyên <em>a, b</em> bất kì: muốn trừ <em>a</em> cho <em>b</em>, ta cộng <em>a</em> với số đối của <em>b</em>:
+          <strong>a − b = a + (−b)</strong>. Do đó, trừ đi một số nguyên âm tương đương với di chuyển sang <strong>phải</strong>.
+        </div>
+      </section>
+
+      <section class="nl-card" aria-label="Tự kiểm tra kết quả">
+        <h2 class="nl-section-title">Tự tính &amp; kiểm tra đáp số</h2>
+        <div id="quiz-prompt" style="font-weight: 700; font-size: 1.05rem; color: var(--text-main);"></div>
+        <div class="nl-check-row">
+          <input type="text" inputmode="numeric" id="input-answer" class="nl-num-input" placeholder="Nhập số" aria-label="Nhập kết quả phép tính" />
+          <button type="button" class="btn btn-primary" id="btn-check">Kiểm tra</button>
+          <button type="button" class="btn" id="btn-reveal" style="display: none;">Xem đáp án</button>
+        </div>
+        <div id="check-feedback" class="nl-feedback" role="status" aria-live="polite"></div>
+        <div class="nl-score" id="score-text">Kết quả luyện tập: 0 / 0 câu đúng</div>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 1rem 0;" />
+
+        <div class="nl-hint-wrap">
+          <button id="btn-hint" class="btn">💡 Xem gợi ý (0/3)</button>
+          <div id="hint-box" class="hint-box"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="../../shared/core.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        a: -3,
+        b: 5,
+        op: "add", // "add" | "sub"
+        hideResult: false,
+        revealed: false,
+        animTimer: null,
+        animStep: null, // null when idle, 0..|move| when animating
+        totalAnswered: 0,
+        totalCorrect: 0,
+        lastCheckedKey: null,
+        lastCheckedRight: false
+      };
+
+      const el = {
+        svg: document.getElementById("number-line-svg"),
+        exprDisplay: document.getElementById("expr-display"),
+        exprSub: document.getElementById("expr-sub"),
+        badges: document.getElementById("direction-badges"),
+        sliderA: document.getElementById("slider-a"),
+        sliderB: document.getElementById("slider-b"),
+        valA: document.getElementById("val-a"),
+        valB: document.getElementById("val-b"),
+        labelB: document.getElementById("label-b"),
+        btnAdd: document.getElementById("btn-op-add"),
+        btnSub: document.getElementById("btn-op-sub"),
+        btnAnimate: document.getElementById("btn-animate"),
+        btnRandom: document.getElementById("btn-random"),
+        chkHide: document.getElementById("chk-hide"),
+        stepsList: document.getElementById("steps-list"),
+        contextBox: document.getElementById("context-box"),
+        quizPrompt: document.getElementById("quiz-prompt"),
+        inputAnswer: document.getElementById("input-answer"),
+        btnCheck: document.getElementById("btn-check"),
+        btnReveal: document.getElementById("btn-reveal"),
+        feedback: document.getElementById("check-feedback"),
+        scoreText: document.getElementById("score-text")
+      };
+
+      function cleanZero(n) {
+        return n === 0 ? 0 : n;
+      }
+
+      function fmtSign(n) {
+        const v = cleanZero(n);
+        return v < 0 ? "−" + Math.abs(v) : String(v);
+      }
+
+      function fmtOperand(n, wrapNegative) {
+        const v = cleanZero(n);
+        if (v < 0 && wrapNegative) {
+          return "(−" + Math.abs(v) + ")";
+        }
+        return fmtSign(v);
+      }
+
+      function getMath() {
+        const a = cleanZero(state.a);
+        const b = cleanZero(state.b);
+        const oppB = cleanZero(-b);
+        const move = cleanZero(state.op === "add" ? b : oppB);
+        const result = cleanZero(a + move);
+        const dist = Math.abs(move);
+        const isHiddenNow = state.hideResult && !state.revealed;
+        const exprText =
+          fmtOperand(a, a < 0) +
+          (state.op === "add" ? " + " : " − ") +
+          fmtOperand(b, b < 0);
+        const equivText =
+          fmtOperand(a, a < 0) + " + " + fmtOperand(move, move < 0);
+        const key = state.op + "|" + a + "|" + b;
+        return { a, b, oppB, move, result, dist, isHiddenNow, exprText, equivText, key };
+      }
+
+      function stopAnimation() {
+        if (state.animTimer !== null) {
+          window.clearInterval(state.animTimer);
+          state.animTimer = null;
+        }
+        state.animStep = null;
+        el.btnAnimate.textContent = "▶ Phát bước nhảy";
+      }
+
+      function resetCheckArea() {
+        state.revealed = false;
+        el.inputAnswer.value = "";
+        el.feedback.className = "nl-feedback";
+        el.feedback.textContent = "";
+      }
+
+      function createSvgEl(tag, attrs) {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        return node;
+      }
+
+      function renderSVG(m) {
+        const svg = el.svg;
+        while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+        const W = 820;
+        const H = 270;
+        const padL = 48;
+        const padR = 54;
+        const axisY = 186;
+
+        // Compute clean integer window covering 0, a, and (when visible) result
+        let lo = Math.min(-10, m.a - 1);
+        let hi = Math.max(10, m.a + 1);
+        if (!m.isHiddenNow) {
+          lo = Math.min(lo, m.result - 1);
+          hi = Math.max(hi, m.result + 1);
+        }
+        // Keep balanced minimum span around 0
+        if (hi - lo < 20) {
+          lo = -10;
+          hi = 10;
+        }
+        const span = hi - lo;
+        const xOf = (val) => padL + ((val - lo) / span) * (W - padL - padR);
+
+        // Defs for crisp arrowheads
+        const defs = createSvgEl("defs");
+        const markers = [
+          { id: "mk-axis", color: "var(--text-main)" },
+          { id: "mk-pos", color: "var(--nl-pos)" },
+          { id: "mk-neg", color: "var(--nl-neg)" },
+          { id: "mk-start", color: "var(--nl-start)" },
+          { id: "mk-zero", color: "var(--nl-zero)" }
+        ];
+        markers.forEach((mk) => {
+          const marker = createSvgEl("marker", {
+            id: mk.id,
+            viewBox: "0 0 10 10",
+            refX: "8",
+            refY: "5",
+            markerWidth: "6.5",
+            markerHeight: "6.5",
+            orient: "auto-start-reverse"
+          });
+          marker.appendChild(
+            createSvgEl("path", {
+              d: "M 0 1.2 L 9 5 L 0 8.8 z",
+              fill: mk.color
+            })
+          );
+          defs.appendChild(marker);
+        });
+        svg.appendChild(defs);
+
+        // Subtle shading on negative / positive half-axes
+        const x0 = xOf(0);
+        svg.appendChild(
+          createSvgEl("rect", {
+            x: padL - 16,
+            y: axisY - 12,
+            width: Math.max(0, x0 - (padL - 16)),
+            height: 24,
+            fill: "var(--nl-neg-soft)",
+            opacity: "0.45",
+            rx: "4"
+          })
+        );
+        svg.appendChild(
+          createSvgEl("rect", {
+            x: x0,
+            y: axisY - 12,
+            width: Math.max(0, W - padR + 12 - x0),
+            height: 24,
+            fill: "var(--nl-pos-soft)",
+            opacity: "0.45",
+            rx: "4"
+          })
+        );
+
+        // Vertical origin guide line at 0
+        svg.appendChild(
+          createSvgEl("line", {
+            x1: x0,
+            y1: 30,
+            x2: x0,
+            y2: axisY + 34,
+            stroke: "var(--nl-zero)",
+            "stroke-width": "1.2",
+            "stroke-dasharray": "4 4",
+            opacity: "0.55"
+          })
+        );
+
+        // Main horizontal axis with positive arrow on right
+        svg.appendChild(
+          createSvgEl("line", {
+            x1: padL - 20,
+            y1: axisY,
+            x2: W - padR + 24,
+            y2: axisY,
+            stroke: "var(--text-main)",
+            "stroke-width": "2.4",
+            "marker-end": "url(#mk-axis)"
+          })
+        );
+
+        // Direction hints at ends of axis
+        const lblNegEnd = createSvgEl("text", {
+          x: padL - 18,
+          y: axisY + 56,
+          fill: "var(--nl-neg)",
+          "font-size": "12",
+          "font-weight": "700",
+          "text-anchor": "start"
+        });
+        lblNegEnd.textContent = "← Chiều âm (−)";
+        svg.appendChild(lblNegEnd);
+
+        const lblPosEnd = createSvgEl("text", {
+          x: W - padR + 18,
+          y: axisY + 56,
+          fill: "var(--nl-pos)",
+          "font-size": "12",
+          "font-weight": "700",
+          "text-anchor": "end"
+        });
+        lblPosEnd.textContent = "Chiều dương (+) →";
+        svg.appendChild(lblPosEnd);
+
+        // Tick marks & integer labels
+        const labelEvery = span <= 24 ? 1 : 2;
+        for (let v = lo; v <= hi; v++) {
+          const x = xOf(v);
+          const isZero = v === 0;
+          const isStart = v === m.a;
+          const isRes = !m.isHiddenNow && v === m.result;
+          const tickH = isZero ? 11 : v % 5 === 0 ? 9 : 6;
+
+          svg.appendChild(
+            createSvgEl("line", {
+              x1: x,
+              y1: axisY - tickH,
+              x2: x,
+              y2: axisY + tickH,
+              stroke: isZero ? "var(--text-main)" : "var(--text-muted)",
+              "stroke-width": isZero ? "2.4" : v % 5 === 0 ? "1.8" : "1.2"
+            })
+          );
+
+          const showLbl =
+            v % labelEvery === 0 || isZero || isStart || isRes;
+          if (showLbl) {
+            const tx = createSvgEl("text", {
+              x: x,
+              y: axisY + 28,
+              fill: isRes
+                ? "var(--primary)"
+                : isStart
+                  ? "var(--nl-start)"
+                  : isZero
+                    ? "var(--text-main)"
+                    : "var(--text-muted)",
+              "font-size": isZero || isStart || isRes ? "13.5" : "11.5",
+              "font-weight": isZero || isStart || isRes ? "800" : "600",
+              "text-anchor": "middle"
+            });
+            tx.textContent = fmtSign(v);
+            svg.appendChild(tx);
+          }
+        }
+
+        // First reference segment from 0 to a (subtle)
+        const xa = xOf(m.a);
+        if (m.a !== 0) {
+          svg.appendChild(
+            createSvgEl("line", {
+              x1: x0,
+              y1: axisY + 2,
+              x2: xa,
+              y2: axisY + 2,
+              stroke: "var(--nl-start)",
+              "stroke-width": "3.2",
+              opacity: "0.42"
+            })
+          );
+        }
+
+        // Starting badge directly below/above axis
+        const startLabelY = axisY - 22;
+        if (m.a !== 0 || m.move === 0) {
+          const btxt = createSvgEl("text", {
+            x: xa,
+            y: axisY + 46,
+            fill: "var(--nl-start)",
+            "font-size": "12",
+            "font-weight": "700",
+            "text-anchor": "middle"
+          });
+          btxt.textContent = "Bắt đầu: " + fmtSign(m.a);
+          svg.appendChild(btxt);
+        } else {
+          const btxt = createSvgEl("text", {
+            x: x0,
+            y: axisY + 46,
+            fill: "var(--nl-start)",
+            "font-size": "12",
+            "font-weight": "700",
+            "text-anchor": "middle"
+          });
+          btxt.textContent = "Gốc O (0)";
+          svg.appendChild(btxt);
+        }
+
+        // Determine move arrow color
+        const moveColor =
+          m.move > 0
+            ? "var(--nl-pos)"
+            : m.move < 0
+              ? "var(--nl-neg)"
+              : "var(--nl-zero)";
+        const moveMarker =
+          m.move > 0
+            ? "url(#mk-pos)"
+            : m.move < 0
+              ? "url(#mk-neg)"
+              : "url(#mk-zero)";
+
+        // Case 1: Result hidden for self-testing
+        if (m.isHiddenNow) {
+          if (m.move !== 0) {
+            const dir = m.move > 0 ? 1 : -1;
+            const stubEnd = xa + dir * 68;
+            const safeEnd = Math.max(padL, Math.min(W - padR, stubEnd));
+            svg.appendChild(
+              createSvgEl("path", {
+                d:
+                  "M " +
+                  xa +
+                  " " +
+                  (axisY - 12) +
+                  " Q " +
+                  (xa + safeEnd) / 2 +
+                  " " +
+                  (axisY - 78) +
+                  " " +
+                  safeEnd +
+                  " " +
+                  (axisY - 36),
+                fill: "none",
+                stroke: moveColor,
+                "stroke-width": "3",
+                "stroke-dasharray": "6 5",
+                "marker-end": moveMarker
+              })
+            );
+
+            const hintPillX = Math.max(105, Math.min(W - 105, (xa + safeEnd) / 2));
+            svg.appendChild(
+              createSvgEl("rect", {
+                x: hintPillX - 96,
+                y: axisY - 118,
+                width: 192,
+                height: 30,
+                rx: 15,
+                fill: "var(--bg-surface)",
+                stroke: moveColor,
+                "stroke-width": "1.6"
+              })
+            );
+            const tHint = createSvgEl("text", {
+              x: hintPillX,
+              y: axisY - 98,
+              fill: moveColor,
+              "font-size": "12.5",
+              "font-weight": "800",
+              "text-anchor": "middle"
+            });
+            tHint.textContent =
+              (dir > 0 ? "Sang phải " : "Sang trái ") + m.dist + " đơn vị → ?";
+            svg.appendChild(tHint);
+          } else {
+            const tStay = createSvgEl("text", {
+              x: xa,
+              y: axisY - 46,
+              fill: "var(--nl-zero)",
+              "font-size": "13",
+              "font-weight": "800",
+              "text-anchor": "middle"
+            });
+            tStay.textContent = "Đứng yên (0 bước) → ?";
+            svg.appendChild(tStay);
+          }
+
+          // Starting dot
+          svg.appendChild(
+            createSvgEl("circle", {
+              cx: xa,
+              cy: axisY,
+              r: "8",
+              fill: "var(--nl-start)",
+              stroke: "var(--bg-surface)",
+              "stroke-width": "2.4"
+            })
+          );
+          return;
+        }
+
+        // Case 2: Full visualization (visible or revealed)
+        const dir = m.move > 0 ? 1 : m.move < 0 ? -1 : 0;
+        const activeSteps =
+          state.animStep !== null ? Math.min(state.animStep, m.dist) : m.dist;
+        const curVal = m.a + dir * activeSteps;
+        const xCur = xOf(curVal);
+        const xRes = xOf(m.result);
+
+        if (m.move === 0) {
+          // Small loop above start point
+          svg.appendChild(
+            createSvgEl("path", {
+              d:
+                "M " +
+                (xa - 10) +
+                " " +
+                (axisY - 12) +
+                " C " +
+                (xa - 24) +
+                " " +
+                (axisY - 62) +
+                ", " +
+                (xa + 24) +
+                " " +
+                (axisY - 62) +
+                ", " +
+                (xa + 10) +
+                " " +
+                (axisY - 12),
+              fill: "none",
+              stroke: "var(--nl-zero)",
+              "stroke-width": "2.8",
+              "marker-end": "url(#mk-zero)"
+            })
+          );
+          const lblZero = createSvgEl("text", {
+            x: xa,
+            y: axisY - 64,
+            fill: "var(--text-main)",
+            "font-size": "13.5",
+            "font-weight": "800",
+            "text-anchor": "middle"
+          });
+          lblZero.textContent = "Đứng yên (0 đơn vị)";
+          svg.appendChild(lblZero);
+        } else {
+          // Unit step arcs so students can count each step when |move| <= 10
+          if (m.dist <= 10) {
+            for (let s = 0; s < activeSteps; s++) {
+              const p1 = xOf(m.a + dir * s);
+              const p2 = xOf(m.a + dir * (s + 1));
+              const pm = (p1 + p2) / 2;
+              svg.appendChild(
+                createSvgEl("path", {
+                  d:
+                    "M " +
+                    p1 +
+                    " " +
+                    (axisY - 6) +
+                    " Q " +
+                    pm +
+                    " " +
+                    (axisY - 38) +
+                    " " +
+                    p2 +
+                    " " +
+                    (axisY - 6),
+                  fill: "none",
+                  stroke: moveColor,
+                  "stroke-width": "1.9",
+                  opacity: "0.55"
+                })
+              );
+              const stepNum = createSvgEl("text", {
+                x: pm,
+                y: axisY - 26,
+                fill: moveColor,
+                "font-size": "10",
+                "font-weight": "700",
+                "text-anchor": "middle",
+                opacity: "0.85"
+              });
+              stepNum.textContent = String(s + 1);
+              svg.appendChild(stepNum);
+            }
+          }
+
+          // Main bold summary arc from a to current/final value
+          if (activeSteps > 0) {
+            const arcPeak = m.dist <= 10 ? axisY - 122 : axisY - 108;
+            const midX = (xa + xCur) / 2;
+            const endY = m.dist <= 10 ? axisY - 20 : axisY - 14;
+            svg.appendChild(
+              createSvgEl("path", {
+                d:
+                  "M " +
+                  xa +
+                  " " +
+                  endY +
+                  " Q " +
+                  midX +
+                  " " +
+                  arcPeak +
+                  " " +
+                  xCur +
+                  " " +
+                  endY,
+                fill: "none",
+                stroke: moveColor,
+                "stroke-width": "3.4",
+                "stroke-linecap": "round",
+                "marker-end": moveMarker
+              })
+            );
+
+            // Pill badge for total displacement
+            const pillText =
+              (dir > 0 ? "+" : "−") +
+              activeSteps +
+              " (" +
+              (dir > 0 ? "sang phải" : "sang trái") +
+              ")";
+            const pillW = Math.max(138, pillText.length * 7.8 + 20);
+            const pillX = Math.max(
+              pillW / 2 + 8,
+              Math.min(W - pillW / 2 - 8, midX)
+            );
+            const pillY = 30;
+            svg.appendChild(
+              createSvgEl("rect", {
+                x: pillX - pillW / 2,
+                y: pillY,
+                width: pillW,
+                height: 30,
+                rx: 15,
+                fill: "var(--bg-surface)",
+                stroke: moveColor,
+                "stroke-width": "1.8"
+              })
+            );
+            const lblMove = createSvgEl("text", {
+              x: pillX,
+              y: pillY + 20,
+              fill: moveColor,
+              "font-size": "13",
+              "font-weight": "800",
+              "text-anchor": "middle"
+            });
+            lblMove.textContent = pillText;
+            svg.appendChild(lblMove);
+          }
+
+          // Ghost target marker while animating
+          if (state.animStep !== null && activeSteps < m.dist) {
+            svg.appendChild(
+              createSvgEl("circle", {
+                cx: xRes,
+                cy: axisY,
+                r: "6.5",
+                fill: "none",
+                stroke: "var(--primary)",
+                "stroke-width": "2",
+                "stroke-dasharray": "3 2"
+              })
+            );
+          }
+        }
+
+        // Start point marker
+        svg.appendChild(
+          createSvgEl("circle", {
+            cx: xa,
+            cy: axisY,
+            r: "7.5",
+            fill: "var(--nl-start)",
+            stroke: "var(--bg-surface)",
+            "stroke-width": "2.2"
+          })
+        );
+
+        // Current/Final marker
+        const showFinalBadge = state.animStep === null || activeSteps === m.dist;
+        svg.appendChild(
+          createSvgEl("circle", {
+            cx: xCur,
+            cy: axisY,
+            r: showFinalBadge ? "9" : "8",
+            fill: "var(--primary)",
+            stroke: "var(--bg-surface)",
+            "stroke-width": "2.5"
+          })
+        );
+
+        // Current position readout above start/end dot
+        const resLabel = createSvgEl("text", {
+          x: xCur,
+          y: startLabelY + (m.dist <= 10 && m.move !== 0 ? -40 : -12),
+          fill: "var(--primary)",
+          "font-size": "14",
+          "font-weight": "800",
+          "text-anchor": "middle"
+        });
+        if (m.move === 0 || (state.animStep !== null && activeSteps < m.dist)) {
+          resLabel.textContent = "Đang ở: " + fmtSign(curVal);
+        } else {
+          resLabel.textContent = "Kết quả: " + fmtSign(m.result);
+        }
+        svg.appendChild(resLabel);
+
+        // Suppress unused overlap if very close
+        if (m.move !== 0 && Math.abs(xCur - xa) < 1 && showFinalBadge) {
+          resLabel.setAttribute("y", String(axisY - 84));
+        }
+      }
+
+      function renderExplanation(m) {
+        // Steps
+        const steps = [];
+        steps.push(
+          "Xác định điểm bắt đầu trên trục số là <strong>" +
+            fmtSign(m.a) +
+            "</strong>."
+        );
+        if (state.op === "sub") {
+          steps.push(
+            "Chuyển phép trừ về phép cộng với số đối: số đối của <strong>" +
+              fmtSign(m.b) +
+              "</strong> là <strong>" +
+              fmtSign(m.oppB) +
+              "</strong>, nên " +
+              m.exprText +
+              " = <strong>" +
+              m.equivText +
+              "</strong>."
+          );
+        }
+        if (m.move > 0) {
+          steps.push(
+            "Vì cộng thêm số nguyên dương <strong>" +
+              fmtSign(m.move) +
+              "</strong>, từ điểm <strong>" +
+              fmtSign(m.a) +
+              "</strong> ta di chuyển sang <strong>phải " +
+              m.dist +
+              " đơn vị</strong>."
+          );
+        } else if (m.move < 0) {
+          steps.push(
+            "Vì cộng thêm số nguyên âm <strong>" +
+              fmtOperand(m.move, true) +
+              "</strong>, từ điểm <strong>" +
+              fmtSign(m.a) +
+              "</strong> ta di chuyển sang <strong>trái " +
+              m.dist +
+              " đơn vị</strong>."
+          );
+        } else {
+          steps.push(
+            "Vì bước di chuyển bằng <strong>0</strong>, điểm biểu diễn <strong>đứng yên</strong> tại " +
+              fmtSign(m.a) +
+              "."
+          );
+        }
+
+        if (m.isHiddenNow) {
+          steps.push(
+            "Hãy tự xác định vị trí dừng lại sau khi di chuyển rồi nhập đáp số ở ô bên phải."
+          );
+        } else {
+          if (m.a < 0 && m.result > 0) {
+            const toZero = Math.abs(m.a);
+            const remain = m.dist - toZero;
+            steps.push(
+              "Đi từ " +
+                fmtSign(m.a) +
+                " sang phải " +
+                toZero +
+                " đơn vị đến mốc <strong>0</strong>, rồi đi tiếp " +
+                remain +
+                " đơn vị sang phải ⇒ dừng tại <strong>" +
+                fmtSign(m.result) +
+                "</strong>."
+            );
+          } else if (m.a > 0 && m.result < 0) {
+            const toZero = m.a;
+            const remain = m.dist - toZero;
+            steps.push(
+              "Đi từ " +
+                fmtSign(m.a) +
+                " sang trái " +
+                toZero +
+                " đơn vị đến mốc <strong>0</strong>, rồi đi tiếp " +
+                remain +
+                " đơn vị sang trái ⇒ dừng tại <strong>" +
+                fmtSign(m.result) +
+                "</strong>."
+            );
+          } else {
+            steps.push(
+              "Vị trí dừng lại trên trục số là <strong>" +
+                fmtSign(m.result) +
+                "</strong>. Vậy " +
+                m.exprText +
+                " = <strong>" +
+                fmtSign(m.result) +
+                "</strong>."
+            );
+          }
+        }
+
+        el.stepsList.innerHTML = steps.map((s) => "<li>" + s + "</li>").join("");
+
+        // Real-world temperature analogy matching exact numbers
+        let ctx = "";
+        const resDisplay = m.isHiddenNow
+          ? "<strong>? °C</strong>"
+          : "<strong>" + fmtSign(m.result) + " °C</strong>";
+        if (m.move > 0) {
+          ctx =
+            "<strong>Liên hệ thực tế (nhiệt độ):</strong> Ban đầu nhiệt độ là <strong>" +
+            fmtSign(m.a) +
+            " °C</strong>, sau đó tăng thêm <strong>" +
+            m.dist +
+            " °C</strong>. Nhiệt độ lúc sau là " +
+            resDisplay +
+            ".";
+        } else if (m.move < 0) {
+          ctx =
+            "<strong>Liên hệ thực tế (nhiệt độ):</strong> Ban đầu nhiệt độ là <strong>" +
+            fmtSign(m.a) +
+            " °C</strong>, sau đó giảm đi <strong>" +
+            m.dist +
+            " °C</strong>. Nhiệt độ lúc sau là " +
+            resDisplay +
+            ".";
+        } else {
+          ctx =
+            "<strong>Liên hệ thực tế (nhiệt độ):</strong> Nhiệt độ đang là <strong>" +
+            fmtSign(m.a) +
+            " °C</strong> và không thay đổi (biến thiên 0 °C). Nhiệt độ lúc sau vẫn là " +
+            resDisplay +
+            ".";
+        }
+        el.contextBox.innerHTML = ctx;
+      }
+
+      function renderAll() {
+        const m = getMath();
+
+        // Controls sync
+        el.sliderA.value = String(m.a);
+        el.sliderB.value = String(m.b);
+        el.valA.textContent = fmtSign(m.a);
+        el.valB.textContent = fmtSign(m.b);
+        el.labelB.textContent =
+          state.op === "add" ? "Số cộng thêm (b)" : "Số trừ (b)";
+
+        el.btnAdd.classList.toggle("active", state.op === "add");
+        el.btnAdd.setAttribute("aria-pressed", String(state.op === "add"));
+        el.btnSub.classList.toggle("active", state.op === "sub");
+        el.btnSub.setAttribute("aria-pressed", String(state.op === "sub"));
+
+        // Expression banner
+        const moveCls =
+          m.move > 0 ? "nl-move-pos" : m.move < 0 ? "nl-move-neg" : "";
+        el.exprDisplay.innerHTML =
+          '<span class="nl-a">' +
+          fmtOperand(m.a, m.a < 0) +
+          "</span>" +
+          (state.op === "add" ? " + " : " − ") +
+          '<span class="' +
+          moveCls +
+          '">' +
+          fmtOperand(m.b, m.b < 0) +
+          "</span> = " +
+          '<span class="nl-res">' +
+          (m.isHiddenNow ? "?" : fmtSign(m.result)) +
+          "</span>";
+
+        if (state.op === "sub") {
+          el.exprSub.innerHTML =
+            "Quy đổi phép trừ: <strong>" +
+            m.exprText +
+            " = " +
+            m.equivText +
+            "</strong>" +
+            (m.isHiddenNow ? "" : " = <strong>" + fmtSign(m.result) + "</strong>");
+        } else {
+          el.exprSub.innerHTML =
+            m.move > 0
+              ? "Cộng số dương → di chuyển sang <strong>phải</strong>."
+              : m.move < 0
+                ? "Cộng số âm → di chuyển sang <strong>trái</strong>."
+                : "Cộng với số 0 → giữ nguyên vị trí ban đầu.";
+        }
+
+        // Direction badge
+        const dirBadge =
+          m.move > 0
+            ? '<span class="nl-badge is-right">→ Sang phải ' + m.dist + " đơn vị</span>"
+            : m.move < 0
+              ? '<span class="nl-badge is-left">← Sang trái ' + m.dist + " đơn vị</span>"
+              : '<span class="nl-badge">• Đứng yên (0 đơn vị)</span>';
+        el.badges.innerHTML =
+          '<span class="nl-badge">Xuất phát: ' +
+          fmtSign(m.a) +
+          "</span>" +
+          dirBadge;
+
+        // Quiz prompt & reveal button
+        el.quizPrompt.textContent = "Tính: " + m.exprText + " = ?";
+        el.btnReveal.style.display = m.isHiddenNow ? "inline-flex" : "none";
+
+        renderSVG(m);
+        renderExplanation(m);
+      }
+
+      function setParams(a, b, op) {
+        stopAnimation();
+        state.a = Math.max(-10, Math.min(10, a));
+        state.b = Math.max(-10, Math.min(10, b));
+        state.op = op === "sub" ? "sub" : "add";
+        resetCheckArea();
+        renderAll();
+      }
+
+      function checkAnswer() {
+        const m = getMath();
+        const raw = el.inputAnswer.value.trim().replace(/\u2212/g, "-").replace(/\s+/g, "");
+        if (raw === "" || !/^[+-]?\d+$/.test(raw)) {
+          el.feedback.className = "nl-feedback show info";
+          el.feedback.textContent =
+            "Vui lòng nhập một số nguyên (ví dụ: -4, 0 hoặc 6).";
+          el.inputAnswer.focus();
+          return;
+        }
+        const userVal = parseInt(raw, 10);
+        const isRight = userVal === m.result;
+
+        // Count each distinct question once unless user gets a new attempt after changing params
+        if (state.lastCheckedKey !== m.key) {
+          state.totalAnswered += 1;
+          if (isRight) state.totalCorrect += 1;
+          state.lastCheckedKey = m.key;
+          state.lastCheckedRight = isRight;
+        } else if (!state.lastCheckedRight && isRight) {
+          state.totalCorrect += 1;
+          state.lastCheckedRight = true;
+        }
+        el.scoreText.textContent =
+          "Kết quả luyện tập: " +
+          state.totalCorrect +
+          " / " +
+          state.totalAnswered +
+          " câu đúng";
+
+        if (isRight) {
+          state.revealed = true;
+          el.feedback.className = "nl-feedback show ok";
+          el.feedback.innerHTML =
+            "✅ <strong>Chính xác!</strong> " +
+            m.exprText +
+            " = <strong>" +
+            fmtSign(m.result) +
+            "</strong>. Từ " +
+            fmtSign(m.a) +
+            (m.move > 0
+              ? " sang phải " + m.dist + " đơn vị"
+              : m.move < 0
+                ? " sang trái " + m.dist + " đơn vị"
+                : " đứng yên") +
+            " đến đúng điểm " +
+            fmtSign(m.result) +
+            ".";
+          renderAll();
+        } else {
+          el.feedback.className = "nl-feedback show err";
+          const dirText =
+            m.move > 0
+              ? "sang phải " + m.dist + " đơn vị"
+              : m.move < 0
+                ? "sang trái " + m.dist + " đơn vị"
+                : "đứng yên tại chỗ";
+          el.feedback.innerHTML =
+            "❌ <strong>Chưa đúng</strong> (bạn nhập " +
+            fmtSign(userVal) +
+            "). Gợi ý: " +
+            (state.op === "sub"
+              ? "đổi thành " + m.equivText + ", rồi "
+              : "") +
+            "từ điểm " +
+            fmtSign(m.a) +
+            " di chuyển <strong>" +
+            dirText +
+            "</strong>. Hãy thử tính lại!";
+        }
+      }
+
+      function startAnimation() {
+        const m = getMath();
+        if (m.isHiddenNow) {
+          el.feedback.className = "nl-feedback show info";
+          el.feedback.textContent =
+            "Đang bật 'Ẩn kết quả để tự tính'. Hãy nhập đáp số đúng hoặc bấm 'Xem đáp án' trước khi phát chuyển động.";
+          return;
+        }
+        if (state.animTimer !== null) {
+          stopAnimation();
+          renderSVG(m);
+          return;
+        }
+        if (m.dist === 0) {
+          state.animStep = 0;
+          renderSVG(m);
+          return;
+        }
+        state.animStep = 0;
+        el.btnAnimate.textContent = "⏹ Dừng";
+        renderSVG(m);
+
+        const stepDelay = m.dist <= 6 ? 420 : m.dist <= 12 ? 280 : 180;
+        state.animTimer = window.setInterval(() => {
+          const cur = getMath();
+          if (state.animStep === null || state.animStep >= cur.dist) {
+            stopAnimation();
+            renderSVG(cur);
+            return;
+          }
+          state.animStep += 1;
+          renderSVG(cur);
+        }, stepDelay);
+      }
+
+      // Event listeners
+      el.sliderA.addEventListener("input", () => {
+        stopAnimation();
+        state.a = parseInt(el.sliderA.value, 10);
+        resetCheckArea();
+        renderAll();
+      });
+
+      el.sliderB.addEventListener("input", () => {
+        stopAnimation();
+        state.b = parseInt(el.sliderB.value, 10);
+        resetCheckArea();
+        renderAll();
+      });
+
+      el.btnAdd.addEventListener("click", () => {
+        if (state.op !== "add") {
+          setParams(state.a, state.b, "add");
+        }
+      });
+
+      el.btnSub.addEventListener("click", () => {
+        if (state.op !== "sub") {
+          setParams(state.a, state.b, "sub");
+        }
+      });
+
+      el.btnAnimate.addEventListener("click", startAnimation);
+
+      el.btnRandom.addEventListener("click", () => {
+        let ra = 0;
+        let rb = 0;
+        let rop = Math.random() < 0.5 ? "add" : "sub";
+        do {
+          ra = Math.floor(Math.random() * 19) - 9; // -9..9
+          rb = Math.floor(Math.random() * 19) - 9; // -9..9
+        } while (rb === 0 || (ra === state.a && rb === state.b && rop === state.op));
+        setParams(ra, rb, rop);
+        if (state.hideResult) {
+          el.inputAnswer.focus();
+        }
+      });
+
+      el.chkHide.addEventListener("change", () => {
+        stopAnimation();
+        state.hideResult = el.chkHide.checked;
+        state.revealed = false;
+        el.feedback.className = "nl-feedback";
+        el.feedback.textContent = "";
+        renderAll();
+        if (state.hideResult) {
+          el.inputAnswer.focus();
+        }
+      });
+
+      document.querySelectorAll(".nl-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pa = parseInt(btn.getAttribute("data-a"), 10);
+          const pb = parseInt(btn.getAttribute("data-b"), 10);
+          const pop = btn.getAttribute("data-op");
+          setParams(pa, pb, pop);
+        });
+      });
+
+      el.btnCheck.addEventListener("click", checkAnswer);
+      el.inputAnswer.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          checkAnswer();
+        }
+      });
+
+      el.btnReveal.addEventListener("click", () => {
+        state.revealed = true;
+        const m = getMath();
+        el.feedback.className = "nl-feedback show info";
+        el.feedback.innerHTML =
+          "Đáp án là <strong>" +
+          fmtSign(m.result) +
+          "</strong> vì " +
+          (state.op === "sub" ? m.exprText + " = " + m.equivText + " = " : m.exprText + " = ") +
+          "<strong>" +
+          fmtSign(m.result) +
+          "</strong>.";
+        renderAll();
+      });
+
+      // Initialize UI & shared HLTT helpers
+      renderAll();
+
+      window.addEventListener("load", () => {
+        if (window.HLTT) {
+          HLTT.initLessonHeader(
+            "Cộng trừ số nguyên trên trục số",
+            "../../index.html"
+          );
+          HLTT.setupThreeTierHint("btn-hint", "hint-box", [
+            "Tầng 1 – Chuẩn bị: Xác định điểm bắt đầu a trên trục số nằm ngang (bên phải 0 là số nguyên dương, bên trái 0 là số nguyên âm). Nếu là phép trừ a − b, hãy đổi thành phép cộng với số đối: a − b = a + (−b).",
+            "Tầng 2 – Hướng di chuyển: Sau khi viết về dạng cộng, từ điểm a: nếu cộng số dương thì di chuyển sang phải (chiều dương), nếu cộng số âm thì di chuyển sang trái (chiều âm). Ví dụ: trừ số âm chính là cộng số dương nên đi sang phải.",
+            "Tầng 3 – Chốt kết quả: Đếm từng bước nhảy và lưu ý khi đi qua mốc 0 (ví dụ: từ −3 sang phải 5 đơn vị: đi 3 đơn vị tới 0, còn 2 đơn vị nữa đi tiếp tới 2; kết quả (−3) + 5 = 2)."
+          ]);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

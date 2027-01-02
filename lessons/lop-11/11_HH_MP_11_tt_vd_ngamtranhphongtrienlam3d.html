@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Toán thực tế 11 — Ngắm tranh phòng triển lãm 3D (PRO v3.6 · TAB)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --border: #cbd5e1; --primary: #2563eb; --primary-soft: rgba(37, 99, 235, 0.1);
+      --accent: #d97706; --ok: #16a34a; --warn: #d97706; --err: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+    body.dark {
+      --bg: #0b1120; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #334155; --primary: #3b82f6; --primary-soft: rgba(59, 130, 246, 0.18);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    body.projector {
+      --bg: #ffffff; --card: #ffffff; --text: #000000; --muted: #1e293b;
+      --border: #0f172a; --primary: #1d4ed8; --primary-soft: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); overflow: hidden;
+    }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 14px; background: var(--card); border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.05); z-index: 20; flex-wrap: wrap;
+    }
+    .hdr-left, .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-pill {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+      font-weight: 800; font-size: 0.78rem; padding: 5px 11px; border-radius: 999px;
+      letter-spacing: 0.2px; white-space: nowrap;
+    }
+    .pro-badge {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff;
+      font-weight: 800; font-size: 0.72rem; padding: 4px 9px; border-radius: 999px;
+    }
+    .hdr-title { font-weight: 800; font-size: 0.94rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.primary:hover { filter: brightness(1.08); color: #fff; }
+    .btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn.amber { background: #f59e0b; color: #fff; border-color: #d97706; }
+
+    .workspace {
+      display: flex; flex: 1; min-height: 0; overflow: hidden;
+    }
+    .left-col {
+      width: 420px; min-width: 340px; max-width: 46vw;
+      overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+      border-right: 1px solid var(--border); background: var(--bg);
+    }
+    body.hide-sol .left-col { display: none; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px; box-shadow: var(--shadow);
+    }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-weight: 800; font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
+    .tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .tag {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .tag.warm { background: rgba(245, 158, 11, 0.14); color: #b45309; }
+    body.dark .tag.warm { color: #fbbf24; }
+    .prob-base {
+      padding: 8px 10px; border-radius: 9px; background: var(--primary-soft);
+      border-left: 3px solid var(--primary); font-size: 0.88rem; line-height: 1.5; margin-bottom: 8px;
+    }
+    .prob-focus {
+      padding: 9px 11px; border-radius: 9px; background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.88rem; line-height: 1.5;
+    }
+    .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .quick-card {
+      padding: 7px 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); text-align: left; cursor: pointer;
+      font-size: 0.76rem; line-height: 1.32;
+    }
+    .quick-card:hover { border-color: var(--primary); }
+    .quick-card strong { display: block; color: var(--primary); margin-bottom: 2px; }
+
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .param-box {
+      padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg);
+    }
+    .param-label { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 700; margin-bottom: 4px; }
+    .param-val { color: var(--primary); font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .insight-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 9px; font-size: 0.82rem; line-height: 1.45;
+      background: var(--primary-soft); border: 1px dashed var(--primary);
+    }
+    .ans-row { display: flex; gap: 6px; margin-top: 6px; }
+    .ans-input {
+      flex: 1; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.9rem; font-weight: 700;
+    }
+    .ans-input:focus { outline: none; border-color: var(--primary); }
+    .feedback {
+      margin-top: 7px; padding: 8px 10px; border-radius: 8px; font-size: 0.82rem;
+      line-height: 1.45; display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.4); }
+    .feedback.warn { background: rgba(245, 158, 11, 0.14); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .feedback.err { background: rgba(220, 38, 38, 0.12); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.35); }
+    body.dark .feedback.ok { color: #86efac; }
+    body.dark .feedback.warn { color: #fde68a; }
+    body.dark .feedback.err { color: #fca5a5; }
+
+    .lock-banner {
+      padding: 8px 10px; border-radius: 9px; background: rgba(124, 58, 237, 0.08);
+      border: 1px dashed rgba(124, 58, 237, 0.45); font-size: 0.8rem; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .step-item {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg); margin-top: 6px; font-size: 0.84rem; line-height: 1.5;
+    }
+    .step-item strong.st-hd { display: block; color: var(--primary); margin-bottom: 3px; font-size: 0.82rem; }
+
+    .right-col {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 10px; gap: 7px; overflow: hidden;
+    }
+    .tab-bar {
+      display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    }
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn .k { font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; background: rgba(100,116,139,0.18); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.active .k { background: rgba(255,255,255,0.22); color: #fff; }
+    .tab-btn.done:not(.active) { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+    .tab-btn .chk { color: #16a34a; font-weight: 900; }
+    .tab-btn.active .chk { color: #bbf7d0; }
+
+    .toolbar-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 6px 9px; background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+    }
+    .dist-bar {
+      display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px;
+      padding: 4px 10px; border-radius: 8px; background: var(--primary-soft);
+    }
+    .dist-bar label { font-size: 0.76rem; font-weight: 800; white-space: nowrap; }
+    .dist-bar input { flex: 1; min-width: 90px; }
+    .dist-readout { font-size: 0.82rem; font-weight: 900; color: var(--primary); min-width: 58px; text-align: right; }
+
+    .stage-wrap {
+      position: relative; flex: 1; min-height: 360px; border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: #e2e8f0; touch-action: none;
+    }
+    #canvas-3d { width: 100%; height: 100%; display: block; touch-action: none; }
+
+    .hud-top-left {
+      position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none; z-index: 10;
+    }
+    .hud-badge {
+      background: rgba(15, 23, 42, 0.84); color: #fff; padding: 6px 11px; border-radius: 10px;
+      font-size: 0.8rem; font-weight: 700; backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.16); display: flex; align-items: center; gap: 8px;
+    }
+    .hud-badge .big { font-size: 1.05rem; font-weight: 900; color: #fbbf24; }
+    .hud-badge.peak { background: rgba(22, 101, 52, 0.92); border-color: #4ade80; }
+    .drag-tip {
+      background: rgba(37, 99, 235, 0.88); color: #fff; padding: 5px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; width: fit-content;
+    }
+
+    .graph-card {
+      position: absolute; right: 10px; bottom: 10px; width: 270px;
+      background: rgba(255, 255, 255, 0.93); color: #0f172a; border-radius: 12px;
+      border: 1px solid rgba(15,23,42,0.18); padding: 8px 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+      z-index: 10; backdrop-filter: blur(6px);
+    }
+    body.dark .graph-card { background: rgba(15, 23, 42, 0.92); color: #f1f5f9; border-color: rgba(148,163,184,0.3); }
+    .graph-card.hidden { display: none; }
+    .graph-hd { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; font-weight: 800; margin-bottom: 4px; }
+    #graph-canvas { width: 100%; height: 112px; display: block; border-radius: 6px; }
+
+    .caption-pill {
+      position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 300px);
+      background: rgba(255,255,255,0.92); color: #0f172a; padding: 7px 11px; border-radius: 10px;
+      font-size: 0.78rem; font-weight: 700; border: 1px solid rgba(15,23,42,0.15); z-index: 10;
+    }
+    body.dark .caption-pill { background: rgba(15,23,42,0.9); color: #f1f5f9; border-color: rgba(148,163,184,0.28); }
+
+    .tweak-panel {
+      display: none; flex-wrap: wrap; gap: 8px; padding: 6px 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .tweak-panel.open { display: flex; }
+    .tweak-item { display: flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; }
+    .tweak-item input { width: 78px; }
+
+    .webgl-fallback {
+      position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; background: var(--card); color: var(--text); z-index: 30;
+    }
+    @media (max-width: 960px) {
+      html, body { overflow: auto; height: auto; }
+      .app { height: auto; min-height: 100vh; }
+      .workspace { flex-direction: column-reverse; overflow: visible; }
+      .left-col { width: 100%; max-width: 100%; min-width: 0; border-right: none; border-top: 1px solid var(--border); }
+      .stage-wrap { height: 390px; min-height: 390px; flex: none; }
+      .graph-card { width: 200px; }
+      .caption-pill { max-width: calc(100% - 20px); bottom: 150px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hdr-left">
+      <a class="btn" href="../../index.html">← Trang chủ</a>
+      <span class="brand-pill">cô Ngọc Toán trường Nguyễn Du</span>
+      <span class="pro-badge">PRO v3.6 · Thực tế 3D</span>
+      <span class="hdr-title">Toán 11 · Ngắm tranh phòng triển lãm 3D (Kéo nhân vật trực tiếp)</span>
+    </div>
+    <div class="hdr-right">
+      <button class="btn" id="btn-hide-sol">Ẩn lời giải</button>
+      <button class="btn" id="btn-dark">🌙 Chế độ Tối</button>
+      <button class="btn" id="btn-proj" title="Phím P">📽️ Máy chiếu</button>
+      <button class="btn primary" id="btn-full" title="Phím F">⛶ Trình chiếu</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="left-col">
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">📘 Toán 11 · Lượng giác &amp; Thực tế (GDPT 2018)</div>
+        </div>
+        <div class="tag-row">
+          <span class="tag">Góc nhìn cực đại · tan(α − β)</span>
+          <span class="tag warm">5 Ý độc lập · Kéo nhân vật 3D</span>
+        </div>
+        <div id="problem-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🎛️ Tham số tranh &amp; Đổi số luyện tập</div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn primary" id="btn-preset">🎲 Đổi số nhanh</button>
+            <button class="btn" id="btn-reset-def">↺ Đề gốc</button>
+          </div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--muted);font-weight:700;" id="preset-label">Đang chọn: Đề gốc video</div>
+        <div class="slider-grid">
+          <div class="param-box">
+            <div class="param-label"><span>Chiều cao tranh ($h$)</span><span class="param-val" id="val-h">4 m</span></div>
+            <input type="range" id="sl-h" min="2" max="6" step="0.5" value="4" />
+          </div>
+          <div class="param-box">
+            <div class="param-label"><span>Mép dưới cao hơn mắt ($d$)</span><span class="param-val" id="val-d">3 m</span></div>
+            <input type="range" id="sl-d" min="1" max="5" step="0.5" value="3" />
+          </div>
+        </div>
+        <div class="insight-box" id="insight-box"></div>
+      </div>
+
+      <div class="card" id="answer-card">
+        <div class="card-hd">
+          <div class="card-title">✅ Ô tự kiểm tra đáp số</div>
+          <span style="font-size:0.72rem;color:var(--muted);">Hỗ trợ dấu phẩy (,) và chấm (.)</span>
+        </div>
+        <div class="ans-row">
+          <input class="ans-input" id="ans-input" type="text" placeholder="Nhập đáp số của ý đang chọn..." />
+          <button class="btn primary" id="btn-check">Kiểm tra</button>
+        </div>
+        <div class="feedback" id="ans-feedback"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="card-title">🪜 Lời giải mở hé từng bước</div>
+          <span style="font-size:0.76rem;font-weight:800;color:var(--primary);" id="step-counter">0/3 bước</span>
+        </div>
+        <div class="lock-banner" id="lock-banner">
+          <span>🔒 <strong>Chống học vẹt:</strong> Tự nhập đáp số đúng hoặc bấm mở khóa GV.</span>
+          <button class="btn" id="btn-unlock-gv" title="Phím G">🔓 Mở khóa GV (G)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn primary" id="btn-next-step">+ Mở Bước tiếp theo</button>
+          <button class="btn" id="btn-collapse-steps">Thu gọn (0)</button>
+          <button class="btn" id="btn-all-steps">Mở hết</button>
+        </div>
+        <div id="steps-container"></div>
+      </div>
+    </aside>
+
+    <main class="right-col">
+      <div class="tab-bar" id="tab-bar">
+        <button class="tab-btn active" data-tab="0" id="tab-btn-0"><span class="k">0</span>🏛️ Khám phá 3D</button>
+        <button class="tab-btn" data-tab="1" id="tab-btn-1"><span class="k">1</span>a) Tính tan α <span class="chk" id="chk-1"></span></button>
+        <button class="tab-btn" data-tab="2" id="tab-btn-2"><span class="k">2</span>b) Đứng sát 1 m <span class="chk" id="chk-2"></span></button>
+        <button class="tab-btn" data-tab="3" id="tab-btn-3"><span class="k">3</span>c) Đứng xa 15 m <span class="chk" id="chk-3"></span></button>
+        <button class="tab-btn" data-tab="4" id="tab-btn-4"><span class="k">4</span>d) Khoảng cách x* ★ <span class="chk" id="chk-4"></span></button>
+        <button class="tab-btn" data-tab="5" id="tab-btn-5"><span class="k">5</span>e) Góc cực đại θ_max <span class="chk" id="chk-5"></span></button>
+      </div>
+
+      <div class="toolbar-row">
+        <button class="btn active" id="cam-3d">🏛️ 3D Phòng tranh</button>
+        <button class="btn" id="cam-2d">📐 2D Mặt cắt ngang</button>
+        <button class="btn" id="cam-pov">👁️ Góc nhìn từ mắt (POV)</button>
+        <button class="btn" id="btn-toggle-theta">👁️ Hiện số đo θ</button>
+        <button class="btn" id="btn-toggle-graph">📈 Đồ thị θ(x)</button>
+        <button class="btn" id="btn-toggle-tweaks">⚙️ Tinh chỉnh</button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="dist-bar">
+          <label for="sl-x">🚶 Khoảng cách <i>x</i>:</label>
+          <input type="range" id="sl-x" min="0.5" max="15" step="0.05" value="6.0" />
+          <span class="dist-readout" id="val-x">6,00 m</span>
+        </div>
+        <button class="btn" id="btn-x-1">Sát tường 1 m</button>
+        <button class="btn" id="btn-x-opt">Vị trí tối ưu x*</button>
+        <button class="btn" id="btn-x-15">Lùi xa 15 m</button>
+        <button class="btn primary" id="btn-draw-next">+ Nét vẽ 3D (<span id="draw-cnt">0/3</span>)</button>
+        <button class="btn" id="btn-draw-all">Đủ nét</button>
+      </div>
+
+      <div class="tweak-panel" id="tweak-panel">
+        <div class="tweak-item"><span>Độ mờ quạt sáng:</span><input type="range" id="tw-op" min="0.1" max="0.65" step="0.05" value="0.32" /></div>
+        <div class="tweak-item"><span>Tự xoay 3D:</span><button class="btn" id="btn-spin">↻ Tắt</button></div>
+        <div class="tweak-item"><span>Chú thích:</span><button class="btn" id="btn-cap">Đang hiện</button></div>
+      </div>
+
+      <div class="stage-wrap" id="stage-wrap">
+        <canvas id="canvas-3d"></canvas>
+        <div class="hud-top-left">
+          <div class="drag-tip" id="drag-tip">✋ Giữ &amp; kéo nhân vật trực tiếp trên sàn gỗ để xem góc nhìn thay đổi!</div>
+          <div class="hud-badge" id="hud-angle">
+            <span>Khoảng cách <strong id="hud-x">6,00 m</strong></span>
+            <span>|</span>
+            <span id="hud-theta-wrap">Góc nhìn θ = <span class="big" id="hud-theta">22,9°</span></span>
+          </div>
+        </div>
+        <div class="caption-pill" id="caption-pill">Kéo nhân vật lại gần tường (1 m) rồi lùi ra xa (15 m), hoặc bấm 👁️ Góc nhìn từ mắt (POV) để trải nghiệm thực tế!</div>
+        <div class="graph-card" id="graph-card">
+          <div class="graph-hd">
+            <span>📈 Đồ thị góc nhìn θ(x)</span>
+            <span id="graph-peak-lbl" style="color:#16a34a;"></span>
+          </div>
+          <canvas id="graph-canvas" width="250" height="112"></canvas>
+        </div>
+        <div class="webgl-fallback" id="webgl-fallback">
+          <div>
+            <h3>Trình xem hiện tại không hỗ trợ WebGL 3D</h3>
+            <p>Vui lòng bấm nút <strong>Mở bằng Chrome / Safari</strong> để trải nghiệm kéo nhân vật 3D mượt mà nhất.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function () {
+  var PRESETS = [{"name": "Đề gốc video: Tranh 4 m, mép dưới 3 m (x* ≈ 4,58 m)", "h": 4.0, "d": 3.0, "xOpt": 4.58, "thMax": 23.6}, {"name": "Số chính phương đẹp: Tranh 6 m, mép dưới 2 m (x* = 4 m)", "h": 6.0, "d": 2.0, "xOpt": 4.0, "thMax": 36.9}, {"name": "Phòng nhỏ đẹp: Tranh 3 m, mép dưới 1 m (x* = 2 m)", "h": 3.0, "d": 1.0, "xOpt": 2.0, "thMax": 36.9}, {"name": "Tranh lớn: Tranh 5 m, mép dưới 4 m (x* = 6 m)", "h": 5.0, "d": 4.0, "xOpt": 6.0, "thMax": 22.6}, {"name": "Tranh treo cao: Tranh 3 m, mép dưới 3 m (x* ≈ 4,24 m)", "h": 3.0, "d": 3.0, "xOpt": 4.24, "thMax": 19.5}, {"name": "Bảo tàng rộng: Tranh 6 m, mép dưới 3 m (x* ≈ 5,20 m)", "h": 6.0, "d": 3.0, "xOpt": 5.2, "thMax": 30.0}];
+  var EYE_Y = 1.65; // human eye height above floor (m)
+
+  var state = {
+    tab: 0,
+    h: 4.0,
+    d: 3.0,
+    x: 6.0,
+    presetIdx: 0,
+    presetName: PRESETS[0].name,
+    camMode: '3d', // '3d' | '2d' | 'pov'
+    showTheta: true,
+    showGraph: true,
+    showCaption: true,
+    autoSpin: false,
+    fanOpacity: 0.32,
+    drawStep: 0,
+    solStep: 0,
+    unlocked: {},
+    solved: {},
+    dark: false,
+    projector: false
+  };
+
+  function fmtVN(v, dec) {
+    var s = Number(v).toFixed(dec);
+    if (dec > 0) s = s.replace(/\.?0+$/, '');
+    return s.replace('.', ',');
+  }
+  function fmtFixedVN(v, dec) {
+    return Number(v).toFixed(dec).replace('.', ',');
+  }
+  function calcMath(h, d, x) {
+    var H = d + h;
+    var alpha = Math.atan(H / x);
+    var beta = Math.atan(d / x);
+    var theta = alpha - beta;
+    var xOpt = Math.sqrt(d * H);
+    var thMax = Math.atan(h / (2 * xOpt)) * 180 / Math.PI;
+    return {
+      H: H,
+      alphaDeg: alpha * 180 / Math.PI,
+      betaDeg: beta * 180 / Math.PI,
+      thetaDeg: theta * 180 / Math.PI,
+      xOpt: xOpt,
+      thMax: thMax
+    };
+  }
+
+  function renderMath(el) {
+    if (!el || typeof renderMathInElement !== 'function') return;
+    try {
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch (e) {}
+  }
+
+  // ===========================================================================
+  // THREE.JS 3D ART GALLERY SCENE + DRAGGABLE CHARACTER + POV CAMERA
+  // ===========================================================================
+  var stageWrap = document.getElementById('stage-wrap');
+  var canvas3d = document.getElementById('canvas-3d');
+  var renderer, scene, camera, controls;
+  var dynamicGroup, personGroup, headGroup, visionGroup, guidesGroup;
+  var personHitBox, floorDragPlane;
+  var isDraggingPerson = false;
+  var raycaster = new THREE.Raycaster();
+  var pointer = new THREE.Vector2();
+
+  function makeParquetTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#c89b6e'; ctx.fillRect(0, 0, 512, 512);
+    var cols = 8, rows = 16, cw = 512 / cols, rh = 512 / rows;
+    for (var r = 0; r < rows; r++) {
+      for (var col = 0; col < cols; col++) {
+        var shade = ((r * 7 + col * 13) % 5) * 6 - 12;
+        ctx.fillStyle = 'rgb(' + (198 + shade) + ',' + (152 + shade) + ',' + (108 + shade) + ')';
+        var ox = (r % 2) * (cw / 2);
+        ctx.fillRect((col * cw + ox) % 512, r * rh, cw - 2, rh - 2);
+        ctx.strokeStyle = 'rgba(92,58,28,0.22)';
+        ctx.strokeRect((col * cw + ox) % 512, r * rh, cw - 2, rh - 2);
+      }
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(5, 3);
+    return tex;
+  }
+
+  function makeLandscapePaintingTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var ctx = c.getContext('2d');
+    // Warm sunset sky
+    var grad = ctx.createLinearGradient(0, 0, 0, 340);
+    grad.addColorStop(0, '#1e3a8a');
+    grad.addColorStop(0.45, '#f97316');
+    grad.addColorStop(1, '#fde047');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+    // Sun
+    ctx.beginPath(); ctx.arc(330, 170, 54, 0, Math.PI * 2);
+    ctx.fillStyle = '#fef9c3'; ctx.fill();
+    // Distant mountains
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.moveTo(0, 330); ctx.lineTo(130, 180); ctx.lineTo(260, 310); ctx.lineTo(390, 210); ctx.lineTo(512, 320); ctx.lineTo(512, 360); ctx.lineTo(0, 360); ctx.closePath(); ctx.fill();
+    // Foreground mountain
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.moveTo(0, 360); ctx.lineTo(95, 250); ctx.lineTo(210, 360); ctx.closePath(); ctx.fill();
+    // Lake reflection
+    var lake = ctx.createLinearGradient(0, 345, 0, 512);
+    lake.addColorStop(0, '#fb923c'); lake.addColorStop(0.5, '#1e40af'); lake.addColorStop(1, '#0f172a');
+    ctx.fillStyle = lake; ctx.fillRect(0, 345, 512, 167);
+    ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+    for (var i = 0; i < 9; i++) {
+      ctx.fillRect(295 - i * 4, 360 + i * 15, 70 + i * 8, 5);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeDotArtTexture(dotColor) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#faf7f2'; ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = dotColor;
+    var pts = [[70, 80, 34], [175, 95, 24], [120, 175, 42], [195, 190, 18]];
+    pts.forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill(); });
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeTextSprite(text, bgColor, fgColor) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 96;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = bgColor || 'rgba(15,23,42,0.88)';
+    // rounded rect without roundRect
+    var x = 16, y = 16, w = 224, h = 64, r = 16;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = fgColor || '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 128, 49);
+    var tex = new THREE.CanvasTexture(c);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+    sp.scale.set(2.1, 0.78, 1);
+    return sp;
+  }
+
+  var mainPaintingGroup;
+
+  function init3D() {
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, preserveDrawingBuffer: true });
+    } catch (e) {
+      document.getElementById('webgl-fallback').style.display = 'flex';
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe8eef5);
+
+    camera = new THREE.PerspectiveCamera(44, 1.5, 0.1, 140);
+    controls = new THREE.OrbitControls(camera, canvas3d);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    var dirLight = new THREE.DirectionalLight(0xfffbeb, 0.85);
+    dirLight.position.set(-8, 16, 10);
+    scene.add(dirLight);
+    var fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.35);
+    fillLight.position.set(10, 8, -10);
+    scene.add(fillLight);
+
+    // Coordinate convention:
+    // Painting wall sits at X = 0 (facing -X).
+    // Viewer stands at (-x, 0, 0), facing +X toward the painting!
+    // Left gallery wall sits at Z = -4.2.
+    var floorGeo = new THREE.PlaneGeometry(22, 10);
+    var floorMat = new THREE.MeshStandardMaterial({ map: makeParquetTexture(), roughness: 0.75 });
+    var floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(-9.0, 0, 0);
+    scene.add(floor);
+
+    // Floor ruler ticks every 1 m from 1 to 15
+    var tickMat = new THREE.MeshBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 });
+    for (var m = 1; m <= 15; m++) {
+      var tk = new THREE.Mesh(new THREE.PlaneGeometry(0.05, m % 5 === 0 ? 1.1 : 0.55), tickMat);
+      tk.rotation.x = -Math.PI / 2;
+      tk.position.set(-m, 0.012, 0);
+      scene.add(tk);
+    }
+
+    // Right wall (painting wall at X = 0)
+    var wallMat = new THREE.MeshStandardMaterial({ color: 0xf7f2e8, roughness: 0.92 });
+    var rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 13.5, 10), wallMat);
+    rightWall.position.set(0.18, 6.75, 0);
+    scene.add(rightWall);
+
+    // Left gallery wall (at Z = -4.4)
+    var backWall = new THREE.Mesh(new THREE.BoxGeometry(22, 13.5, 0.35), wallMat);
+    backWall.position.set(-9.0, 6.75, -4.55);
+    scene.add(backWall);
+
+    // Decorative small dot paintings on left wall
+    var dotColors = ['#ef4444', '#22c55e', '#3b82f6', '#a855f7'];
+    var dotXs = [-3.2, -7.2, -11.2, -15.2];
+    for (var i = 0; i < 4; i++) {
+      var fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 0.1), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 }));
+      fr.position.set(dotXs[i], 3.1, -4.32);
+      scene.add(fr);
+      var cv = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 1.48), new THREE.MeshStandardMaterial({ map: makeDotArtTexture(dotColors[i]) }));
+      cv.position.set(dotXs[i], 3.1, -4.26);
+      scene.add(cv);
+    }
+
+    // Two wooden gallery benches along back wall
+    var woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.65 });
+    [-4.2, -10.5].forEach(function (bx) {
+      var seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.85), woodMat);
+      seat.position.set(bx, 0.55, -3.55);
+      scene.add(seat);
+      [-1.3, 1.3].forEach(function (lx) {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, 0.72), woodMat);
+        leg.position.set(bx + lx, 0.275, -3.55);
+        scene.add(leg);
+      });
+    });
+
+    // Dynamic groups
+    mainPaintingGroup = new THREE.Group(); scene.add(mainPaintingGroup);
+    personGroup = new THREE.Group(); scene.add(personGroup);
+    visionGroup = new THREE.Group(); scene.add(visionGroup);
+    guidesGroup = new THREE.Group(); scene.add(guidesGroup);
+
+    buildPersonMesh();
+    floorDragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    resize3D();
+    window.addEventListener('resize', resize3D);
+    setupPointerDrag();
+    applyCameraMode('3d');
+    rebuildDynamicScene();
+    animate();
+  }
+
+  function buildPersonMesh() {
+    // Stylized clean human figure (orange shirt, dark pants, tilting head)
+    var matPants = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    var matShirt = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.55 });
+    var matSkin  = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 });
+    var matHair  = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.8 });
+
+    // Legs
+    [-0.12, 0.12].forEach(function (lz) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.82, 14), matPants);
+      leg.position.set(0, 0.41, lz);
+      personGroup.add(leg);
+      var shoe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.13), matPants);
+      shoe.position.set(0.05, 0.045, lz);
+      personGroup.add(shoe);
+    });
+    // Torso
+    var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.17, 0.66, 16), matShirt);
+    torso.position.set(0, 1.15, 0);
+    personGroup.add(torso);
+    // Arms
+    [-0.25, 0.25].forEach(function (az) {
+      var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.56, 12), matShirt);
+      arm.position.set(0.02, 1.12, az);
+      personGroup.add(arm);
+    });
+    // Head group pivoted at neck so head tilts up/down toward painting!
+    headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.54, 0);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 20, 20), matSkin);
+    head.position.set(0, 0.11, 0);
+    headGroup.add(head);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.172, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), matHair);
+    hair.position.set(-0.02, 0.13, 0);
+    headGroup.add(hair);
+    // Subtle eye indicator dot on +X side
+    var eyeDot = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+    eyeDot.position.set(0.155, 0.11, 0.055);
+    headGroup.add(eyeDot);
+    var eyeDot2 = eyeDot.clone(); eyeDot2.position.z = -0.055;
+    headGroup.add(eyeDot2);
+    personGroup.add(headGroup);
+
+    // Glowing floor ring under feet to signal draggability
+    var footRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.36, 0.48, 32),
+      new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    );
+    footRing.rotation.x = -Math.PI / 2;
+    footRing.position.y = 0.02;
+    personGroup.add(footRing);
+
+    // Generous invisible cylinder hit-box for easy mouse/touch dragging
+    personHitBox = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.65, 0.65, 2.2, 12),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    personHitBox.position.set(0, 1.1, 0);
+    personGroup.add(personHitBox);
+  }
+
+  function clearGroup(g) {
+    while (g.children.length > 0) g.remove(g.children[0]);
+  }
+
+  function addLine3D(group, p1, p2, color, dashed) {
+    var geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+    var mat = dashed
+      ? new THREE.LineDashedMaterial({ color: color, dashSize: 0.25, gapSize: 0.15 })
+      : new THREE.LineBasicMaterial({ color: color });
+    var line = new THREE.Line(geo, mat);
+    if (dashed) line.computeLineDistances();
+    group.add(line);
+  }
+
+  function addRod3D(group, p1, p2, radius, color) {
+    var dir = new THREE.Vector3().subVectors(p2, p1);
+    var len = dir.length();
+    if (len < 1e-4) return;
+    var mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, len, 10),
+      new THREE.MeshBasicMaterial({ color: color })
+    );
+    mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    group.add(mesh);
+  }
+
+  var paintingTex = makeLandscapePaintingTexture();
+
+  function rebuildDynamicScene() {
+    if (!scene) return;
+    clearGroup(mainPaintingGroup);
+    clearGroup(visionGroup);
+    clearGroup(guidesGroup);
+
+    var h = state.h, d = state.d, x = state.x;
+    var yBot = EYE_Y + d;
+    var yTop = yBot + h;
+    var yMid = (yBot + yTop) / 2;
+    var wPaint = Math.min(4.8, Math.max(2.6, h * 0.92));
+
+    // 1. Main Painting with Golden Frame on Wall X = 0
+    var frame = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, h + 0.34, wPaint + 0.34),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.4, metalness: 0.25 })
+    );
+    frame.position.set(-0.04, yMid, 0);
+    mainPaintingGroup.add(frame);
+
+    var art = new THREE.Mesh(
+      new THREE.PlaneGeometry(wPaint, h),
+      new THREE.MeshStandardMaterial({ map: paintingTex, roughness: 0.6 })
+    );
+    art.rotation.y = -Math.PI / 2;
+    art.position.set(-0.12, yMid, 0);
+    mainPaintingGroup.add(art);
+
+    // 2. Position person at (-x, 0, 0) & tilt head toward painting center
+    personGroup.position.set(-x, 0, 0);
+    personGroup.visible = (state.camMode !== 'pov');
+    var tiltAng = Math.atan2(yMid - EYE_Y, x);
+    headGroup.rotation.z = Math.min(1.05, Math.max(0, tiltAng * 0.72));
+
+    // 3. Vision Rays & Golden Sector (E -> T and E -> B)
+    var E = new THREE.Vector3(-x, EYE_Y, 0);
+    var T = new THREE.Vector3(-0.13, yTop, 0);
+    var B = new THREE.Vector3(-0.13, yBot, 0);
+    var Hpt = new THREE.Vector3(-0.13, EYE_Y, 0);
+
+    if (state.camMode !== 'pov') {
+      // Translucent golden fan triangle E-B-T
+      var fanGeo = new THREE.BufferGeometry();
+      fanGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+        E.x, E.y, E.z, B.x, B.y, B.z, T.x, T.y, T.z
+      ], 3));
+      var fanMat = new THREE.MeshBasicMaterial({
+        color: 0xfacc15, transparent: true, opacity: state.fanOpacity, side: THREE.DoubleSide, depthWrite: false
+      });
+      visionGroup.add(new THREE.Mesh(fanGeo, fanMat));
+
+      addRod3D(visionGroup, E, T, 0.036, 0xf59e0b);
+      addRod3D(visionGroup, E, B, 0.036, 0xf59e0b);
+
+      // Clean arc sector near eye E (NO angle text label on 3D for pedagogy!)
+      var m = calcMath(h, d, x);
+      var aBeta = m.betaDeg * Math.PI / 180;
+      var aAlpha = m.alphaDeg * Math.PI / 180;
+      var arcR = Math.min(1.65, Math.max(0.7, x * 0.34));
+      var arcPts = [];
+      for (var k = 0; k <= 20; k++) {
+        var ang = aBeta + (aAlpha - aBeta) * (k / 20);
+        arcPts.push(new THREE.Vector3(E.x + arcR * Math.cos(ang), E.y + arcR * Math.sin(ang), 0.02));
+      }
+      var arcGeo = new THREE.BufferGeometry().setFromPoints(arcPts);
+      visionGroup.add(new THREE.Line(arcGeo, new THREE.LineBasicMaterial({ color: 0xea580c })));
+    }
+
+    // 4. Mathematical Guides (progressive drawStep >= 1 or 2D cross-section)
+    var showGuides = (state.camMode === '2d') || (state.drawStep >= 1);
+    if (showGuides && state.camMode !== 'pov') {
+      // Horizontal eye-level line E -> H
+      addLine3D(guidesGroup, E, Hpt, 0x2563eb, true);
+      // Right-angle square at H
+      var sq = 0.38;
+      addLine3D(guidesGroup, new THREE.Vector3(-0.13 - sq, EYE_Y, 0), new THREE.Vector3(-0.13 - sq, EYE_Y + sq, 0), 0x2563eb, false);
+      addLine3D(guidesGroup, new THREE.Vector3(-0.13 - sq, EYE_Y + sq, 0), new THREE.Vector3(-0.13, EYE_Y + sq, 0), 0x2563eb, false);
+
+      // Vertical dimension markers on wall for d and h
+      addRod3D(guidesGroup, new THREE.Vector3(-0.16, EYE_Y, 0.08), new THREE.Vector3(-0.16, yBot, 0.08), 0.032, 0xea580c);
+      addRod3D(guidesGroup, new THREE.Vector3(-0.16, yBot, 0.08), new THREE.Vector3(-0.16, yTop, 0.08), 0.038, 0x16a34a);
+
+      var lbX = makeTextSprite('x = ' + fmtFixedVN(x, 2) + ' m', 'rgba(37,99,235,0.9)', '#fff');
+      lbX.position.set(-x / 2, EYE_Y - 0.55, 0.25);
+      guidesGroup.add(lbX);
+
+      var lbD = makeTextSprite('d = ' + fmtVN(d, 1) + ' m', 'rgba(234,88,12,0.9)', '#fff');
+      lbD.position.set(0.85, EYE_Y + d / 2, 0.25);
+      guidesGroup.add(lbD);
+
+      var lbH = makeTextSprite('h = ' + fmtVN(h, 1) + ' m', 'rgba(22,163,74,0.9)', '#fff');
+      lbH.position.set(0.85, yMid, 0.25);
+      guidesGroup.add(lbH);
+    }
+
+    // Update POV camera live if in POV mode
+    if (state.camMode === 'pov') {
+      camera.position.set(-x, EYE_Y, 0);
+      controls.target.set(-0.12, yMid, 0);
+      controls.update();
+    }
+
+    updateHUDAndGraph();
+  }
+
+  function applyCameraMode(mode) {
+    state.camMode = mode;
+    document.getElementById('cam-3d').classList.toggle('active', mode === '3d');
+    document.getElementById('cam-2d').classList.toggle('active', mode === '2d');
+    document.getElementById('cam-pov').classList.toggle('active', mode === 'pov');
+
+    var yMid = EYE_Y + state.d + state.h / 2;
+    if (mode === '3d') {
+      camera.fov = 44; camera.updateProjectionMatrix();
+      camera.position.set(-12.2, 7.6, 11.8);
+      controls.target.set(-4.2, 3.2, -0.5);
+      controls.enableRotate = true; controls.enableZoom = true;
+    } else if (mode === '2d') {
+      camera.fov = 38; camera.updateProjectionMatrix();
+      var cx = Math.min(-4.2, -state.x * 0.52);
+      var distZ = Math.max(14.5, state.x * 1.15 + 6);
+      camera.position.set(cx, yMid * 0.72, distZ);
+      controls.target.set(cx, yMid * 0.72, 0);
+      controls.enableRotate = true; controls.enableZoom = true;
+    } else if (mode === 'pov') {
+      camera.fov = 62; camera.updateProjectionMatrix();
+      camera.position.set(-state.x, EYE_Y, 0);
+      controls.target.set(-0.12, yMid, 0);
+      controls.enableRotate = false; controls.enableZoom = false;
+    }
+    controls.update();
+    rebuildDynamicScene();
+  }
+
+  function setupPointerDrag() {
+    function getPointerNDC(ev) {
+      var rect = canvas3d.getBoundingClientRect();
+      var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      var cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      pointer.x = ((cx - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((cy - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function onDown(ev) {
+      if (state.camMode === 'pov') return;
+      getPointerNDC(ev);
+      raycaster.setFromCamera(pointer, camera);
+      var hits = raycaster.intersectObject(personHitBox, false);
+      if (hits.length > 0) {
+        isDraggingPerson = true;
+        controls.enabled = false;
+        canvas3d.style.cursor = 'grabbing';
+        if (ev.cancelable) ev.preventDefault();
+      }
+    }
+
+    function onMove(ev) {
+      getPointerNDC(ev);
+      raycaster.setFromCamera(pointer, camera);
+      if (isDraggingPerson) {
+        var pt = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(floorDragPlane, pt)) {
+          var newX = Math.max(0.5, Math.min(15.0, -pt.x));
+          setPersonX(Math.round(newX * 20) / 20);
+        }
+        if (ev.cancelable) ev.preventDefault();
+      } else if (state.camMode !== 'pov') {
+        var hits = raycaster.intersectObject(personHitBox, false);
+        canvas3d.style.cursor = hits.length > 0 ? 'grab' : 'default';
+      }
+    }
+
+    function onUp() {
+      if (isDraggingPerson) {
+        isDraggingPerson = false;
+        controls.enabled = true;
+        canvas3d.style.cursor = 'default';
+      }
+    }
+
+    canvas3d.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  function setPersonX(val) {
+    state.x = Math.max(0.5, Math.min(15.0, val));
+    document.getElementById('sl-x').value = state.x;
+    document.getElementById('val-x').textContent = fmtFixedVN(state.x, 2) + ' m';
+    rebuildDynamicScene();
+  }
+
+  function updateHUDAndGraph() {
+    var m = calcMath(state.h, state.d, state.x);
+    document.getElementById('hud-x').textContent = fmtFixedVN(state.x, 2) + ' m';
+    var thWrap = document.getElementById('hud-theta-wrap');
+    if (state.showTheta) {
+      thWrap.style.display = 'inline';
+      document.getElementById('hud-theta').textContent = fmtFixedVN(m.thetaDeg, 1) + '°';
+    } else {
+      thWrap.style.display = 'none';
+    }
+    var nearPeak = Math.abs(state.x - m.xOpt) <= 0.16;
+    document.getElementById('hud-angle').classList.toggle('peak', nearPeak);
+    document.getElementById('graph-peak-lbl').textContent = nearPeak ? '★ Đạt cực đại!' : '';
+
+    drawThetaGraph(m);
+  }
+
+  function drawThetaGraph(m) {
+    var c = document.getElementById('graph-canvas');
+    if (!c) return;
+    var ctx = c.getContext('2d');
+    var W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = state.dark ? '#0f172a' : '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+
+    var padL = 28, padR = 10, padT = 12, padB = 20;
+    var gw = W - padL - padR, gh = H - padT - padB;
+    var maxY = Math.max(30, Math.ceil(m.thMax / 5) * 5 + 5);
+
+    function px(xv) { return padL + (xv / 15.0) * gw; }
+    function py(yv) { return padT + gh - (yv / maxY) * gh; }
+
+    // Axes
+    ctx.strokeStyle = state.dark ? '#475569' : '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + gh); ctx.lineTo(padL + gw, padT + gh); ctx.stroke();
+
+    // Curve theta(x)
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var xv = 0.25 + (14.75 * i / 120);
+      var tv = calcMath(state.h, state.d, xv).thetaDeg;
+      if (i === 0) ctx.moveTo(px(xv), py(tv)); else ctx.lineTo(px(xv), py(tv));
+    }
+    ctx.stroke();
+
+    // Optimal dashed guide if unlocked or near peak
+    if (state.unlocked[4] || state.unlocked[5] || state.tab === 0) {
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px(m.xOpt), padT + gh); ctx.lineTo(px(m.xOpt), py(m.thMax)); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Current position dot
+    var cx = px(state.x), cy = py(m.thetaDeg);
+    ctx.fillStyle = Math.abs(state.x - m.xOpt) <= 0.16 ? '#16a34a' : '#ef4444';
+    ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = state.dark ? '#cbd5e1' : '#334155';
+    ctx.font = 'bold 9px sans-serif';
+    ctx.fillText('0', padL - 8, padT + gh + 11);
+    ctx.fillText('15m', padL + gw - 16, padT + gh + 11);
+    ctx.fillText(maxY + '°', 3, padT + 6);
+  }
+
+  function resize3D() {
+    if (!renderer || !stageWrap) return;
+    var w = stageWrap.clientWidth || 640;
+    var h = stageWrap.clientHeight || 420;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    if (state.autoSpin && state.camMode === '3d' && !isDraggingPerson) {
+      controls.autoRotate = true; controls.autoRotateSpeed = 1.2;
+    } else {
+      controls.autoRotate = false;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+
+  // ===========================================================================
+  // PRO v3.6 · TAB PEDAGOGY ENGINE (5 INDEPENDENT TABS + TAB 0)
+  // ===========================================================================
+  function getTabData() {
+    var h = state.h, d = state.d;
+    var m = calcMath(h, d, state.x);
+    var hS = fmtVN(h, 1), dS = fmtVN(d, 1), HS = fmtVN(m.H, 1);
+    var prod = d * m.H;
+    var prodS = fmtVN(prod, 2);
+    var baseHtml =
+      '<div class="prob-base"><strong>Đề bài (Toán thực tế 11):</strong> Một bức tranh cao $h = ' + hS + '\\text{ m}$ treo trên tường, ' +
+      'mép dưới cao hơn tầm mắt người xem $d = ' + dS + '\\text{ m}$ (nên mép trên cao hơn tầm mắt $H = ' + HS + '\\text{ m}$). ' +
+      'Góc nhìn $\\theta$ là góc giữa hai tia từ mắt tới mép trên và mép dưới bức tranh.</div>';
+
+    if (state.tab === 0) {
+      return {
+        probHtml: baseHtml +
+          '<div class="prob-focus"><strong>🏛️ Khám phá trực quan:</strong> Giữ &amp; kéo nhân vật trên sàn gỗ (từ $1\\text{ m}$ tới $15\\text{ m}$) hoặc chuyển sang <strong>👁️ Góc nhìn từ mắt (POV)</strong>, rồi chọn từng <strong>Tab 1 → 5</strong> để giải:</div>' +
+          '<div class="quick-grid">' +
+            '<button class="quick-card" onclick="window.__goTab(1)"><strong>1. Ý a) Tính tan α</strong>Tính $\\tan\\alpha$ khi đứng cách tường $4\\text{ m}$.</button>' +
+            '<button class="quick-card" onclick="window.__goTab(2)"><strong>2. Ý b) Đứng sát 1 m</strong>Tính góc nhìn $\\theta$ tại $x = 1\\text{ m}$.</button>' +
+            '<button class="quick-card" onclick="window.__goTab(3)"><strong>3. Ý c) Đứng xa 15 m</strong>Tính góc nhìn $\\theta$ tại $x = 15\\text{ m}$.</button>' +
+            '<button class="quick-card" onclick="window.__goTab(4)"><strong>4. Ý d) Vị trí tối ưu x* ★</strong>Tìm $x$ để góc nhìn $\\theta$ lớn nhất.</button>' +
+            '<button class="quick-card" onclick="window.__goTab(5)"><strong>5. Ý e) Góc cực đại θ_max</strong>Tính số đo góc nhìn lớn nhất $\\theta_{\\max}$.</button>' +
+          '</div>',
+        insightLocked: '💡 Mẹo dạy học: Tắt nút <strong>👁️ Hiện số đo θ</strong>, cho học sinh tự kéo nhân vật tìm chỗ ngắm đẹp nhất rồi mới bật lại số đo và đồ thị!',
+        insightUnlocked: '✅ Chế độ khám phá tự do: kéo nhân vật hoặc bấm <strong>👁️ Góc nhìn từ mắt (POV)</strong> để cảm nhận góc nhìn thay đổi.',
+        ansExact: m.xOpt, ansDisplay: fmtFixedVN(m.xOpt, 2) + ' m', tol: 0.03,
+        steps: [
+          { title: 'Quan sát mô hình hóa phòng triển lãm', body: 'Kẻ đường ngang từ mắt vuông góc với tường. Khi người xem di chuyển theo trục khoảng cách $x$, góc nhìn $\\theta = \\alpha - \\beta$ tăng dần rồi đạt cực đại tại $x^* = \\sqrt{d(d+h)}$ và giảm dần khi lùi quá xa.' }
+        ]
+      };
+    }
+
+    if (state.tab === 1) {
+      var ans1 = m.H / 4.0;
+      return {
+        probHtml: baseHtml + '<div class="prob-focus"><strong>Ý a)</strong> Khi người xem đứng cách tường $x = 4\\text{ m}$, gọi $\\alpha$ là góc nâng từ đường ngang tầm mắt lên mép trên bức tranh. Tính <strong>$\\tan\\alpha$</strong> (làm tròn hàng phần trăm).</div>',
+        insightLocked: '🔒 <strong>Gợi ý:</strong> Xét tam giác vuông tạo bởi đường ngang $x = 4\\text{ m}$ và độ cao mép trên $H = d + h = ' + HS + '\\text{ m}$.',
+        insightUnlocked: '✅ <strong>Đã mở khóa ý a):</strong> $\\tan\\alpha = ' + fmtVN(ans1, 2) + '$.',
+        ansExact: ans1, ansDisplay: fmtVN(ans1, 2), tol: 0.02,
+        okMsg: '🎉 Chính xác! $\\tan\\alpha = \\dfrac{H}{x} = \\dfrac{' + HS + '}{4} = ' + fmtVN(ans1, 2) + '$.',
+        errMsg: 'Chưa đúng! Gợi ý: $\\tan\\alpha = \\dfrac{\\text{đối}}{\\text{kề}} = \\dfrac{d + h}{4}$.',
+        steps: [
+          { title: 'Bước 1: Xác định độ cao mép trên bức tranh so với tầm mắt', body: 'Mép dưới cao hơn tầm mắt $d = ' + dS + '\\text{ m}$, tranh cao $h = ' + hS + '\\text{ m}$ nên mép trên cao hơn tầm mắt $H = d + h = ' + HS + '\\text{ m}$.' },
+          { title: 'Bước 2: Áp dụng tỉ số lượng giác trong tam giác vuông', body: '$$\\tan\\alpha = \\frac{H}{x} = \\frac{' + HS + '}{4}$$' },
+          { title: 'Bước 3: Tính kết quả', body: 'Ta được $\\tan\\alpha = \\mathbf{' + fmtVN(ans1, 2) + '}$.' }
+        ]
+      };
+    }
+
+    if (state.tab === 2) {
+      var th1 = calcMath(h, d, 1.0).thetaDeg;
+      return {
+        probHtml: baseHtml + '<div class="prob-focus"><strong>Ý b)</strong> Khi người xem đứng sát tường ở khoảng cách $x = 1\\text{ m}$, tính <strong>số đo góc nhìn $\\theta$</strong> (đơn vị độ, làm tròn hàng phần mười).</div>',
+        insightLocked: '🔒 <strong>Gợi ý:</strong> Dùng $\\tan\\theta = \\tan(\\alpha - \\beta) = \\dfrac{h}{x + \\frac{d(d+h)}{x}}$ tại $x = 1$.',
+        insightUnlocked: '✅ <strong>Đã mở khóa ý b):</strong> $\\theta(1\\text{ m}) \\approx ' + fmtFixedVN(th1, 1) + '^\\circ$.',
+        ansExact: th1, ansDisplay: fmtFixedVN(th1, 1) + '°', tol: 0.15,
+        okMsg: '🎉 Chính xác! Khi đứng sát tường $1\\text{ m}$, góc nhìn bị hẹp lại chỉ còn $\\theta \\approx ' + fmtFixedVN(th1, 1) + '^\\circ$.',
+        errMsg: 'Chưa đúng! Gợi ý: tính $\\tan\\theta = \\dfrac{' + hS + '}{1 + ' + prodS + '}$, rồi bấm $\\arctan$ ra độ.',
+        steps: [
+          { title: 'Bước 1: Áp dụng công thức hiệu hai góc tan(α − β)', body: '$$\\tan\\theta = \\frac{\\tan\\alpha - \\tan\\beta}{1 + \\tan\\alpha\\tan\\beta} = \\frac{\\frac{' + HS + '}{x} - \\frac{' + dS + '}{x}}{1 + \\frac{' + prodS + '}{x^2}} = \\frac{' + hS + '}{x + \\frac{' + prodS + '}{x}}$$' },
+          { title: 'Bước 2: Thay x = 1 m', body: '$$\\tan\\theta = \\frac{' + hS + '}{1 + ' + prodS + '} = \\frac{' + hS + '}{' + fmtVN(1 + prod, 2) + '}$$' },
+          { title: 'Bước 3: Bấm arctan và làm tròn hàng phần mười', body: '$\\theta \\approx \\mathbf{' + fmtFixedVN(th1, 1) + '^\\circ}$ (đứng quá gần phải ngửa cổ, góc nhìn rất hẹp!).' }
+        ]
+      };
+    }
+
+    if (state.tab === 3) {
+      var th15 = calcMath(h, d, 15.0).thetaDeg;
+      return {
+        probHtml: baseHtml + '<div class="prob-focus"><strong>Ý c)</strong> Khi người xem lùi xa tường tới khoảng cách $x = 15\\text{ m}$, tính <strong>số đo góc nhìn $\\theta$</strong> (đơn vị độ, làm tròn hàng phần mười).</div>',
+        insightLocked: '🔒 <strong>Gợi ý:</strong> Thay $x = 15$ vào công thức $\\tan\\theta = \\dfrac{h}{x + \\frac{d(d+h)}{x}}$.',
+        insightUnlocked: '✅ <strong>Đã mở khóa ý c):</strong> $\\theta(15\\text{ m}) \\approx ' + fmtFixedVN(th15, 1) + '^\\circ$.',
+        ansExact: th15, ansDisplay: fmtFixedVN(th15, 1) + '°', tol: 0.15,
+        okMsg: '🎉 Tuyệt vời! Khi lùi xa $15\\text{ m}$, bức tranh nhỏ lại và góc nhìn chỉ còn $\\theta \\approx ' + fmtFixedVN(th15, 1) + '^\\circ$.',
+        errMsg: 'Chưa đúng! Gợi ý: thay $x = 15$ vào $\\tan\\theta = \\dfrac{' + hS + '}{15 + \\frac{' + prodS + '}{15}}$, sau đó bấm $\\arctan$ ra độ.',
+        steps: [
+          { title: 'Bước 1: Dùng công thức tan θ theo x', body: '$$\\tan\\theta = \\frac{' + hS + '}{x + \\frac{' + prodS + '}{x}}$$' },
+          { title: 'Bước 2: Thay x = 15 m', body: '$$\\tan\\theta = \\frac{' + hS + '}{15 + \\frac{' + prodS + '}{15}}$$' },
+          { title: 'Bước 3: Bấm arctan và làm tròn hàng phần mười', body: '$\\theta \\approx \\mathbf{' + fmtFixedVN(th15, 1) + '^\\circ}$ (đứng quá xa thì bức tranh cũng nhỏ lại!).' }
+        ]
+      };
+    }
+
+    if (state.tab === 4) {
+      return {
+        probHtml: baseHtml + '<div class="prob-focus"><strong>Ý d) (Câu gốc video):</strong> Người xem phải đứng cách tường <strong>bao nhiêu mét</strong> để góc nhìn $\\theta$ lớn nhất (làm tròn hàng phần trăm)?</div>',
+        insightLocked: '🔒 <strong>Gợi ý:</strong> $\\tan\\theta = \\dfrac{h}{x + \\frac{d(d+h)}{x}}$ lớn nhất khi mẫu số $x + \\dfrac{d(d+h)}{x}$ nhỏ nhất (bất đẳng thức AM-GM / Cauchy).',
+        insightUnlocked: '✅ <strong>Đã mở khóa ý d):</strong> $x^* = \\sqrt{' + prodS + '} \\approx ' + fmtFixedVN(m.xOpt, 2) + '\\text{ m}$.',
+        ansExact: m.xOpt, ansDisplay: fmtFixedVN(m.xOpt, 2) + ' m', tol: 0.03,
+        okMsg: '🏆 Hoàn hảo! Vị trí đứng ngắm tranh đẹp nhất là $x^* = \\sqrt{' + prodS + '} \\approx ' + fmtFixedVN(m.xOpt, 2) + '\\text{ m}$.',
+        errMsg: 'Chưa đúng! Gợi ý: theo AM-GM, $x + \\dfrac{' + prodS + '}{x}$ nhỏ nhất khi $x = \\dfrac{' + prodS + '}{x} \\Rightarrow x = \\sqrt{' + prodS + '}$.',
+        steps: [
+          { title: 'Bước 1: Quy bài toán về tìm giá trị nhỏ nhất của mẫu số', body: 'Vì $\\theta \\in (0^\\circ; 90^\\circ)$ nên $\\theta$ lớn nhất khi $\\tan\\theta = \\dfrac{' + hS + '}{x + \\frac{' + prodS + '}{x}}$ lớn nhất, tức mẫu số $M(x) = x + \\dfrac{' + prodS + '}{x}$ nhỏ nhất.' },
+          { title: 'Bước 2: Áp dụng bất đẳng thức AM-GM (Cauchy)', body: 'Với $x > 0$: $x + \\dfrac{' + prodS + '}{x} \\ge 2\\sqrt{x \\cdot \\dfrac{' + prodS + '}{x}} = 2\\sqrt{' + prodS + '}$. Dấu bằng xảy ra khi $x = \\dfrac{' + prodS + '}{x} \\iff x^2 = ' + prodS + '$.' },
+          { title: 'Bước 3: Kết luận khoảng cách tối ưu', body: '$$x^* = \\sqrt{' + prodS + '} \\approx \\mathbf{' + fmtFixedVN(m.xOpt, 2) + '\\text{ m}}.$$' }
+        ]
+      };
+    }
+
+    // tab === 5
+    return {
+      probHtml: baseHtml + '<div class="prob-focus"><strong>Ý e)</strong> Tính <strong>số đo góc nhìn lớn nhất $\\theta_{\\max}$</strong> đạt được tại vị trí tối ưu $x^*$ (đơn vị độ, làm tròn hàng phần mười).</div>',
+      insightLocked: '🔒 <strong>Gợi ý:</strong> Thay $x^* = \\sqrt{d(d+h)}$ vào công thức $\\tan\\theta$, ta được $\\tan\\theta_{\\max} = \\dfrac{h}{2\\sqrt{d(d+h)}}$.',
+      insightUnlocked: '✅ <strong>Đã mở khóa ý e):</strong> $\\theta_{\\max} \\approx ' + fmtFixedVN(m.thMax, 1) + '^\\circ$.',
+      ansExact: m.thMax, ansDisplay: fmtFixedVN(m.thMax, 1) + '°', tol: 0.15,
+      okMsg: '🎉 Xuất sắc! Góc nhìn lớn nhất đạt được là $\\theta_{\\max} \\approx ' + fmtFixedVN(m.thMax, 1) + '^\\circ$.',
+      errMsg: 'Chưa đúng! Gợi ý: $\\tan\\theta_{\\max} = \\dfrac{' + hS + '}{2\\sqrt{' + prodS + '}}$, rồi bấm $\\arctan$ ra độ.',
+      steps: [
+        { title: 'Bước 1: Thay giá trị nhỏ nhất của mẫu số vào tan θ', body: 'Tại $x^* = \\sqrt{' + prodS + '}$, mẫu số đạt GTNN là $2\\sqrt{' + prodS + '}$.' },
+        { title: 'Bước 2: Tính tan(θ_max)', body: '$$\\tan\\theta_{\\max} = \\frac{' + hS + '}{2\\sqrt{' + prodS + '}}$$' },
+        { title: 'Bước 3: Bấm arctan và làm tròn hàng phần mười', body: '$\\theta_{\\max} \\approx \\mathbf{' + fmtFixedVN(m.thMax, 1) + '^\\circ}$.' }
+      ]
+    };
+  }
+
+  function updateUI() {
+    var data = getTabData();
+    document.getElementById('problem-box').innerHTML = data.probHtml;
+    document.getElementById('preset-label').textContent = 'Đang chọn: ' + state.presetName;
+    document.getElementById('val-h').textContent = fmtVN(state.h, 1) + ' m';
+    document.getElementById('val-d').textContent = fmtVN(state.d, 1) + ' m';
+
+    var isUnl = !!state.unlocked[state.tab];
+    document.getElementById('insight-box').innerHTML = isUnl ? data.insightUnlocked : data.insightLocked;
+    document.getElementById('answer-card').style.display = (state.tab === 0) ? 'none' : 'block';
+    document.getElementById('lock-banner').style.display = (isUnl || state.tab === 0) ? 'none' : 'flex';
+
+    // Tab active & green checkmarks
+    for (var i = 0; i <= 5; i++) {
+      var b = document.getElementById('tab-btn-' + i);
+      if (b) {
+        b.classList.toggle('active', i === state.tab);
+        b.classList.toggle('done', !!state.solved[i]);
+      }
+      var chk = document.getElementById('chk-' + i);
+      if (chk) chk.textContent = state.solved[i] ? '✓' : '';
+    }
+
+    // Steps rendering
+    var maxS = data.steps.length;
+    document.getElementById('step-counter').textContent = state.solStep + '/' + maxS + ' bước';
+    document.getElementById('draw-cnt').textContent = state.drawStep + '/3';
+    var sc = document.getElementById('steps-container');
+    sc.innerHTML = '';
+    for (var k = 0; k < Math.min(state.solStep, maxS); k++) {
+      var div = document.createElement('div');
+      div.className = 'step-item';
+      div.innerHTML = '<strong class="st-hd">' + data.steps[k].title + '</strong>' + data.steps[k].body;
+      sc.appendChild(div);
+    }
+
+    renderMath(document.querySelector('.left-col'));
+    rebuildDynamicScene();
+  }
+
+  function switchTab(idx) {
+    state.tab = idx;
+    state.solStep = 0;
+    state.drawStep = 0;
+    var inp = document.getElementById('ans-input');
+    var fb = document.getElementById('ans-feedback');
+    if (inp) inp.value = '';
+    if (fb) { fb.className = 'feedback'; fb.textContent = ''; }
+    // Auto-position viewer to match tab context for intuitive discovery!
+    if (idx === 1) { setPersonX(4.0); applyCameraMode('2d'); }
+    else if (idx === 2) { setPersonX(1.0); applyCameraMode('2d'); }
+    else if (idx === 3) { setPersonX(15.0); applyCameraMode('2d'); }
+    else if (idx === 4) { applyCameraMode('2d'); }
+    else if (idx === 5) { setPersonX(Number(calcMath(state.h, state.d, state.x).xOpt.toFixed(2))); applyCameraMode('3d'); }
+    else { applyCameraMode('3d'); }
+    updateUI();
+  }
+  window.__goTab = switchTab;
+
+  function checkAnswer() {
+    if (state.tab === 0) return;
+    var data = getTabData();
+    var raw = (document.getElementById('ans-input').value || '').trim().replace(',', '.').replace(/[^0-9.\-]/g, '');
+    var val = parseFloat(raw);
+    var fb = document.getElementById('ans-feedback');
+    if (isNaN(val)) {
+      fb.className = 'feedback show err';
+      fb.innerHTML = 'Vui lòng nhập một số hợp lệ (vd: ' + data.ansDisplay + ').';
+      return;
+    }
+    if (Math.abs(val - data.ansExact) <= data.tol) {
+      state.solved[state.tab] = true;
+      state.unlocked[state.tab] = true;
+      fb.className = 'feedback show ok';
+      fb.innerHTML = data.okMsg;
+      updateUI();
+    } else if (Math.abs(val - data.ansExact) <= Math.max(0.4, data.tol * 5)) {
+      fb.className = 'feedback show warn';
+      fb.innerHTML = 'Gần đúng rồi! Kiểm tra lại bước làm tròn nhé.';
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = data.errMsg;
+    }
+    renderMath(fb);
+  }
+
+  // ===========================================================================
+  // EVENT BINDINGS & HOTKEYS
+  // ===========================================================================
+  for (var ti = 0; ti <= 5; ti++) {
+    (function (k) {
+      document.getElementById('tab-btn-' + k).addEventListener('click', function () { switchTab(k); });
+    })(ti);
+  }
+
+  document.getElementById('sl-h').addEventListener('input', function (e) {
+    state.h = parseFloat(e.target.value);
+    state.presetName = 'Tùy chỉnh: Tranh ' + fmtVN(state.h, 1) + ' m, mép dưới ' + fmtVN(state.d, 1) + ' m';
+    state.solved = {}; state.unlocked = {};
+    updateUI();
+  });
+  document.getElementById('sl-d').addEventListener('input', function (e) {
+    state.d = parseFloat(e.target.value);
+    state.presetName = 'Tùy chỉnh: Tranh ' + fmtVN(state.h, 1) + ' m, mép dưới ' + fmtVN(state.d, 1) + ' m';
+    state.solved = {}; state.unlocked = {};
+    updateUI();
+  });
+  document.getElementById('btn-preset').addEventListener('click', function () {
+    state.presetIdx = (state.presetIdx + 1) % PRESETS.length;
+    var p = PRESETS[state.presetIdx];
+    state.h = p.h; state.d = p.d; state.presetName = p.name;
+    document.getElementById('sl-h').value = p.h;
+    document.getElementById('sl-d').value = p.d;
+    state.solved = {}; state.unlocked = {};
+    updateUI();
+  });
+  document.getElementById('btn-reset-def').addEventListener('click', function () {
+    state.presetIdx = 0; var p = PRESETS[0];
+    state.h = p.h; state.d = p.d; state.presetName = p.name;
+    document.getElementById('sl-h').value = p.h;
+    document.getElementById('sl-d').value = p.d;
+    state.solved = {}; state.unlocked = {};
+    setPersonX(6.0);
+    updateUI();
+  });
+
+  document.getElementById('sl-x').addEventListener('input', function (e) { setPersonX(parseFloat(e.target.value)); });
+  document.getElementById('btn-x-1').addEventListener('click', function () { setPersonX(1.0); });
+  document.getElementById('btn-x-opt').addEventListener('click', function () {
+    var xOpt = calcMath(state.h, state.d, state.x).xOpt;
+    setPersonX(Number(xOpt.toFixed(2)));
+  });
+  document.getElementById('btn-x-15').addEventListener('click', function () { setPersonX(15.0); });
+
+  document.getElementById('cam-3d').addEventListener('click', function () { applyCameraMode('3d'); });
+  document.getElementById('cam-2d').addEventListener('click', function () { applyCameraMode('2d'); });
+  document.getElementById('cam-pov').addEventListener('click', function () { applyCameraMode('pov'); });
+
+  document.getElementById('btn-toggle-theta').addEventListener('click', function (e) {
+    state.showTheta = !state.showTheta;
+    e.target.textContent = state.showTheta ? '👁️ Hiện số đo θ' : '🙈 Đang ẩn θ';
+    updateHUDAndGraph();
+  });
+  document.getElementById('btn-toggle-graph').addEventListener('click', function () {
+    state.showGraph = !state.showGraph;
+    document.getElementById('graph-card').classList.toggle('hidden', !state.showGraph);
+  });
+  document.getElementById('btn-toggle-tweaks').addEventListener('click', function () {
+    document.getElementById('tweak-panel').classList.toggle('open');
+    setTimeout(resize3D, 50);
+  });
+  document.getElementById('tw-op').addEventListener('input', function (e) {
+    state.fanOpacity = parseFloat(e.target.value); rebuildDynamicScene();
+  });
+  document.getElementById('btn-spin').addEventListener('click', function (e) {
+    state.autoSpin = !state.autoSpin;
+    e.target.textContent = state.autoSpin ? '↻ Đang xoay' : '↻ Tắt';
+  });
+  document.getElementById('btn-cap').addEventListener('click', function (e) {
+    state.showCaption = !state.showCaption;
+    document.getElementById('caption-pill').style.display = state.showCaption ? 'block' : 'none';
+    e.target.textContent = state.showCaption ? 'Đang hiện' : 'Đang ẩn';
+  });
+
+  document.getElementById('btn-draw-next').addEventListener('click', function () {
+    state.drawStep = Math.min(3, state.drawStep + 1); updateUI();
+  });
+  document.getElementById('btn-draw-all').addEventListener('click', function () {
+    state.drawStep = 3; updateUI();
+  });
+
+  document.getElementById('btn-check').addEventListener('click', checkAnswer);
+  document.getElementById('ans-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') checkAnswer(); });
+
+  document.getElementById('btn-unlock-gv').addEventListener('click', function () {
+    state.unlocked[state.tab] = true; updateUI();
+  });
+  document.getElementById('btn-next-step').addEventListener('click', function () {
+    if (state.tab !== 0 && !state.unlocked[state.tab]) {
+      var fb = document.getElementById('ans-feedback');
+      fb.className = 'feedback show warn';
+      fb.textContent = 'Hãy thử nhập đáp số hoặc bấm Mở khóa GV (phím G) để xem lời giải chi tiết!';
+      return;
+    }
+    var maxS = getTabData().steps.length;
+    state.solStep = Math.min(maxS, state.solStep + 1);
+    state.drawStep = Math.max(state.drawStep, state.solStep);
+    updateUI();
+  });
+  document.getElementById('btn-collapse-steps').addEventListener('click', function () {
+    state.solStep = 0; updateUI();
+  });
+  document.getElementById('btn-all-steps').addEventListener('click', function () {
+    if (state.tab !== 0 && !state.unlocked[state.tab]) { state.unlocked[state.tab] = true; }
+    state.solStep = getTabData().steps.length;
+    state.drawStep = 3;
+    updateUI();
+  });
+
+  document.getElementById('btn-hide-sol').addEventListener('click', function (e) {
+    document.body.classList.toggle('hide-sol');
+    e.target.textContent = document.body.classList.contains('hide-sol') ? 'Hiện lời giải' : 'Ẩn lời giải';
+    setTimeout(resize3D, 50);
+  });
+  document.getElementById('btn-dark').addEventListener('click', function (e) {
+    state.dark = !state.dark; state.projector = false;
+    document.body.classList.toggle('dark', state.dark);
+    document.body.classList.remove('projector');
+    if (scene) scene.background = new THREE.Color(state.dark ? 0x0f172a : 0xe8eef5);
+    e.target.textContent = state.dark ? '☀️ Chế độ Sáng' : '🌙 Chế độ Tối';
+    updateHUDAndGraph();
+  });
+  document.getElementById('btn-proj').addEventListener('click', function () {
+    state.projector = !state.projector; state.dark = false;
+    document.body.classList.toggle('projector', state.projector);
+    document.body.classList.remove('dark');
+    if (scene) scene.background = new THREE.Color(state.projector ? 0xffffff : 0xe8eef5);
+    updateHUDAndGraph();
+  });
+  document.getElementById('btn-full').addEventListener('click', function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+    else document.exitFullscreen().catch(function () {});
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    if (e.key >= '0' && e.key <= '5') switchTab(parseInt(e.key, 10));
+    else if (e.key === 'g' || e.key === 'G') { state.unlocked[state.tab] = true; updateUI(); }
+    else if (e.key === 'p' || e.key === 'P') document.getElementById('btn-proj').click();
+    else if (e.key === 'f' || e.key === 'F') document.getElementById('btn-full').click();
+    else if (e.key === 'ArrowRight') { state.drawStep = Math.min(3, state.drawStep + 1); updateUI(); }
+    else if (e.key === 'ArrowLeft') { state.drawStep = Math.max(0, state.drawStep - 1); updateUI(); }
+  });
+
+  window.addEventListener('DOMContentLoaded', function () {
+    init3D();
+    updateUI();
+  });
+})();
+</script>
+</body>
+</html>

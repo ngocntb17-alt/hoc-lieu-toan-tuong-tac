@@ -116,6 +116,26 @@
       "level": "Cơ bản"
     },
     {
+      "id": "06_SH_LT_DuAnKhuVuonXanh",
+      "title": "Phân số &amp; Dự án Khu vườn xanh lớp 6A",
+      "grade": 6,
+      "topic": "SH",
+      "type": "LT",
+      "description": "Toán 6: 1 đề gốc chung Khu vườn xanh chia 8 tab (Đề gốc + 7 ý tự luận liên kết) về phân số, sơ đồ SVG động, gợi ý 3 tầng và tự kiểm tra.",
+      "path": "lessons/lop-06/06_SH_LT_DuAnKhuVuonXanh.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
+      "id": "07_HH_MP_GocVaHaiDuongThangSongSong",
+      "title": "Góc và hai đường thẳng song song",
+      "grade": 7,
+      "topic": "HH",
+      "type": "MP",
+      "description": "Kéo góc nghiêng đường thẳng cắt hai đường thẳng song song để quan sát góc so le trong, đồng vị, trong cùng phía.",
+      "path": "lessons/lop-07/07_HH_MP_GocVaHaiDuongThangSongSong.html",
+      "level": "Cơ bản"
+    },
+    {
       "id": "07_DS_MP_MoPhongDaiLuongTiLeThuanVaTiLeNghich",
       "title": "Mô phỏng đại lượng tỉ lệ thuận và tỉ lệ nghịch",
       "grade": 7,

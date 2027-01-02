@@ -415,6 +415,16 @@
       "path": "lessons/lop-11/11_HH_MP_C7_VDC_06.html"
     },
     {
+      "id": "11_GT_LT_DaoHamDaoHamCapHaiAmpTiepTuyen",
+      "title": "Đạo hàm, Đạo hàm cấp hai &amp; Tiếp tuyến",
+      "grade": 11,
+      "topic": "GT",
+      "type": "LT",
+      "description": "Mô phỏng tương tác đạo hàm, đạo hàm cấp hai và phương trình tiếp tuyến của hàm số bậc ba (Toán 11).",
+      "path": "lessons/lop-11/11_GT_LT_DaoHamDaoHamCapHaiAmpTiepTuyen.html",
+      "level": "Cơ bản - Vận dụng"
+    },
+    {
       "id": "11_DS_MP_MoPhongCapSoCongCapSoNhanVaLaiKep",
       "title": "Mô phỏng cấp số cộng, cấp số nhân và lãi kép",
       "grade": 11,
@@ -486,6 +496,15 @@
       "type": "MP",
       "description": "",
       "path": "lessons/lop-11/11_HH_MP_C7_VD_19.html"
+    },
+    {
+      "id": "11_HH_MP_11_tt_vd_ngamtranhphongtrienlam3d",
+      "title": "Toán thực tế 11 — Ngắm tranh phòng triển lãm 3D (PRO v3.6 · TAB)",
+      "grade": 11,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-11/11_HH_MP_11_tt_vd_ngamtranhphongtrienlam3d.html"
     },
     {
       "id": "12_HH_MP_C1_VD_15",
@@ -640,6 +659,33 @@
       "type": "MP",
       "description": "Kéo thanh trượt tỉ lệ xét nghiệm để quan sát trực quan dương tính thật/giả trên lưới 100 ô và sơ đồ cây.",
       "path": "lessons/lop-12/12_XS_MP_SoDoCayBayes.html"
+    },
+    {
+      "id": "12_HH_MP_TT_VD_23",
+      "title": "Toán 12 · Cầu vòm Parabol 3D & Tích phân — cô Ngọc Toán trường Nguyễn Du",
+      "grade": 12,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-12/12_HH_MP_TT_VD_23.html"
+    },
+    {
+      "id": "12_HH_MP_TT_VD_22",
+      "title": "Toán 12 · Máy bay tiếp cận hạ cánh Oxyz 3D — cô Ngọc Toán trường Nguyễn Du",
+      "grade": 12,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-12/12_HH_MP_TT_VD_22.html"
+    },
+    {
+      "id": "12_HH_MP_TT_VD_21",
+      "title": "Toán 12 · Trạm Radar quét tàu biển 3D — cô Ngọc Toán trường Nguyễn Du",
+      "grade": 12,
+      "topic": "HH",
+      "type": "MP",
+      "description": "",
+      "path": "lessons/lop-12/12_HH_MP_TT_VD_21.html"
     },
     {
       "id": "12_HH_MP_old_12_c5_vd_daycapmainha_oxyz",
